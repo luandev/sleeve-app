@@ -21,7 +21,7 @@ The browser owns playback, queue decisions, preferences and simulation rendering
 | `mapping.js`, `defaults.js` | User mapping validation and the approved A baseline |
 | `vendor/` | Minimal immutable fluid-wallpaper engine snapshot and checksums |
 
-The main audio path goes directly from the media element to the playback gain. Analysis is a separate silent branch. Listening volume and fades do not change the input features. Analysis failure therefore cannot mute playback. Pauses, seeks and track changes reset analysis generation/history.
+The browser media element owns audible output directly, including element volume. Optional captured-stream analysis is a separate silent branch, unavailable on browsers without captureStream. Volume and fades do not change the captured input features. Analysis startup and rendering never gate Play. Pauses, seeks and track changes reset analysis history. See [browser playback continuity](features/browser-playback.md) for the lifecycle diagram, background transition policy and verification limits.
 
 The 2048-sample Hann windows advance by 512 samples. Band powers combine both channel spectra, retaining anti-phase energy. Median/MAD novelty thresholds and refractory periods separate sustained energy from transient pulses. BPM remains an estimate. See [AudioWorklet processing](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletProcessor/process).
 
