@@ -8,3 +8,20 @@ test('release sorting respects day precision when the library provides it',()=>{
 test('combined genre, mood and decade filters match actual tags and dates',()=>{assert.deepEqual(filterAlbums(albums,{...filters,genre:'Metal',mood:'Dark',decade:'1990'}).map(a=>a.id),['1']);assert.deepEqual(facets(albums,'moods'),['Calm','Dark']);assert.deepEqual(filterAlbums(albums,{...filters,decade:'unknown'}).map(a=>a.id),['3']);});
 test('unknown release years stay last in either date ordering',()=>{assert.deepEqual(filterAlbums(albums,{...filters,sort:'newest'}).map(a=>a.id),['2','1','3']);assert.deepEqual(filterAlbums(albums,{...filters,sort:'oldest'}).map(a=>a.id),['1','2','3']);});
 test('smart filters use listening history and known tempo instead of invented values',()=>{assert.deepEqual(filterAlbums(albums,{...filters,smart:'unplayed'},albums[0],['1']).map(a=>a.id),['2','3']);assert.deepEqual(filterAlbums(albums,{...filters,smart:'tempo'},albums[0]).map(a=>a.id),['1','3']);assert.equal(filterAlbums(albums,{...filters,smart:'tempo'},albums[1]).length,0);});
+
+// Grouping preserves album identity and caller order across artist spelling variations.
+test('artist grouping normalizes names without collapsing editions or unknown artists', async () => {
+  const {groupAlbumsByArtist} = await import('../apps/listener/src/catalog.mjs');
+  const albums = [
+    {id:'1',artist:'  ACDC ',title:'Live',genres:['Rock']},
+    {id:'2',artist:'acdc',title:'Live',genres:['Metal']},
+    {id:'3',artist:'',title:'Unknown'},
+    {id:'4',title:'Another unknown'},
+  ];
+  const before = JSON.stringify(albums);
+  const groups = groupAlbumsByArtist([...albums,albums[0]]);
+  assert.equal(groups.length,3);
+  assert.deepEqual(groups[0].albums.map(a=>a.id),['1','2']);
+  assert.deepEqual(groups[0].genres,['Rock','Metal']);
+  assert.equal(JSON.stringify(albums),before);
+});

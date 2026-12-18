@@ -78,3 +78,16 @@ export function facets(albums, key) {
     a.localeCompare(b),
   );
 }
+
+export function groupAlbumsByArtist(albums){
+  const groups=new Map();
+  for(const album of albums){
+    const artist=String(album.artist||'').trim().replace(/\s+/g,' ');
+    const key=artist?artist.normalize('NFKC').toLowerCase():'unknown:'+album.id;
+    if(!groups.has(key))groups.set(key,{key,artist:artist||'Unknown artist',albums:[],genres:[]});
+    const group=groups.get(key);
+    if(!group.albums.some(item=>item.id===album.id))group.albums.push(album);
+    for(const genre of album.genres||[])if(!group.genres.includes(genre))group.genres.push(genre);
+  }
+  return [...groups.values()];
+}
