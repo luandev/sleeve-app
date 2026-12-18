@@ -1,0 +1,12 @@
+{
+  "name": "fluid-wallpaper",
+  "version": "0.1.0-next.0",
+  "source": "https://github.com/luandev/fluid-wallpaper",
+  "license": "MIT",
+  "files": {
+    "config-I5UOUiZ6.js": "5bdd0946619f86a69991dc8693ae6d0b203a914f799a1f8480f20db6682b8d62",
+    "config.js": "84a038e5011ad4fcbf75166c0713ebf598719684d688cc6f11573fb4c011fcd5",
+    "engine-B2hwYu0o.js": "70c6a0284187065a5f60ca1f6aed423e93c180d9bcd05951070e424e8ab84508",
+    "engine.js": "b620003df4ef4b7457f8aacd9a9ed411f0a9824e07b6285f4cf6620129d72365"
+  }
+}

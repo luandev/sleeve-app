@@ -1,0 +1,16 @@
+.git
+.github
+private
+work
+node_modules
+.env
+.env.*
+*.log
+docs
+README.md
+
+**/node_modules
+**/dist
+**/dist-native
+**/.expo
+**/.env*

@@ -1,0 +1,25 @@
+# Sleeve documentation
+
+- [Delivery plan](../plan.md): album-first vision, sequencing and release gates.
+- [Expo application](expo.md): setup, runtime boundaries, migration status and verification limits.
+- [Design system](design-system.md): purpose-built mobile components and motion.
+- [Architecture](architecture.md): current browser reference and read-only API.
+
+Update the owning document instead of repeating its rules elsewhere. Runtime code and verification evidence decide what is shipped; plans describe future work.
+
+- [Agent development standards](development.md): mandatory feature diagrams, issues, pull requests and release records.
+
+- [Library Explorer proposal](features/library-explorer.md): 2D genre graph/cloud, album navigation and interaction diagram; tracked in its own v1.0 milestone.
+
+- [Automated delivery proposal](features/automated-delivery.md): P0 solo/agent lifecycle, test strategy and gated release/image publication diagram.
+- [Radio Mode proposal](features/radio-mode.md): shared stream, adaptive LLM programme and expressive host inserts.
+- [Infinite Driving proposal](features/infinite-driving.md): P2 background integration discovery and read-only bridge diagram.
+
+- [Interface discovery](features/design-discovery.md): established decisions, purposeful component mapping and validation backlog.
+- [Themeable token/motion proposal](features/token-motion-system.md): theme resolution, tunable interaction recipes and panel choreography.
+
+- [Manual installation](deployment.md): generic operator guidance, with no deployment targets or machine-specific evidence.
+
+- [Facts-first album context API](features/album-facts-api.md): immediate concise-data scope, contract and implementation boundaries.
+- [Album biography vision](features/album-biography.md): long-term human-history direction, deferred while facts provide the design basis.
+- [Source discovery register](research/music-data-sources.md) and [three-album pilot](research/pilots/album-biography-pilot-2026-12-18.md): provider/reuse research and measured lookup gaps.

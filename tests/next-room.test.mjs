@@ -1,0 +1,5 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {scoreConnection,fadeEnvelope} from '../public/next-room.js';
+test('recommendation reasons are grounded in shared tags, artist and known tempo',()=>{const current={artist:'Band',genres:['Metal'],moods:['Dark'],bpm:120};const close=scoreConnection(current,{artist:'band',genres:['metal'],moods:['Dark'],bpm:124});const far=scoreConnection(current,{artist:'Other',genres:['Folk'],bpm:170});assert.ok(close.score>far.score);assert.ok(close.reasons.some(x=>x.includes('124 BPM')));assert.ok(close.reasons.some(x=>x.includes('Shared genre')));const unknown=scoreConnection(current,{artist:'Other'});assert.ok(unknown.reasons.every(x=>!x.includes('BPM')));});
+test('fade envelope handles beginnings, endings, short tracks and disabled fades',()=>{assert.equal(fadeEnvelope(0,180,3),0);assert.equal(fadeEnvelope(90,180,3),1);assert.equal(fadeEnvelope(178.5,180,3),.5);assert.equal(fadeEnvelope(180,180,3),0);assert.equal(fadeEnvelope(0,180,0),1);assert.equal(fadeEnvelope(1,3,5),1);assert.equal(fadeEnvelope(0,NaN,3),1);});

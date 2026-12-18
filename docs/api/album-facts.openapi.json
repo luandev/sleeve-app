@@ -1,0 +1,938 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sleeve facts-first album context",
+    "version": "1.0.0",
+    "description": "Design API prototype. Default records are curated public research samples, not a live provider or private edition match."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/context/albums": {
+      "get": {
+        "summary": "List context albums",
+        "responses": {
+          "200": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Index"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "No query parameters accepted. Existing Host allowlist applies. No writes, provider fetching or Plex matching."
+      },
+      "head": {
+        "summary": "List context albums headers",
+        "responses": {
+          "200": {
+            "description": "Same status/headers as GET; no body"
+          },
+          "400": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "No query parameters accepted. Existing Host allowlist applies. No writes, provider fetching or Plex matching."
+      }
+    },
+    "/api/v1/context/albums/{id}": {
+      "get": {
+        "summary": "Read album facts",
+        "responses": {
+          "200": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                },
+                "example": {
+                  "schemaVersion": 1,
+                  "mode": "sample",
+                  "checkedAt": "2026-12-18",
+                  "album": {
+                    "id": "rumours-1977",
+                    "title": "Rumours",
+                    "artist": "Fleetwood Mac",
+                    "releaseYear": 1977,
+                    "identity": "album-level",
+                    "coverage": "partial",
+                    "tracks": [],
+                    "people": [
+                      {
+                        "id": "ken-caillat",
+                        "name": "Ken Caillat",
+                        "roles": [
+                          "producer"
+                        ]
+                      },
+                      {
+                        "id": "richard-dashut",
+                        "name": "Richard Dashut",
+                        "roles": [
+                          "producer"
+                        ]
+                      },
+                      {
+                        "id": "herbert-worthington",
+                        "name": "Herbert Worthington",
+                        "roles": [
+                          "photographer"
+                        ]
+                      }
+                    ],
+                    "facts": [
+                      {
+                        "id": "producer-caillat",
+                        "category": "credit",
+                        "subject": {
+                          "type": "album",
+                          "id": "rumours-1977"
+                        },
+                        "label": "Producer",
+                        "value": "Ken Caillat",
+                        "personIds": [
+                          "ken-caillat"
+                        ],
+                        "sourceIds": [
+                          "grammy"
+                        ]
+                      },
+                      {
+                        "id": "producer-dashut",
+                        "category": "credit",
+                        "subject": {
+                          "type": "album",
+                          "id": "rumours-1977"
+                        },
+                        "label": "Producer",
+                        "value": "Richard Dashut",
+                        "personIds": [
+                          "richard-dashut"
+                        ],
+                        "sourceIds": [
+                          "grammy"
+                        ]
+                      },
+                      {
+                        "id": "award-1978",
+                        "category": "award",
+                        "subject": {
+                          "type": "album",
+                          "id": "rumours-1977"
+                        },
+                        "label": "Grammy",
+                        "value": "Album of the Year · 1978",
+                        "personIds": [],
+                        "sourceIds": [
+                          "grammy"
+                        ]
+                      },
+                      {
+                        "id": "cover-photography",
+                        "category": "credit",
+                        "subject": {
+                          "type": "album",
+                          "id": "rumours-1977"
+                        },
+                        "label": "Cover photography",
+                        "value": "Herbert Worthington",
+                        "personIds": [
+                          "herbert-worthington"
+                        ],
+                        "sourceIds": [
+                          "musicbrainz"
+                        ]
+                      }
+                    ],
+                    "artwork": [
+                      {
+                        "id": "front",
+                        "role": "front",
+                        "creatorId": "herbert-worthington",
+                        "assetUrl": null,
+                        "rights": "unreviewed",
+                        "licenseUrl": null,
+                        "sourceIds": [
+                          "musicbrainz"
+                        ]
+                      }
+                    ],
+                    "sources": [
+                      {
+                        "id": "grammy",
+                        "title": "Recording Academy album and award record",
+                        "url": "https://www.grammy.com/albums/rumours/"
+                      },
+                      {
+                        "id": "musicbrainz",
+                        "title": "MusicBrainz release credits",
+                        "url": "https://musicbrainz.org/release/081ea37e-db59-4332-8cd2-ad020cb93af6"
+                      }
+                    ],
+                    "missing": [
+                      "edition-match",
+                      "track-facts",
+                      "licensed-artwork"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "No query parameters accepted. Existing Host allowlist applies. No writes, provider fetching or Plex matching.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+            }
+          }
+        ]
+      },
+      "head": {
+        "summary": "Read album facts headers",
+        "responses": {
+          "200": {
+            "description": "Same status/headers as GET; no body"
+          },
+          "400": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "JSON response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "No query parameters accepted. Existing Host allowlist applies. No writes, provider fetching or Plex matching.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Source": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "HTTPS public source without credentials, query or explicit port; server validates. Never fetched by the context API."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "url"
+        ]
+      },
+      "Person": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "maxItems": 16,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "roles"
+        ]
+      },
+      "Track": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "index"
+        ]
+      },
+      "Review": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reviewer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "publication": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "rating": {
+            "type": "number",
+            "minimum": 0
+          },
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "reviewer",
+          "publication",
+          "date",
+          "rating",
+          "scale"
+        ],
+        "description": "Named opinion record on original scale; rating cannot exceed scale. Not a consensus or objective quality measurement."
+      },
+      "Fact": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "release",
+              "credit",
+              "recording",
+              "award",
+              "review"
+            ]
+          },
+          "subject": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "album",
+                  "track"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "personIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+            },
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "subject",
+          "label",
+          "value",
+          "personIds",
+          "sourceIds"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "review"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "review"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "review"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Subject and person/source references must resolve within this album; no narrative field."
+      },
+      "Artwork": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back",
+              "booklet",
+              "other"
+            ]
+          },
+          "creatorId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assetUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 2048,
+                "description": "HTTPS public source without credentials, query or explicit port; server validates. Never fetched by the context API."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "enum": [
+              "unreviewed",
+              "licensed",
+              "public-domain"
+            ]
+          },
+          "licenseUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 2048,
+                "description": "HTTPS public source without credentials, query or explicit port; server validates. Never fetched by the context API."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "creatorId",
+          "assetUrl",
+          "rights",
+          "licenseUrl",
+          "sourceIds"
+        ],
+        "description": "Unreviewed assets cannot have an assetUrl. Licensed assets require a licenseUrl. Metadata presence is not display permission."
+      },
+      "Album": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "artist": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "releaseYear": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          },
+          "identity": {
+            "type": "string",
+            "enum": [
+              "album-level",
+              "edition-confirmed"
+            ]
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "partial",
+              "complete"
+            ]
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Track"
+            },
+            "maxItems": 64
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "maxItems": 64
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fact"
+            },
+            "maxItems": 64
+          },
+          "artwork": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Artwork"
+            },
+            "maxItems": 64
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "maxItems": 64,
+            "minItems": 1
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "maxItems": 16,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "artist",
+          "releaseYear",
+          "identity",
+          "coverage",
+          "tracks",
+          "people",
+          "facts",
+          "artwork",
+          "sources",
+          "missing"
+        ]
+      },
+      "Detail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": 1
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "sample",
+              "curated"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date"
+          },
+          "album": {
+            "$ref": "#/components/schemas/Album"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "mode",
+          "checkedAt",
+          "album"
+        ]
+      },
+      "Index": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": 1
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "sample",
+              "curated"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "artist": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "releaseYear": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2200
+                },
+                "identity": {
+                  "type": "string",
+                  "enum": [
+                    "album-level",
+                    "edition-confirmed"
+                  ]
+                },
+                "coverage": {
+                  "type": "string",
+                  "enum": [
+                    "partial",
+                    "complete"
+                  ]
+                },
+                "factCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 64
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "artist",
+                "releaseYear",
+                "identity",
+                "coverage",
+                "factCount"
+              ]
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "mode",
+          "checkedAt",
+          "items"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    }
+  }
+}

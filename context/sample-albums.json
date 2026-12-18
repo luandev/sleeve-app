@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "mode": "sample",
+  "checkedAt": "2026-12-18",
+  "albums": [
+    {
+      "id": "rumours-1977",
+      "title": "Rumours",
+      "artist": "Fleetwood Mac",
+      "releaseYear": 1977,
+      "identity": "album-level",
+      "coverage": "partial",
+      "tracks": [],
+      "people": [
+        {
+          "id": "ken-caillat",
+          "name": "Ken Caillat",
+          "roles": [
+            "producer"
+          ]
+        },
+        {
+          "id": "richard-dashut",
+          "name": "Richard Dashut",
+          "roles": [
+            "producer"
+          ]
+        },
+        {
+          "id": "herbert-worthington",
+          "name": "Herbert Worthington",
+          "roles": [
+            "photographer"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "id": "producer-caillat",
+          "category": "credit",
+          "subject": {
+            "type": "album",
+            "id": "rumours-1977"
+          },
+          "label": "Producer",
+          "value": "Ken Caillat",
+          "personIds": [
+            "ken-caillat"
+          ],
+          "sourceIds": [
+            "grammy"
+          ]
+        },
+        {
+          "id": "producer-dashut",
+          "category": "credit",
+          "subject": {
+            "type": "album",
+            "id": "rumours-1977"
+          },
+          "label": "Producer",
+          "value": "Richard Dashut",
+          "personIds": [
+            "richard-dashut"
+          ],
+          "sourceIds": [
+            "grammy"
+          ]
+        },
+        {
+          "id": "award-1978",
+          "category": "award",
+          "subject": {
+            "type": "album",
+            "id": "rumours-1977"
+          },
+          "label": "Grammy",
+          "value": "Album of the Year · 1978",
+          "personIds": [],
+          "sourceIds": [
+            "grammy"
+          ]
+        },
+        {
+          "id": "cover-photography",
+          "category": "credit",
+          "subject": {
+            "type": "album",
+            "id": "rumours-1977"
+          },
+          "label": "Cover photography",
+          "value": "Herbert Worthington",
+          "personIds": [
+            "herbert-worthington"
+          ],
+          "sourceIds": [
+            "musicbrainz"
+          ]
+        }
+      ],
+      "artwork": [
+        {
+          "id": "front",
+          "role": "front",
+          "creatorId": "herbert-worthington",
+          "assetUrl": null,
+          "rights": "unreviewed",
+          "licenseUrl": null,
+          "sourceIds": [
+            "musicbrainz"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "grammy",
+          "title": "Recording Academy album and award record",
+          "url": "https://www.grammy.com/albums/rumours/"
+        },
+        {
+          "id": "musicbrainz",
+          "title": "MusicBrainz release credits",
+          "url": "https://musicbrainz.org/release/081ea37e-db59-4332-8cd2-ad020cb93af6"
+        }
+      ],
+      "missing": [
+        "edition-match",
+        "track-facts",
+        "licensed-artwork"
+      ]
+    },
+    {
+      "id": "blackstar-2016",
+      "title": "Blackstar",
+      "artist": "David Bowie",
+      "releaseYear": 2016,
+      "identity": "album-level",
+      "coverage": "partial",
+      "tracks": [],
+      "people": [
+        {
+          "id": "david-bowie",
+          "name": "David Bowie",
+          "roles": [
+            "artist",
+            "producer"
+          ]
+        },
+        {
+          "id": "tony-visconti",
+          "name": "Tony Visconti",
+          "roles": [
+            "producer"
+          ]
+        },
+        {
+          "id": "jonathan-barnbrook",
+          "name": "Jonathan Barnbrook",
+          "roles": [
+            "designer"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "id": "release-date",
+          "category": "release",
+          "subject": {
+            "type": "album",
+            "id": "blackstar-2016"
+          },
+          "label": "Released",
+          "value": "2016-01-08",
+          "personIds": [],
+          "sourceIds": [
+            "official"
+          ]
+        },
+        {
+          "id": "producer-visconti",
+          "category": "credit",
+          "subject": {
+            "type": "album",
+            "id": "blackstar-2016"
+          },
+          "label": "Producer",
+          "value": "Tony Visconti",
+          "personIds": [
+            "tony-visconti"
+          ],
+          "sourceIds": [
+            "official"
+          ]
+        },
+        {
+          "id": "producer-bowie",
+          "category": "credit",
+          "subject": {
+            "type": "album",
+            "id": "blackstar-2016"
+          },
+          "label": "Producer",
+          "value": "David Bowie",
+          "personIds": [
+            "david-bowie"
+          ],
+          "sourceIds": [
+            "official"
+          ]
+        },
+        {
+          "id": "art-designer",
+          "category": "credit",
+          "subject": {
+            "type": "album",
+            "id": "blackstar-2016"
+          },
+          "label": "Artwork",
+          "value": "Jonathan Barnbrook",
+          "personIds": [
+            "jonathan-barnbrook"
+          ],
+          "sourceIds": [
+            "official",
+            "designer"
+          ]
+        }
+      ],
+      "artwork": [
+        {
+          "id": "front",
+          "role": "front",
+          "creatorId": "jonathan-barnbrook",
+          "assetUrl": null,
+          "rights": "unreviewed",
+          "licenseUrl": null,
+          "sourceIds": [
+            "official",
+            "designer"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "official",
+          "title": "David Bowie official album credits",
+          "url": "https://www.davidbowie.com/blackstar/"
+        },
+        {
+          "id": "designer",
+          "title": "Creative Commons designer interview",
+          "url": "https://creativecommons.org/2016/02/26/jonathan-barnbrook-interview/"
+        }
+      ],
+      "missing": [
+        "edition-match",
+        "track-facts",
+        "licensed-artwork"
+      ]
+    },
+    {
+      "id": "back-through-time-2011",
+      "title": "Back Through Time",
+      "artist": "Alestorm",
+      "releaseYear": 2011,
+      "identity": "album-level",
+      "coverage": "partial",
+      "tracks": [],
+      "people": [
+        {
+          "id": "lasse-lammert",
+          "name": "Lasse Lammert",
+          "roles": [
+            "producer"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "id": "producer-lammert",
+          "category": "credit",
+          "subject": {
+            "type": "album",
+            "id": "back-through-time-2011"
+          },
+          "label": "Producer",
+          "value": "Lasse Lammert",
+          "personIds": [
+            "lasse-lammert"
+          ],
+          "sourceIds": [
+            "distributor"
+          ]
+        },
+        {
+          "id": "metal-crypt-review",
+          "category": "review",
+          "subject": {
+            "type": "album",
+            "id": "back-through-time-2011"
+          },
+          "label": "Metal Crypt",
+          "value": "4 / 5",
+          "personIds": [],
+          "sourceIds": [
+            "metal-crypt"
+          ],
+          "review": {
+            "reviewer": "MetalMike",
+            "publication": "The Metal Crypt",
+            "date": "2011-06-20",
+            "rating": 4,
+            "scale": 5
+          }
+        }
+      ],
+      "artwork": [],
+      "sources": [
+        {
+          "id": "distributor",
+          "title": "Official distributor track listing and producer credit",
+          "url": "https://youtu.be/UcSxFrm_41A"
+        },
+        {
+          "id": "metal-crypt",
+          "title": "Metal Crypt review by MetalMike",
+          "url": "https://www.metalcrypt.com/reviews/6401/alestorm-back-through-time-review"
+        }
+      ],
+      "missing": [
+        "edition-match",
+        "track-facts",
+        "licensed-artwork"
+      ]
+    }
+  ]
+}

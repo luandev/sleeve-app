@@ -1,0 +1,1 @@
+{"type": "added", "summary": "Publish the exact smoke-tested container image with source and immutable artifact identity.", "diagram": "docs/features/automated-delivery.md"}

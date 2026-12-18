@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {curateTracks,pigmentWeights,sourceColors} from '../public/curator.js';
+const palette=['#efcd12','#d65a26','#704a35','#0c141c','#807286','#e6c499','#49608c','#ab274e'];
+const tracks=Array.from({length:30},(_,i)=>({id:String(i+1),title:'Track '+(i+1)}));
+test('each track has a repeatable identity made only from the cover colours',()=>{const a=curateTracks('album1',tracks,palette),b=curateTracks('album1',tracks,palette);assert.deepEqual(a,b);assert.equal(new Set(a.map(r=>JSON.stringify([r.colors,r.balance]))).size,tracks.length);assert.ok(a.every(r=>r.colors.length===4&&r.colors.every(c=>palette.includes(c))));assert.notDeepEqual(a[0].colors,a[1].colors);});
+test('curated choices survive regeneration and stay local to their track',()=>{const original=curateTracks('album1',tracks,palette);const override={colors:[palette[2],palette[0],palette[3],palette[1]],balance:.8};const changed=curateTracks('album1',tracks,palette,{'2':override});assert.deepEqual(changed[1].colors,override.colors);assert.equal(changed[1].balance,.8);assert.deepEqual(changed[0],original[0]);});
+test('stale colours are rejected and monochrome remains monochrome',()=>{const rows=curateTracks('mono',tracks,['#555555'],{'1':{colors:['#ff0000','#555555','#555555','#555555'],balance:99}});assert.ok(rows.every(r=>r.colors.every(c=>c==='#555555')));assert.ok(rows.every(r=>r.balance<=.85));assert.equal(new Set(rows.map(r=>r.balance)).size,30);});
+test('higher lead emphasis lowers supporting ink rates; source palette is bounded',()=>{const low=pigmentWeights(.35),high=pigmentWeights(.85);assert.equal(high[0],low[0]);assert.ok(high[1]<low[1]);assert.deepEqual(sourceColors(['#EFCD12','#efcd12','oops']),['#efcd12']);assert.equal(curateTracks('empty',[],[]).length,0);});

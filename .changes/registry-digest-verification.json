@@ -1,0 +1,1 @@
+{"type":"fixed","summary":"Resolve the published image digest from the verified registry pull instead of assuming a manifest-inspection JSON shape.","diagram":"docs/features/automated-delivery.md"}

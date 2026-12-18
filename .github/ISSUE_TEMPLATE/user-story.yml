@@ -1,0 +1,39 @@
+name: User story
+description: A listener outcome with verifiable acceptance criteria.
+title: "[Story] "
+labels: ["kind:story"]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Listener outcome
+      placeholder: As a listener, I want ... so that ...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Include playback independence, error/empty states and input/accessibility behavior when affected.
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and boundaries
+      description: Link blocking issues, owning docs and any explicit out-of-scope work.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Verification evidence
+      description: Specify meaningful fixtures, journeys or physical-device tests. Compilation is not device evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: diagram
+    attributes:
+      label: Proposed feature diagram
+      description: Required before implementation. Include Mermaid or link the owning feature diagram; show interaction, ownership and relevant fallback paths.
+    validations:
+      required: true

@@ -1,0 +1,97 @@
+import {loadContextStore,contextResponse} from './context/store.mjs';
+import http from 'node:http';
+import {readFile,mkdir,writeFile,rename} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {dirname,join} from 'node:path';
+import {Readable} from 'node:stream';
+const root=dirname(fileURLToPath(import.meta.url));
+const webRoot=process.env.SLEEVE_WEB_ROOT||join(root,'public');
+let config={};
+try { config=JSON.parse(await readFile(process.env.SLEEVE_CONFIG||join(root,'private/config.json'),'utf8')); } catch {}
+const plex=(process.env.PLEX_URL||config.url||'http://127.0.0.1:32400').replace(/\/$/,'');
+const token=process.env.PLEX_TOKEN||config.token||'';
+const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+async function upstream(path,headers={}) {
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+  try{return await fetch(plex+path,{headers:{Accept:'application/json','X-Plex-Token':token,...headers},redirect:'error',signal:controller.signal});}finally{clearTimeout(timeout);}
+}
+async function json(path) {const r=await upstream(path);if(!r.ok)throw Error('Library request failed ('+r.status+')');return (await r.json()).MediaContainer||{};}
+const valid=id=>/^\d+$/.test(id||'');
+const tags=(x,key)=>(x[key]||[]).map(t=>t.tag).filter(t=>typeof t==='string');
+const clean=x=>({id:x.ratingKey,title:x.title,artist:x.grandparentTitle||x.parentTitle||'',album:x.parentTitle||'',year:x.year,releaseDate:/^\d{4}-\d{2}-\d{2}$/.test(x.originallyAvailableAt||'')?x.originallyAvailableAt:undefined,duration:x.duration,index:x.index,disc:x.parentIndex||1,thumb:x.thumb||x.parentThumb||x.grandparentThumb,genres:tags(x,'Genre'),moods:tags(x,'Mood'),styles:tags(x,'Style'),bpm:Number(x.bpm||x.tempo)||undefined});
+const genreCache=new Map();
+const contextStore=await loadContextStore(process.env.SLEEVE_FACTS_FILE);
+const host=process.env.HOST||'127.0.0.1';
+const allowedHosts=new Set(['127.0.0.1','localhost','[::1]',...(process.env.ALLOWED_HOSTS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)]);
+const dataDir=process.env.DATA_DIR;
+if(dataDir){try{const entries=JSON.parse(await readFile(join(dataDir,'look-cache.json'),'utf8'));if(Array.isArray(entries))for(const [key,value] of entries.slice(-100))if(/^\d+$/.test(key)&&value&&typeof value.time==='number')genreCache.set(key,value);}catch{}}
+let cacheWrite;
+function persistCache(){if(!dataDir)return;clearTimeout(cacheWrite);cacheWrite=setTimeout(async()=>{try{await mkdir(dataDir,{recursive:true});const file=join(dataDir,'look-cache.json');await writeFile(file+'.tmp',JSON.stringify([...genreCache]));await rename(file+'.tmp',file);}catch{}},1000);cacheWrite.unref();}
+
+export const server=http.createServer(async(req,res)=>{
+  const url=new URL(req.url,'http://localhost');
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Referrer-Policy','no-referrer');
+  const ancestors=url.pathname==='/atmosphere.html'?"'self'":"'none'";
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors "+ancestors);
+  if(!req.headers.host||!allowedHosts.has(req.headers.host.replace(/:\d+$/,'').toLowerCase()))return send(res,403,{error:'Host not allowed'});
+  if(!['GET','HEAD'].includes(req.method))return send(res,405,{error:'Read-only service'});
+  try {
+    const context=contextResponse(contextStore,url.pathname,url.searchParams);
+    if(context){res.writeHead(context.status,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(req.method==='HEAD'?undefined:JSON.stringify(context.data));}
+    if(url.pathname==='/api/health')return send(res,200,{status:'ok',version:'0.1.0',configured:!!token,engine:'fluid-wallpaper',playback:'browser'});
+    if(url.pathname==='/api/ready'){if(!token)return send(res,503,{ready:false});await json('/library/sections');return send(res,200,{ready:true});}
+    if(url.pathname==='/api/sections') {
+      if(!token)return send(res,503,{error:'Plex credentials not configured. You can still open a local audio file.'});
+      const data=await json('/library/sections');
+      return send(res,200,(data.Directory||[]).filter(x=>x.type==='artist').map(x=>({id:x.key,title:x.title})));
+    }
+    if(url.pathname==='/api/albums') {
+      const id=url.searchParams.get('section');if(!valid(id))return send(res,400,{error:'Invalid music section'});
+      const offset=Number(url.searchParams.get('start'));const start=Number.isFinite(offset)?Math.max(0,Math.min(1000000,Math.floor(offset))):0;
+      const q=(url.searchParams.get('q')||'').slice(0,120);
+      const p=new URLSearchParams({type:'9',sort:'artist.titleSort:asc,album.titleSort:asc','X-Plex-Container-Start':String(start),'X-Plex-Container-Size':'36'});if(q)p.set('title',q);
+      const data=await json('/library/sections/'+id+'/all?'+p);
+      return send(res,200,{items:(data.Metadata||[]).map(clean),total:data.totalSize||data.size||0});
+    }
+    const look=url.pathname.match(/^\/api\/albums\/(\d+)\/look$/);
+    if(look){
+      const id=look[1],cached=genreCache.get(id);if(cached&&Date.now()-cached.time<300000)return send(res,200,cached.data);
+      const data=await json('/library/metadata/'+id);const album=data.Metadata?.[0];
+      if(album?.type!=='album')return send(res,404,{error:'Album unavailable'});
+      let genres=(album.Genre||[]).map(x=>x.tag).filter(x=>typeof x==='string');let source=genres.length?'album':'none';
+      if(!genres.length&&valid(album.parentRatingKey)){const parent=await json('/library/metadata/'+album.parentRatingKey);genres=(parent.Metadata?.[0]?.Genre||[]).map(x=>x.tag).filter(x=>typeof x==='string');if(genres.length)source='artist';}
+      const result={genres:[...new Set(genres)].slice(0,20),moods:tags(album,'Mood').slice(0,20),styles:tags(album,'Style').slice(0,20),source};if(genreCache.size>=100)genreCache.delete(genreCache.keys().next().value);genreCache.set(id,{time:Date.now(),data:result});persistCache();return send(res,200,result);
+    }
+    const tracks=url.pathname.match(/^\/api\/albums\/(\d+)\/tracks$/);
+    if(tracks){const data=await json('/library/metadata/'+tracks[1]+'/children');return send(res,200,(data.Metadata||[]).filter(x=>x.type==='track').sort((a,b)=>(a.parentIndex||1)-(b.parentIndex||1)||a.index-b.index).map(clean));}
+    const stream=url.pathname.match(/^\/api\/stream\/(\d+)$/);
+    if(stream){
+      if(req.headers.range&&!/^bytes=\d*-\d*$/.test(req.headers.range))return send(res,400,{error:'Invalid byte range'});
+      const data=await json('/library/metadata/'+stream[1]);const track=data.Metadata?.[0];
+      if(track?.type!=='track')return send(res,404,{error:'Track unavailable'});
+      const part=track.Media?.[0]?.Part?.[0]?.key;
+      if(!/^\/library\/parts\/\d+\//.test(part||''))return send(res,404,{error:'Audio file unavailable'});
+      const r=await upstream(part,req.headers.range?{Range:req.headers.range}:{});
+      res.writeHead(r.status,Object.fromEntries(['content-type','content-length','content-range','accept-ranges'].map(k=>[k,r.headers.get(k)]).filter(x=>x[1])));
+      if(req.method==='HEAD'){await r.body?.cancel();return res.end();}
+      const body=Readable.fromWeb(r.body);res.on('close',()=>body.destroy());body.on('error',()=>res.destroy());body.pipe(res);return;
+    }
+    if(url.pathname==='/api/art') {
+      const path=url.searchParams.get('path')||'';
+      if(!/^\/library\/metadata\/\d+\/(thumb|art)(\/\d+)?$/.test(path))return send(res,400,{error:'Invalid artwork'});
+      const r=await upstream(path);if(!r.ok)return send(res,404,{error:'Artwork unavailable'});
+      res.writeHead(200,{'Content-Type':r.headers.get('content-type')||'image/jpeg','Cache-Control':'private,max-age=3600'});const body=Readable.fromWeb(r.body);res.on('close',()=>body.destroy());body.on('error',()=>res.destroy());body.pipe(res);return;
+    }
+    const path=url.pathname==='/'?'/index.html':url.pathname;
+    if(!/^\/[a-zA-Z0-9_./-]+$/.test(path)||path.split('/').includes('..'))return send(res,404,{error:'Not found'});
+    const file=await readFile(join(webRoot,path));
+    const ext=path.split('.').pop();res.writeHead(200,{'Content-Type':({html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',webmanifest:'application/manifest+json'})[ext]||'application/octet-stream'});res.end(req.method==='HEAD'?undefined:file);
+  }catch(error){if(res.headersSent)res.destroy();else send(res,error.code==='ENOENT'?404:502,{error:error.code==='ENOENT'?'Not found':'Cannot reach the library. Check Plex or try a local audio file.'});}
+});
+if(process.env.NODE_ENV!=='test'){
+ const port=Number(process.env.PORT)||8787;
+ server.listen(port,host,()=>console.log('Sleeve 0.1.0 listening on '+host+':'+port));
+ const stop=()=>{server.close(()=>process.exit(0));server.closeIdleConnections();setTimeout(()=>process.exit(0),8000).unref();};
+ process.once('SIGTERM',stop);process.once('SIGINT',stop);
+}

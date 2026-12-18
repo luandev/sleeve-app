@@ -1,0 +1,127 @@
+name: Verify Sleeve
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm run check
+      - run: npm test
+      - run: npm run check:workflow
+      - run: npm --prefix apps/listener ci
+      - run: npm run app:check
+      - run: npm --prefix apps/listener run lint
+      - run: node --experimental-strip-types --test apps/listener/tests/*.test.mjs
+      - run: npm run app:web
+      - name: Validate SDK dependencies
+        working-directory: apps/listener
+        run: npx expo install --check
+      - name: Compile Android JavaScript
+        working-directory: apps/listener
+        run: npx expo export --platform android --output-dir dist-native
+  container:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Isolate public base-image credentials
+        run: |
+          mkdir -p "$RUNNER_TEMP/sleeve-docker"
+          printf '{}\n' > "$RUNNER_TEMP/sleeve-docker/config.json"
+          printf 'DOCKER_CONFIG=%s\n' "$RUNNER_TEMP/sleeve-docker" >> "$GITHUB_ENV"
+      - run: docker build --label org.opencontainers.image.revision=${{ github.sha }} --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t sleeve:ci .
+      - run: docker build -f Dockerfile.expo -t sleeve-expo:ci .
+      - name: Smoke Expo candidate
+        run: |
+          docker run -d --name sleeve-smoke -p 127.0.0.1:8791:8787 sleeve-expo:ci
+          trap 'docker logs sleeve-smoke; docker rm -f sleeve-smoke' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail http://127.0.0.1:8791/api/health; then break; fi
+            sleep 1
+          done
+          curl --fail http://127.0.0.1:8791/ | grep 'Sleeve'
+          curl --fail http://127.0.0.1:8791/atmosphere.html | grep 'atmosphere.js'
+
+      - name: Smoke publishable browser reference
+        run: |
+          set -euo pipefail
+          docker run -d --name sleeve-reference -p 127.0.0.1:8792:8787 sleeve:ci
+          trap 'docker logs sleeve-reference; docker rm -f sleeve-reference' EXIT
+          ready=false
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8792/api/health; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          curl --fail --silent http://127.0.0.1:8792/ | grep 'Sleeve'
+      - name: Archive exact tested image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save sleeve:ci -o candidate.tar
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: tested-image
+          path: candidate.tar
+          retention-days: 3
+          if-no-files-found: error
+  publish:
+    needs: [test, container]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: sleeve-ghcr-publication
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: tested-image
+      - name: Publish and verify exact tested image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${REPOSITORY,,}"
+          tag="$image:sha-$SOURCE_SHA"
+          docker load -i candidate.tar
+          expected=$(docker image inspect sleeve:ci --format '{{.Id}}')
+          revision=$(docker image inspect sleeve:ci --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')
+          test "$revision" = "$SOURCE_SHA"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          # An existing immutable source tag must refer to the same tested image.
+          if docker manifest inspect "$tag" >/dev/null 2>&1; then
+            docker pull "$tag"
+            test "$(docker image inspect "$tag" --format '{{.Id}}')" = "$expected"
+          else
+            docker tag sleeve:ci "$tag"
+            docker push "$tag"
+          fi
+          docker pull "$tag"
+          digest=$(docker image inspect "$tag" --format '{{range .RepoDigests}}{{println .}}{{end}}' | awk -F@ -v expected="$image" '$1 == expected {print $2}')
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          docker pull "$image@$digest"
+          test "$(docker image inspect "$image@$digest" --format '{{.Id}}')" = "$expected"
+          jq -n --arg source "$SOURCE_SHA" --arg digest "$digest" --arg image "$image" --arg imageId "$expected" '{schema:1,source:$source,digest:$digest,image:$image,imageId:$imageId}' > published-image.json
+          printf '### Tested container candidate\n\nSource: `%s`\n\nImage: `%s@%s`\n\nDeployment is manual; no native or stable readiness claim.\n' "$SOURCE_SHA" "$image" "$digest" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: published-image
+          path: published-image.json
+          retention-days: 90
+          if-no-files-found: error
+          overwrite: true

@@ -1,0 +1,265 @@
+import React, { useMemo, useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  Image,
+  FlatList,
+  Pressable,
+  useWindowDimensions,
+  StyleSheet,
+} from "react-native";
+import { Album, artwork } from "./api";
+import { useCatalog } from "./useCatalog";
+import { usePreferences } from "./Preferences";
+import { usePlayer } from "./Player";
+import { filterAlbums, facets } from "./catalog.mjs";
+import { Select, ui } from "./controls";
+import { tokens, Action } from "./design";
+export function Library({
+  catalog,
+  onChoose,
+}: {
+  catalog: ReturnType<typeof useCatalog>;
+  onChoose: (a: Album) => void;
+}) {
+  const [filtersOpen,setFiltersOpen]=useState(false);
+  const [query, setQuery] = useState(""),
+    [genre, setGenre] = useState(""),
+    [mood, setMood] = useState(""),
+    [decade, setDecade] = useState(""),
+    [sort, setSort] = useState("artist"),
+    [smart, setSmart] = useState("");
+  const { width } = useWindowDimensions();
+  const columns = width < 520 ? 2 : width < 900 ? 3 : width < 1400 ? 4 : 6;
+  const { data } = usePreferences();
+  const p = usePlayer();
+  const currentAlbum = p.current?.album;
+  const shown = useMemo(
+    () =>
+      filterAlbums(
+        catalog.albums,
+        { query, genre, mood, decade, sort, smart },
+        currentAlbum,
+        data.history,
+      ),
+    [
+      catalog.albums,
+      query,
+      genre,
+      mood,
+      decade,
+      sort,
+      smart,
+      currentAlbum,
+      data.history,
+    ],
+  );
+  const list = (key: "genres" | "moods") => [
+    { label: key==='moods'&&!facets(catalog.albums,key).length?'No mood tags in this library':"All " + key, value: "" },
+    ...facets(catalog.albums, key).map((value) => ({ label: value, value })),
+  ];
+  const decades = [
+    ...new Set(
+      catalog.albums
+        .filter((a) => a.year)
+        .map((a) => Math.floor(a.year! / 10) * 10),
+    ),
+  ].sort((a, b) => b - a);
+  return (
+    <View style={{ flex: 1 }}>
+      <FlatList
+        key={columns}
+        numColumns={columns}
+        data={shown}
+        keyExtractor={(a) => a.id}
+        initialNumToRender={columns * 3}
+        maxToRenderPerBatch={columns * 3}
+        windowSize={5}
+        columnWrapperStyle={{ gap: 12, paddingHorizontal: 16 }}
+        contentContainerStyle={{ gap: 12, paddingBottom: 32 }}
+        ListHeaderComponent={
+          <View style={{ padding: 16, gap: 16 }}>
+            <TextInput
+              accessibilityLabel="Search your music"
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Album, artist, genre or mood"
+              placeholderTextColor={tokens.color.muted}
+              style={s.search}
+            />
+            {width<700&&<Action label={filtersOpen?'Hide filters':'Filters'+([genre,mood,decade,smart].filter(Boolean).length?' · '+[genre,mood,decade,smart].filter(Boolean).length:'')} onPress={()=>setFiltersOpen(!filtersOpen)}/>}
+            <View style={s.filters}>
+              <View style={[s.filter,width<700&&catalog.sections.length===1&&{display:'none'}]}>
+                <Select
+                  label="Music library"
+                  value={catalog.section}
+                  items={catalog.sections.map((x) => ({
+                    label: x.title,
+                    value: x.id,
+                  }))}
+                  onChange={catalog.setSection}
+                />
+              </View>
+              <View style={s.filter}>
+                <Select
+                  label="Sort albums"
+                  value={sort}
+                  onChange={setSort}
+                  items={[
+                    ["artist", "Artist"],
+                    ["title", "Album title"],
+                    ["genre", "Genre"],
+                    ["mood", "Mood"],
+                    ["newest", "Release · newest first"],
+                    ["oldest", "Release · oldest first"],
+                  ].map(([value, label]) => ({ label, value }))}
+                />
+              </View>
+              <View style={[s.filter,width<700&&!filtersOpen&&{display:'none'}]}>
+                <Select
+                  label="Genre"
+                  value={genre}
+                  onChange={setGenre}
+                  items={list("genres")}
+                />
+              </View>
+              <View style={[s.filter,width<700&&!filtersOpen&&{display:'none'}]}>
+                <Select
+                  label="Mood"
+                  value={mood}
+                  onChange={setMood}
+                  items={list("moods")}
+                />
+              </View>
+              <View style={[s.filter,width<700&&!filtersOpen&&{display:'none'}]}>
+                <Select
+                  label="Release decade"
+                  value={decade}
+                  onChange={setDecade}
+                  items={[
+                    { label: "All decades", value: "" },
+                    ...decades.map((d) => ({
+                      label: d + "s",
+                      value: String(d),
+                    })),
+                    { label: "Unknown release date", value: "unknown" },
+                  ]}
+                />
+              </View>
+              <View style={[s.filter,width<700&&!filtersOpen&&{display:'none'}]}>
+                <Select
+                  label="Smart filter"
+                  value={smart}
+                  onChange={setSmart}
+                  items={[
+                    ["", "All records"],
+                    ["unplayed", "Not played in this room"],
+                    ["similar", "Genres like this record"],
+                    ["tempo", "Nearby known BPM"],
+                    ["artwork", "With album artwork"],
+                  ].map(([value, label]) => ({ label, value }))}
+                />
+              </View>
+            </View>
+            <View style={ui.spread}>
+              <Text style={ui.note}>
+                {shown.length} matches · {catalog.albums.length}/{catalog.total}{" "}
+                records{catalog.loading ? " · loading library…" : ""}
+              </Text>
+              <Action
+                label="Clear filters"
+                onPress={() => {
+                  setQuery("");
+                  setGenre("");
+                  setMood("");
+                  setDecade("");
+                  setSmart("");
+                }}
+              />
+            </View>
+            {!!catalog.error && (
+              <Text accessibilityRole="alert" style={ui.note}>
+                {catalog.error}
+              </Text>
+            )}
+            {smart === "tempo" && (
+              <Text style={ui.note}>
+                Only recorded BPM metadata is matched; missing tempos are not
+                estimated.
+              </Text>
+            )}
+          </View>
+        }
+        ListEmptyComponent={
+          <Text style={[ui.note, { padding: 24 }]}>
+            {catalog.loading
+              ? "Gathering your records…"
+              : "No records match these filters. Try clearing one."}
+          </Text>
+        }
+        renderItem={({ item }) => (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Listen to ${item.title} by ${item.artist}`}
+            onPress={() => onChoose(item)}
+            style={({ pressed }) => [
+              s.tile,
+              { maxWidth: `${100 / columns}%`, opacity: pressed ? 0.75 : 1 },
+            ]}
+          >
+            {artwork(item) ? (
+              <Image source={{ uri: artwork(item) }} style={s.art} />
+            ) : (
+              <View style={[s.art, s.placeholder]}>
+                <Text style={ui.heading}>S</Text>
+              </View>
+            )}
+            <Text numberOfLines={2} style={s.title}>
+              {item.title}
+            </Text>
+            <Text numberOfLines={1} style={ui.note}>
+              {item.artist}
+            </Text>
+            <Text numberOfLines={1} style={ui.note}>
+              {item.year || "Year unknown"}
+              {item.genres?.length ? " · " + item.genres[0] : ""}
+            </Text>
+          </Pressable>
+        )}
+      />
+    </View>
+  );
+}
+const s = StyleSheet.create({
+  search: {
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: "#52665b",
+    borderRadius: 16,
+    padding: 16,
+    fontSize: 17,
+    color: tokens.color.ink,
+  },
+  filters: { flexDirection: "row", gap: 12, flexWrap: "wrap" },
+  filter: { flexGrow: 1, flexBasis: 210 },
+  tile: {
+    flex: 1,
+    padding: 12,
+    backgroundColor: tokens.color.panel,
+    borderRadius: 16,
+    gap: 8,
+  },
+  art: { width: "100%", aspectRatio: 1, borderRadius: 8 },
+  placeholder: {
+    backgroundColor: "#344b40",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 17,
+    fontWeight: "600",
+    lineHeight: 23,
+    color: tokens.color.ink,
+  },
+});

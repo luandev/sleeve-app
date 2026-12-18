@@ -1,0 +1,27 @@
+{
+  "name": "sleeve",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A music discovery room with cover-derived fluid art and stereo audio analysis",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "app": "npm --prefix apps/listener start",
+    "app:install": "npm --prefix apps/listener ci",
+    "app:check": "npm --prefix apps/listener run typecheck",
+    "app:web": "npm --prefix apps/listener run export:web",
+    "check:workflow": "node scripts/workflow.mjs",
+    "release:notes": "node scripts/workflow.mjs --notes",
+    "app:android:export": "npm --prefix apps/listener run export:android"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luandev/sleeve-app.git"
+  }
+}

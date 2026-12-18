@@ -1,0 +1,26 @@
+services:
+  sleeve:
+    build: .
+    image: local/sleeve:0.1.0
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8787
+      PLEX_URL: ${PLEX_URL:?Set PLEX_URL}
+      PLEX_TOKEN: ${PLEX_TOKEN:?Set PLEX_TOKEN}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?Set ALLOWED_HOSTS}
+      DATA_DIR: /data
+    ports:
+      - "${SLEEVE_BIND_IP:?Set SLEEVE_BIND_IP}:8787:8787"
+    volumes:
+      - sleeve_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: "0.5"
+volumes:
+  sleeve_data:

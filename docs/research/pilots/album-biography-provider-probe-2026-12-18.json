@@ -1,0 +1,70 @@
+{
+  "scope": "three public metadata lookups; no private library export or media download",
+  "results": [
+    {
+      "artist": "Fleetwood Mac",
+      "album": "Rumours",
+      "checked": "2026-12-18",
+      "edition_match": "not matched to a private library edition",
+      "candidates": [
+        {
+          "id": "416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6",
+          "title": "Rumours",
+          "first_release_date": "1977-02-04",
+          "type": "Album",
+          "artist_credit": [
+            {
+              "name": "Fleetwood Mac",
+              "artist_id": "bd13909f-1c29-4c27-a874-d4aaf27c5b1a"
+            }
+          ]
+        }
+      ],
+      "selected_release_group": "416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6",
+      "selection_status": "first exact-title search candidate; manual identity review still required",
+      "artwork": {
+        "metadata_url": "https://coverartarchive.org/release-group/416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6",
+        "source_release": "http://musicbrainz.org/release/7699b503-6a69-4920-91ac-8ee8aa1c1622",
+        "images": [
+          {
+            "id": "7946930592",
+            "types": [
+              "Front"
+            ],
+            "front": true,
+            "back": false,
+            "image_url": "http://coverartarchive.org/release/7699b503-6a69-4920-91ac-8ee8aa1c1622/7946930592.jpg",
+            "thumbnail_url": "http://coverartarchive.org/release/7699b503-6a69-4920-91ac-8ee8aa1c1622/7946930592-250.jpg"
+          },
+          {
+            "id": "7946880000",
+            "types": [
+              "Front"
+            ],
+            "front": false,
+            "back": false,
+            "image_url": "http://coverartarchive.org/release/7699b503-6a69-4920-91ac-8ee8aa1c1622/7946880000.jpg",
+            "thumbnail_url": "http://coverartarchive.org/release/7699b503-6a69-4920-91ac-8ee8aa1c1622/7946880000-250.jpg"
+          }
+        ],
+        "rights": "not established by API availability; no media downloaded"
+      }
+    },
+    {
+      "artist": "David Bowie",
+      "album": "Blackstar",
+      "checked": "2026-12-18",
+      "edition_match": "not matched to a private library edition",
+      "initial_identity_error": "HTTP Error 503: Service Temporarily Unavailable",
+      "candidates": []
+    },
+    {
+      "artist": "Alestorm",
+      "album": "Back Through Time",
+      "checked": "2026-12-18",
+      "edition_match": "not matched to a private library edition",
+      "identity_error": "HTTP Error 503: Service Temporarily Unavailable",
+      "initial_identity_error": "HTTP Error 503: Service Temporarily Unavailable"
+    }
+  ]
+}

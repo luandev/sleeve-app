@@ -1,0 +1,28 @@
+name: Listening or interface bug
+description: Report a reproducible failure without exposing private library data.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened and what should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Include platform, OS/browser, build and codec when relevant. Use synthetic or anonymized examples.
+    validations:
+      required: true
+  - type: textarea
+    id: playback
+    attributes:
+      label: Playback and environment
+      description: Did audio stop? Was the app backgrounded, locked, buffering, fading or switching routes?
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted evidence
+      description: No Plex/provider tokens, private configuration, raw library exports or copyrighted lyrics.
