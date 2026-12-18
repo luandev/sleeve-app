@@ -46,7 +46,7 @@ const browser=spawn(executable,['--headless=new','--remote-debugging-port=0','--
 let browserError='',browserExited=false;
 browser.stderr.on('data',chunk=>{browserError=(browserError+chunk.toString()).slice(-4000);});
 browser.on('exit',()=>{browserExited=true;});
-let socket,sequence=0;const pending=new Map(),exceptions=[];
+let socket,sequence=0,closing=false;const pending=new Map(),exceptions=[];
 browser.on('error',error=>{for(const waiter of pending.values())waiter.reject(error);});
 async function until(fn,label,timeout=15000){const deadline=Date.now()+timeout;while(Date.now()<deadline){try{const value=await fn();if(value)return value;}catch{}if(label==='Chromium startup'&&browserExited)throw Error('Chromium exited during startup: '+browserError);await delay(100);}throw Error('Timed out: '+label+(label==='Chromium startup'?': '+browserError:''));}
 function send(method,params={}){return new Promise((resolve,reject)=>{const id=++sequence;const timeout=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},15000);pending.set(id,{resolve:value=>{clearTimeout(timeout);resolve(value);},reject:error=>{clearTimeout(timeout);reject(error);}});socket.send(JSON.stringify({id,method,params}));});}
@@ -56,7 +56,8 @@ try{
  const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
  socket=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
  await new Promise((r,j)=>{socket.addEventListener('open',r,{once:true});socket.addEventListener('error',j,{once:true});});
- socket.addEventListener('message',event=>{const m=JSON.parse(event.data);if(m.id){const waiter=pending.get(m.id);pending.delete(m.id);if(m.error)waiter?.reject(Error(m.error.message));else waiter?.resolve(m.result);}else if(m.method==='Runtime.exceptionThrown')exceptions.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);else if(m.method==='Fetch.requestPaused'){void send(m.params.request.url.startsWith(origin+'/')?'Fetch.continueRequest':'Fetch.failRequest',{requestId:m.params.requestId,...(m.params.request.url.startsWith(origin+'/')?{}:{errorReason:'BlockedByClient'})});}});
+ socket.addEventListener('close',()=>{for(const waiter of pending.values())waiter.reject(Error('CDP connection closed'));pending.clear();});
+ socket.addEventListener('message',event=>{const m=JSON.parse(event.data);if(m.id){const waiter=pending.get(m.id);pending.delete(m.id);if(m.error)waiter?.reject(Error(m.error.message));else waiter?.resolve(m.result);}else if(m.method==='Runtime.exceptionThrown')exceptions.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);else if(m.method==='Fetch.requestPaused'&&!closing){void send(m.params.request.url.startsWith(origin+'/')?'Fetch.continueRequest':'Fetch.failRequest',{requestId:m.params.requestId,...(m.params.request.url.startsWith(origin+'/')?{}:{errorReason:'BlockedByClient'})}).catch(error=>{if(!closing&&!/Invalid [Ii]nterception[Ii]d/.test(error.message))exceptions.push('Fixture interception failed: '+error.message);});}});
  await send('Runtime.enable');await send('Page.enable');await send('Fetch.enable',{patterns:[{urlPattern:'http*'}]});
  await send('Page.navigate',{url:origin+'/'});
  await until(()=>evaluate('!!document.querySelector("#analysisMode")'),'reference initialization');
@@ -92,6 +93,6 @@ try{
  console.log('PASS: synthetic reference playback, preserved-page lifecycle, pause intent, analysis failure, timer-free overlap settlement and real ended-event queue handoff.');
  console.log('Desktop Chromium only; this is not physical iPad/Android lock-screen evidence.');
 }finally{
- socket?.close();browser.kill();await new Promise(r=>server.close(r));
+ closing=true;socket?.close();browser.kill();await new Promise(r=>server.close(r));
  await until(async()=>{await rm(temporary,{recursive:true,force:true});return true;},'temporary browser cleanup');
 }
