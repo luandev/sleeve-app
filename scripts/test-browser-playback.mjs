@@ -42,14 +42,17 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
-const browser=spawn(executable,['--headless=new','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+temporary,'--disable-background-networking','--disable-component-update','--disable-sync','--no-first-run','--no-default-browser-check','about:blank'],{windowsHide:true,stdio:'ignore'});
+const browser=spawn(executable,['--headless=new','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+temporary,'--disable-background-networking','--disable-component-update','--disable-sync','--no-first-run','--no-default-browser-check','about:blank'],{windowsHide:true,stdio:['ignore','ignore','pipe']});
+let browserError='',browserExited=false;
+browser.stderr.on('data',chunk=>{browserError=(browserError+chunk.toString()).slice(-4000);});
+browser.on('exit',()=>{browserExited=true;});
 let socket,sequence=0;const pending=new Map(),exceptions=[];
 browser.on('error',error=>{for(const waiter of pending.values())waiter.reject(error);});
-async function until(fn,label){const deadline=Date.now()+15000;while(Date.now()<deadline){try{const value=await fn();if(value)return value;}catch{}await delay(100);}throw Error('Timed out: '+label);}
+async function until(fn,label,timeout=15000){const deadline=Date.now()+timeout;while(Date.now()<deadline){try{const value=await fn();if(value)return value;}catch{}if(label==='Chromium startup'&&browserExited)throw Error('Chromium exited during startup: '+browserError);await delay(100);}throw Error('Timed out: '+label+(label==='Chromium startup'?': '+browserError:''));}
 function send(method,params={}){return new Promise((resolve,reject)=>{const id=++sequence;const timeout=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},15000);pending.set(id,{resolve:value=>{clearTimeout(timeout);resolve(value);},reject:error=>{clearTimeout(timeout);reject(error);}});socket.send(JSON.stringify({id,method,params}));});}
 async function evaluate(expression){const result=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.text+': '+result.exceptionDetails.exception?.description);return result.result?.value;}
 try{
- const port=await until(async()=>Number((await readFile(join(temporary,'DevToolsActivePort'),'utf8')).split('\n')[0]),'Chromium startup');
+ const port=await until(async()=>Number((await readFile(join(temporary,'DevToolsActivePort'),'utf8')).split('\n')[0]),'Chromium startup',30000);
  const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
  socket=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
  await new Promise((r,j)=>{socket.addEventListener('open',r,{once:true});socket.addEventListener('error',j,{once:true});});
