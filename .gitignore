@@ -19,3 +19,4 @@ apps/listener/public/atmosphere.*
 
 **/__pycache__/
 *.pyc
+apps/listener/src/record-notes.mjs

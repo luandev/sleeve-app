@@ -39,7 +39,7 @@ export const server=http.createServer(async(req,res)=>{
   try {
     const context=contextResponse(contextStore,url.pathname,url.searchParams);
     if(context){res.writeHead(context.status,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(req.method==='HEAD'?undefined:JSON.stringify(context.data));}
-    if(url.pathname==='/api/health')return send(res,200,{status:'ok',version:'0.1.0',configured:!!token,engine:'fluid-wallpaper',playback:'browser'});
+    if(url.pathname==='/api/health')return send(res,200,{status:'ok',version:'0.2.0-poc.2',configured:!!token,engine:'fluid-wallpaper',playback:'browser'});
     if(url.pathname==='/api/ready'){if(!token)return send(res,503,{ready:false});await json('/library/sections');return send(res,200,{ready:true});}
     if(url.pathname==='/api/sections') {
       if(!token)return send(res,503,{error:'Plex credentials not configured. You can still open a local audio file.'});
@@ -91,7 +91,7 @@ export const server=http.createServer(async(req,res)=>{
 });
 if(process.env.NODE_ENV!=='test'){
  const port=Number(process.env.PORT)||8787;
- server.listen(port,host,()=>console.log('Sleeve 0.1.0 listening on '+host+':'+port));
+ server.listen(port,host,()=>console.log('Sleeve 0.2.0-poc.2 listening on '+host+':'+port));
  const stop=()=>{server.close(()=>process.exit(0));server.closeIdleConnections();setTimeout(()=>process.exit(0),8000).unref();};
  process.once('SIGTERM',stop);process.once('SIGINT',stop);
 }
