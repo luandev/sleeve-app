@@ -14,3 +14,5 @@ export function filterAlbums(
   history?: string[],
 ): Album[];
 export function facets(albums: Album[], key: "genres" | "moods"): string[];
+export type ArtistGroup={key:string;artist:string;albums:Album[];genres:string[]};
+export function groupAlbumsByArtist(albums:Album[]):ArtistGroup[];
