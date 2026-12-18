@@ -1,6 +1,6 @@
 {
   "name": "sleeve",
-  "version": "0.1.0",
+  "version": "0.2.0-poc.2",
   "private": true,
   "description": "A music discovery room with cover-derived fluid art and stereo audio analysis",
   "type": "module",

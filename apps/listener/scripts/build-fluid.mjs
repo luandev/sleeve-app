@@ -43,3 +43,4 @@ await writeFile(
     '<script src="./atmosphere.js"></script>',
   ),
 );
+await copyFile("../../public/record-notes.js", "src/record-notes.mjs");
