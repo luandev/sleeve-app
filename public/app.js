@@ -6,7 +6,8 @@ import {TempoTracker,rhythmResponse} from './rhythm.js';
 import {PaletteCurator,pigmentWeights} from './curator.js';
 import {NextRoom,fadeEnvelope} from './next-room.js';
 import {expressiveLook} from './material-character.js';
-import {AudioAnalysis,smoothSignals} from './audio-analysis.js';
+import {smoothSignals} from './audio-analysis.js';
+import {BrowserPlayback} from './browser-playback.js';
 import {GenreAtlas} from './genre-atlas.js';
 import {atmosphereDefaults} from './defaults.js';
 const $=id=>document.getElementById(id), audio=$('audio');
@@ -22,9 +23,9 @@ $('motion').onclick=()=>{visualPaused=!visualPaused;if(visualPaused)engine?.paus
 const exit=document.createElement('button');exit.id='immersiveExit';exit.textContent='Exit immersive ↙';document.body.append(exit);
 function immersive(){document.body.classList.toggle('immersed');window.dispatchEvent(new Event('resize'));}exit.onclick=immersive;$('immersive').onclick=immersive;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('immersed'))immersive();});
-let ctx,mediaSource,volumeGain,analysisClient,setupPromise,latestFrame=null,lastAnalysisTime=0,lastAnalysisAt=0;
+let latestFrame=null,lastAnalysisTime=0,lastAnalysisAt=0;
 const signals=Object.fromEntries(sources.map(s=>[s,0])),silentSignals=Object.fromEntries(sources.map(s=>[s,0]));
-function resetAnalysis(){analysisClient?.reset();latestFrame=null;lastAnalysisTime=0;lastAnalysisAt=0;for(const key of sources)signals[key]=0;tempoTracker.reset();}
+function resetAnalysis(){playback.resetAnalysis();latestFrame=null;lastAnalysisTime=0;lastAnalysisAt=0;for(const key of sources)signals[key]=0;tempoTracker.reset();}
 function acceptAnalysis(frame){
  latestFrame=frame;lastAnalysisAt=performance.now();const dt=lastAnalysisTime?frame.time-lastAnalysisTime:.02;lastAnalysisTime=frame.time;
  if(audio.paused||audio.seeking||audio.ended)return;
@@ -34,13 +35,10 @@ function acceptAnalysis(frame){
    engine?.inject({uv:[.5+Math.cos(angle)*.3,.5+Math.sin(angle)*.3],delta:[Math.cos(angle+Math.PI/2)*strength,Math.sin(angle+Math.PI/2)*strength]});}
  }
 }
-async function setupAudio(){
- if(!setupPromise)setupPromise=(async()=>{
-  ctx=new AudioContext({latencyHint:'interactive'});mediaSource=ctx.createMediaElementSource(audio);volumeGain=ctx.createGain();volumeGain.gain.value=Number($('volume').value);mediaSource.connect(volumeGain);volumeGain.connect(ctx.destination);audio.volume=1;$('volume').oninput=scheduleOutputGain;
-  analysisClient=new AudioAnalysis(ctx,mediaSource,{onFrame:acceptAnalysis,onStatus:message=>{$('analysisMode').textContent=message;}});await analysisClient.start();
- })();
- await setupPromise;await ctx.resume();
-}
+const playback=new BrowserPlayback(audio,{
+ getVolume:()=>Number($('volume').value),onFrame:acceptAnalysis,onStatus:message=>{$('analysisMode').textContent=message;},
+ actions:{play:()=>{playback.declarePlayback();void audio.play().catch(()=>status('Press Play to resume playback.'));},pause:()=>audio.pause(),previoustrack:()=> $('previous').click(),nexttrack:()=> $('next').click(),seekto:event=>{if(Number.isFinite(event.seekTime))audio.currentTime=event.seekTime;}}
+});
 let tracks=[],trackIndex=-1,localURL,loadVersion=0;
 function fmt(t){if(!Number.isFinite(t))return '0:00';return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
 let materialSource=null;
@@ -93,10 +91,10 @@ function artwork(thumb,genres=[],source='none'){
 
 function queue(){const root=$('queue');root.replaceChildren();$('queueCount').textContent=tracks.length;tracks.forEach((t,i)=>{const b=document.createElement('button');b.setAttribute('aria-current',String(i===trackIndex));if(i===trackIndex)b.classList.add('selected');const name=document.createElement('span');name.textContent=String(i+1).padStart(2,'0')+'  '+t.title;const time=document.createElement('span');time.textContent=fmt(t.duration/1000);b.append(name,time);b.onclick=()=>playTrack(i);root.append(b);});}
 async function playTrack(index){
- if(!tracks[index])return;const version=++loadVersion;trackIndex=index;curator.follow(index);const t=tracks[index];nextRoom.start(t);audio.pause();audio.src=t.local||'/api/stream/'+t.id;audio.load();$('title').textContent=t.title;$('artist').textContent=t.artist||'Local audio';$('album').textContent=t.album||'';$('origin').textContent=t.local?'LOCAL FILE · LIVE ANALYSIS':'PLEX LIBRARY · LIVE ANALYSIS';artwork(t.thumb,[...(t.genres||[]),...(t.styles||[])],t.genreSource);resetAnalysis();queue();
- try{await setupAudio();if(version!==loadVersion)return;await audio.play();status('Playing in this browser · music drives the fluid');}catch(e){if(version===loadVersion&&e.name!=='AbortError')status('Playback could not start. Try another track or a browser-supported audio file.');}
+ if(!tracks[index])return;const version=++loadVersion;trackIndex=index;curator.follow(index);const t=tracks[index];nextRoom.start(t);audio.pause();audio.src=t.local||'/api/stream/'+t.id;audio.load();$('title').textContent=t.title;$('artist').textContent=t.artist||'Local audio';$('album').textContent=t.album||'';$('origin').textContent=t.local?'LOCAL FILE':'PLEX LIBRARY';artwork(t.thumb,[...(t.genres||[]),...(t.styles||[])],t.genreSource);resetAnalysis();queue();
+ try{playback.declarePlayback();playback.setMetadata({title:t.title,artist:t.artist||'Local audio',album:t.album||''});await audio.play();if(version===loadVersion)status('Playing in this browser');}catch(e){if(version===loadVersion&&e.name!=='AbortError')status('Playback could not start. Try another track or a browser-supported audio file.');}
 }
-$('play').onclick=async()=>{if(!audio.src){$('library').showModal();return;}try{await setupAudio();if(audio.paused)await audio.play();else audio.pause();}catch{status('Playback could not start. Choose another track or local file.');}};
+$('play').onclick=async()=>{if(!audio.src){$('library').showModal();return;}try{playback.declarePlayback();if(audio.paused)await audio.play();else audio.pause();}catch{status('Playback could not start. Choose another track or local file.');}};
 $('previous').onclick=()=>audio.currentTime>3?audio.currentTime=0:playTrack(trackIndex-1);
 $('next').onclick=()=>playTrack(trackIndex+1);
 $('queueBtn').onclick=()=>{$('queue').hidden=!$('queue').hidden;};
@@ -105,21 +103,14 @@ audio.onerror=()=>status('This audio could not be decoded or streamed. Try anoth
 audio.onseeking=resetAnalysis;audio.addEventListener('pause',resetAnalysis);audio.addEventListener('play',resetAnalysis);
 audio.ontimeupdate=()=>{$('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);$('seek').value=audio.duration?audio.currentTime/audio.duration*100:0;};
 $('seek').oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number($('seek').value)/100*audio.duration;};
-// A gain after analysis makes volume independent of the visual signal.
+// Foreground fades are cosmetic. Hidden playback always retains the chosen volume.
 $('volume').oninput=scheduleOutputGain;
-// MediaElement volume can affect Web Audio differently between browsers. Keep it at 1 and control a downstream GainNode instead.
-
 function scheduleOutputGain(){
- if(!volumeGain||!ctx)return;
- const now=ctx.currentTime,volume=Number($('volume').value),duration=audio.duration,position=audio.currentTime,remaining=duration-position;
- const fade=Number.isFinite(duration)?Math.min(nextRoom.fadeSeconds,duration/3):0;
- const gain=volumeGain.gain;gain.cancelScheduledValues(now);gain.setValueAtTime(volume*fadeEnvelope(position,duration,fade),now);
- if(audio.paused||!fade||!Number.isFinite(duration)||remaining<=0)return;
- if(position<fade)gain.linearRampToValueAtTime(volume,now+fade-position);
- if(remaining>fade)gain.setValueAtTime(volume,now+remaining-fade);
- gain.linearRampToValueAtTime(0,now+remaining);
+ const fade=playback.hidden?0:nextRoom.fadeSeconds;
+ playback.setVolume(Number($('volume').value)*fadeEnvelope(audio.currentTime,audio.duration,fade));
 }
-audio.addEventListener('seeked',scheduleOutputGain);audio.addEventListener('loadedmetadata',scheduleOutputGain);$('fadeSeconds').addEventListener('change',scheduleOutputGain);
+for(const event of ['seeked','loadedmetadata','timeupdate'])audio.addEventListener(event,scheduleOutputGain);
+$('fadeSeconds').addEventListener('change',scheduleOutputGain);
 
 $('file').onchange=()=>{const f=$('file').files[0];if(!f)return;if(localURL)URL.revokeObjectURL(localURL);localURL=URL.createObjectURL(f);tracks=[{title:f.name.replace(/\.[^.]+$/,''),artist:'Local audio',local:localURL}];curator.setAlbum('local:'+f.name,f.name,tracks);playTrack(0);};
 const meterNodes={};for(const name of sources){const row=document.createElement('div');row.className='meter';const label=document.createElement('span');label.textContent=name;const track=document.createElement('div');track.className='meter-track';const fill=document.createElement('div');fill.className='meter-fill';track.append(fill);const out=document.createElement('output');row.append(label,track,out);$('meters').append(row);meterNodes[name]={fill,out};}
@@ -149,7 +140,7 @@ $('import').onchange=async()=>{try{const file=$('import').files[0];if(!file)retu
 $('reset').onclick=()=>{slots[slot]=factory();switchSlot(slot);status('Current mapping reset.');};render();
 let albumOffset=0,albumTotal=0,searchVersion=0,albumLoading=false,albumItems=[];
 const atlas=new GenreAtlas({host:$('library'),onPick:loadRecord,onFilter:items=>{$('albums').replaceChildren(...items.map(albumCard));}});
-async function changeNow(pick){const version=loadVersion;if(volumeGain&&ctx&&!audio.paused){const now=ctx.currentTime;volumeGain.gain.cancelScheduledValues(now);volumeGain.gain.setValueAtTime(volumeGain.gain.value,now);volumeGain.gain.linearRampToValueAtTime(0,now+.45);await new Promise(resolve=>setTimeout(resolve,460));}if(version===loadVersion)await loadRecord(pick.album,true,pick);}
+async function changeNow(pick){await loadRecord(pick.album,true,pick);}
 
 async function api(path){const r=await fetch(path);const data=await r.json();if(!r.ok)throw Error(data.error||'Library unavailable');return data;}
 async function loadRecord(a,autoplay=false,provided=null){
@@ -175,7 +166,7 @@ let last=performance.now(),lastUI=0,lastPatch=0;
 function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;const p=current();
  if(audio.paused||audio.seeking||now-lastAnalysisAt>250)smoothSignals(signals,silentSignals,dt,p.smoothing,1);
  const patch=mapSignals(p,signals,base);
- const tempo=tempoTracker.read(ctx?.currentTime||0);if(audio.paused)tempo.confidence=0;
+ const tempo=tempoTracker.read(playback.context?.currentTime||0);if(audio.paused)tempo.confidence=0;
  const response=rhythmResponse({profile:profileKey,...tempo,energy:signals.rms,onset:beatEnabled?signals.onset:0,amount:rhythmEnabled?rhythmAmount:0});
  for(const k of ['vorticity','windStrength','composerStrength'])if(!(k in patch))patch[k]=base[k];
  if(rhythmEnabled){patch.vorticity=clamp((patch.vorticity??base.vorticity)+response.vorticityBoost,0,40);patch.windStrength=clamp((patch.windStrength??base.windStrength)+response.windBoost,0,80);patch.composerStrength=clamp((patch.composerStrength??base.composerStrength)+response.composerBoost,0,80);}
@@ -185,4 +176,5 @@ if(engine&&!visualPaused&&now-lastPatch>50){try{engine.applyConfig(patch);}catch
 
  if(now-lastUI>100){const frame=latestFrame,active=!audio.paused&&!audio.seeking&&now-lastAnalysisAt<250;const showDb=x=>!active||!Number.isFinite(x)||x<=-100?'−∞':x.toFixed(1);$('analysisRms').textContent='RMS '+showDb(frame?.rmsDb)+' dBFS';$('analysisPeak').textContent='Peak '+showDb(frame?.peakDb)+' dBFS';$('analysisDetail').textContent=active&&frame?(frame.rmsDb<-65?'Below noise gate':frame.clipFraction>.01?'Frequent full-scale samples':'Headroom '+Math.max(0,-frame.peakDb).toFixed(1)+' dB'):'Waiting for audio';nextRoom.update(tracks[trackIndex],audio.currentTime,audio.duration,tempo.bpm,tempo.confidence);$('tempoReadout').textContent=tempo.bpm&&tempo.confidence>=.35&&!audio.paused?Math.round(tempo.bpm)+' BPM · '+(tempo.confidence>.65?'steady':'estimated'):'Tempo · '+(audio.paused?'waiting':'listening');$('chaosReadout').textContent=rhythmEnabled?'Chaos '+Math.round(response.chaos*100)+'%':'Genre motion off';$('beatLight').style.opacity=String(.15+signals.onset*.85);for(const s of sources){meterNodes[s].fill.style.width=(signals[s]*100)+'%';meterNodes[s].out.textContent=Math.round(signals[s]*100);}p.routes.forEach((r,i)=>{const out=$('route-'+i);if(out)out.textContent=Number(patch[r.target]).toFixed(r.target==='splatForce'?0:2);});const perf=engine?.getPerfSample();if(perf)$('fps').textContent=Math.round(perf.fps)+' FPS · '+perf.simWidth+'×'+perf.simHeight;lastUI=now;}requestAnimationFrame(tick);
 }requestAnimationFrame(tick);
-window.addEventListener('pagehide',()=>{atlas.dispose();analysisClient?.dispose();engine?.dispose();ctx?.close();if(localURL)URL.revokeObjectURL(localURL);});
+// Preserved pages keep their media and visual resources; restoration must not inherit a closed audio route.
+window.addEventListener('pagehide',event=>{if(event.persisted)return;atlas.dispose();playback.dispose();engine?.dispose();if(localURL)URL.revokeObjectURL(localURL);});
