@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Record short browser journeys for pull requests that affect listener behavior and link the evidence for reviewers.",
+  "diagram": "docs/features/pr-video-evidence.md"
+}
