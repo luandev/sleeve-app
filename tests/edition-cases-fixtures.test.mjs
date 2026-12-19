@@ -32,6 +32,9 @@ function validateTracks(tracks, label, idPattern) {
     if (seen.has(track.id)) throw new Error(`${label}: duplicate track id`);
     seen.add(track.id);
     if (typeof track.title !== 'string' || !track.title.trim()) throw new Error(`${label}: track title required`);
+    if (track.durationSec != null && track.durationMs != null) {
+      throw new Error(`${label}: mixed duration fields`);
+    }
     if (!Number.isInteger(track.durationMs) || track.durationMs <= 0) {
       throw new Error(`${label}: invalid units`);
     }
@@ -133,6 +136,28 @@ function assertCase(entry) {
   }, entry.name);
 }
 
+function orderedTrackEvidence(tracks) {
+  return tracks.map(track => ({
+    title: track.title,
+    disc: track.disc,
+    position: track.position,
+    durationMs: track.durationMs
+  }));
+}
+
+function assertIndistinguishablePressings(entry) {
+  const {library, candidates} = entry.input;
+  assert.equal(library.releaseId ?? null, null, `${entry.name}: library release ID must be absent`);
+  assert.equal(candidates.length, 2, `${entry.name}: two pressings required`);
+  assert.notEqual(candidates[0].releaseId, candidates[1].releaseId, `${entry.name}: release IDs must be distinct`);
+  const libraryTracks = orderedTrackEvidence(library.tracks);
+  for (const candidate of candidates) {
+    assert.equal(candidate.title, library.title, `${entry.name}: candidate title must match the library`);
+    assert.equal(candidate.year, library.year, `${entry.name}: candidate year must match the library`);
+    assert.deepEqual(orderedTrackEvidence(candidate.tracks), libraryTracks, `${entry.name}: ordered track evidence must match the library`);
+  }
+}
+
 test('edition case fixtures load with unique names, millisecond units and expected decisions', () => {
   const fixture = validateFixture(loadFixture());
   assert.equal(fixture.unit, 'ms');
@@ -147,8 +172,7 @@ test('same-year indistinguishable pressings abstain twice and one exact identifi
   const fixture = validateFixture(loadFixture());
   const byName = Object.fromEntries(fixture.cases.map(entry => [entry.name, entry]));
   const sameYear = byName['same-year-pressings'];
-  assert.equal(sameYear.input.candidates.length, 2);
-  assert.equal(sameYear.input.candidates[0].year, sameYear.input.candidates[1].year);
+  assertIndistinguishablePressings(sameYear);
   assert.equal(sameYear.expected.decision, 'abstain');
   assert.equal(sameYear.expected.confirmedReleaseId, null);
   assert.equal(sameYear.expected.abstainedReleaseIds.length, 2);
@@ -172,10 +196,20 @@ test('duplicate names, invalid units and a corrupted expected result fail locall
   assert.throws(() => validateFixture(invalidUnits), /invalid units/);
 
   const durationUnits = structuredClone(fixture);
-  durationUnits.cases[0].input.library.tracks[0].durationMs = 180;
+  delete durationUnits.cases[0].input.library.tracks[0].durationMs;
   durationUnits.cases[0].input.library.tracks[0].durationSec = 180;
-  durationUnits.unit = 's';
+  assert.equal(durationUnits.unit, 'ms');
   assert.throws(() => validateFixture(durationUnits), /invalid units/);
+
+  const mixedDurations = structuredClone(fixture);
+  mixedDurations.cases[0].input.library.tracks[0].durationSec = 180;
+  assert.equal(mixedDurations.unit, 'ms');
+  assert.throws(() => validateFixture(mixedDurations), /mixed duration fields/);
+
+  const distinguished = structuredClone(fixture.cases.find(entry => entry.name === 'same-year-pressings'));
+  distinguished.input.candidates[1].tracks[0].durationMs += 30000;
+  assert.throws(() => assertIndistinguishablePressings(distinguished), /ordered track evidence must match the library/);
+  assert.equal(decide(distinguished).decision, 'abstain');
 
   const corrupted = structuredClone(fixture.cases.find(entry => entry.name === 'same-year-pressings'));
   corrupted.expected.decision = 'confirm';
