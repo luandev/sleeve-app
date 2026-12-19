@@ -1,6 +1,8 @@
 # Sleeve documentation
 
 - [Delivery plan](../plan.md): album-first vision, sequencing and release gates.
+- [Listening room delivery sequence](features/listening-delivery.md) links the milestone audit, album research, playback, design system and UI/UX reviews.
+- [v1.0 release gates and ordered issue queue](v1-release.md) maps direct prerequisites and junior task selection.
 - [Expo application](expo.md): setup, runtime boundaries, migration status and verification limits.
 - [Design system](design-system.md): purpose-built mobile components and motion.
 - [Architecture](architecture.md): current browser reference and read-only API.
@@ -23,3 +25,5 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Facts-first album context API](features/album-facts-api.md): immediate concise-data scope, contract and implementation boundaries.
 - [Album biography vision](features/album-biography.md): long-term human-history direction, deferred while facts provide the design basis.
 - [Source discovery register](research/music-data-sources.md) and [three-album pilot](research/pilots/album-biography-pilot-2026-12-18.md): provider/reuse research and measured lookup gaps.
+
+- [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.

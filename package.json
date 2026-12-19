@@ -15,7 +15,8 @@
     "app:web": "npm --prefix apps/listener run export:web",
     "check:workflow": "node scripts/workflow.mjs",
     "release:notes": "node scripts/workflow.mjs --notes",
-    "app:android:export": "npm --prefix apps/listener run export:android"
+    "app:android:export": "npm --prefix apps/listener run export:android",
+    "test:browser-playback": "node scripts/test-browser-playback.mjs"
   },
   "engines": {
     "node": ">=22"

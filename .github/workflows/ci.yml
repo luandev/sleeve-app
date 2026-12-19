@@ -20,6 +20,11 @@ jobs:
       - run: npm run app:check
       - run: npm --prefix apps/listener run lint
       - run: node --experimental-strip-types --test apps/listener/tests/*.test.mjs
+      - name: Synthetic browser playback continuity
+        if: matrix.node == 24
+        env:
+          SLEEVE_TEST_BROWSER: /usr/bin/google-chrome
+        run: npm run test:browser-playback
       - run: npm run app:web
       - name: Validate SDK dependencies
         working-directory: apps/listener

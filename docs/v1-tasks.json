@@ -1,0 +1,1100 @@
+[
+  {
+    "id": 89,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [],
+    "title": "[Fixtures] Create synthetic playback timelines for stall accounting",
+    "acceptance": "Use a fake clock and prove repeated waiting signals count once, pause counts zero and an interrupted wait ends as cancelled."
+  },
+  {
+    "id": 90,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [],
+    "title": "[Fixtures] Build an edition-matching fixture set with explicit abstentions",
+    "acceptance": "Show two same-year pressings with no decisive evidence and one exact identifier. Expect two abstentions and one correct edition."
+  },
+  {
+    "id": 1,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [],
+    "title": "[A01] Decide and prove the native audio architecture",
+    "acceptance": "Publish a versioned architecture decision with the same fixture through each viable path, including background playback, stereo measurement and documented unsupported capabilities."
+  },
+  {
+    "id": 50,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [],
+    "title": "[EVID01] Separate web-test, native-preview and stable evidence gates",
+    "acceptance": "Feed a web-only success and failed Android export to the gate. Only the web channel may pass. Missing physical evidence must block stable."
+  },
+  {
+    "id": 35,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [],
+    "title": "[DEV01] Configure solo-developer and agent repository rules",
+    "acceptance": "Run a policy dry run for a solo author and an agent. Show which reviews are valid and prove a failing required check cannot be bypassed."
+  },
+  {
+    "id": 51,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [],
+    "title": "[EVID02] Run reproducible browser listening journeys with synthetic fixtures",
+    "acceptance": "Run the same synthetic journey twice from a fresh profile. Inject a broken stream and confirm failure artifacts contain no private data."
+  },
+  {
+    "id": 53,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [],
+    "title": "[A11] Cancel stale track loads and queue mutations deterministically",
+    "acceptance": "Finish a slow A request after selecting B and stopping. Neither its tracks nor a late ended event may change the queue or resume playback."
+  },
+  {
+    "id": 55,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [],
+    "title": "[LIB01] Query and paginate the library without downloading every album",
+    "acceptance": "Page through a synthetic catalogue with repeated titles. Assert stable ordering, correct filtered totals, no duplicates and a bounded first response."
+  },
+  {
+    "id": 60,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [],
+    "title": "[PERF01] Enforce shared artwork and media memory budgets",
+    "acceptance": "Scroll oversized artwork past the configured byte limit. Verify eviction, retained current art and unchanged transport under memory pressure."
+  },
+  {
+    "id": 79,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [],
+    "title": "[DS05] Map existing styles to semantic roles with a contrast test",
+    "acceptance": "Submit a table of actual foreground and surface pairs and a contrast test that fails a deliberately unreadable pair. Keep existing theme output unchanged."
+  },
+  {
+    "id": 84,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      38,
+      39
+    ],
+    "title": "[UX07] Map the first record, listening room and return paths across screen sizes",
+    "acceptance": "Document phone and wide paths from an empty room to Play and Back. Identify the restored focus and fallback for a missing row."
+  },
+  {
+    "id": 85,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      38,
+      39
+    ],
+    "title": "[UX08] Specify the album carousel, pinning, nested gallery and fetching states",
+    "acceptance": "Show all six card destinations, a pinned missing lyric and a late response after album change. Name the controlling gesture and focus destination at each step."
+  },
+  {
+    "id": 86,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      38,
+      39
+    ],
+    "title": "[UX09] Design one library search and selection journey across grid, artists and map",
+    "acceptance": "Walk the same filtered query through list, artist and map views. Show edition comparison, empty results and return to the prior item."
+  },
+  {
+    "id": 87,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      38,
+      39
+    ],
+    "title": "[UX10] Prototype quick volume, precise listening controls and interruption recovery",
+    "acceptance": "Supply annotated compact and wide volume paths plus a retry-then-pause sequence. Mark unsupported capability and focus behavior explicitly."
+  },
+  {
+    "id": 91,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [],
+    "title": "[Fixtures] Specify cache revision and lease recovery examples",
+    "acceptance": "Provide a restart example where an expired lease recovers once and an older revision cannot overwrite the corrected result."
+  },
+  {
+    "id": 92,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [],
+    "title": "[Fixtures] Define truthful album fetching status examples",
+    "acceptance": "Check five eligible cards with three ready, a missing denominator and a stale refresh. Expected visible and spoken values must agree."
+  },
+  {
+    "id": 93,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [],
+    "title": "[Fixtures] Create original timed lyrics fixtures for seek and manual follow",
+    "acceptance": "Include a backwards seek, repeated timestamp and new recording with no cues. The expected active line clears when the recording changes."
+  },
+  {
+    "id": 94,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [],
+    "title": "[Fixtures] Model file and stream facts for multi-part tracks",
+    "acceptance": "Prove only the selected part supplies source facts and no unknown device or stream property inherits the source value."
+  },
+  {
+    "id": 8,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      90
+    ],
+    "title": "[I01] Resolve album identity without silently choosing the wrong edition",
+    "acceptance": "Run the edition corpus and show which links are withheld. Apply and reset a correction without mutating Plex or assigning the wrong track."
+  },
+  {
+    "id": 70,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      89
+    ],
+    "title": "[A13] Measure startup, stalls and handoff gaps without exposing listening history",
+    "acceptance": "Replay the synthetic traces and compare incident counts and durations to the fixture. Capture a redacted cold and warm baseline for the same build."
+  },
+  {
+    "id": 2,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      1
+    ],
+    "title": "[A02] Preserve measured music-to-fluid parity on native",
+    "acceptance": "Compare mono, stereo silence and antiphase fixtures with approved A. Suspending the visual surface must leave the audio clock advancing."
+  },
+  {
+    "id": 3,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      1,
+      53
+    ],
+    "title": "[A03] Keep whole-album trails playing while locked or backgrounded",
+    "acceptance": "Record ordered playback across two album boundaries with UI suspended. Confirm lock-screen controls and queue bounds on a physical target."
+  },
+  {
+    "id": 4,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      1
+    ],
+    "title": "[A04] Make crossfades and visual transitions coherent and clock-driven",
+    "acceptance": "Measure Record mode with intentional silence and Flow overlap. Switching to zero must preserve the incoming start and never leave two audible players."
+  },
+  {
+    "id": 46,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      1
+    ],
+    "title": "[A08] Map playback capabilities into truthful audio controls",
+    "acceptance": "Publish per-platform capabilities with units, bounds and evidence. A missing backend disables the control without changing the stored value."
+  },
+  {
+    "id": 48,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      50,
+      51
+    ],
+    "title": "[REL01] Publish the exact tested browser image to GHCR",
+    "acceptance": "Demonstrate a smoke-tested image and identical publication digest on an authorized run. A changed digest or failed smoke must stop promotion."
+  },
+  {
+    "id": 21,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      50,
+      51
+    ],
+    "title": "[R01] Turn listening journeys into release evidence",
+    "acceptance": "Attach a build-specific journey matrix including a deliberate failure. Verify a stale result cannot satisfy the current release candidate."
+  },
+  {
+    "id": 36,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      35,
+      50
+    ],
+    "title": "[DEV02] Automate exact-head review and eligible PR merging",
+    "acceptance": "Simulate a changed head after review, a draft and an untrusted contribution. None may merge on stale approval or obtain write credentials."
+  },
+  {
+    "id": 56,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      55
+    ],
+    "title": "[LIB02] Refresh a changed library and recover missing records",
+    "acceptance": "Refresh after a deletion and an addition at the same timestamp. Preserve stable selections, remove stale entries and avoid duplicate pages."
+  },
+  {
+    "id": 40,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      38,
+      39,
+      84,
+      85,
+      86
+    ],
+    "title": "[UX03] Map listener jobs to purposeful components and state contracts",
+    "acceptance": "Publish one inventory mapping every primary journey to its owner, transitions, keyboard alternative, empty state and recovery. Reconcile overlapping component names."
+  },
+  {
+    "id": 13,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      79
+    ],
+    "title": "[D01] Establish the visual language and versioned design tokens",
+    "acceptance": "Review two readable themes on extreme artwork and show role resolution, focus and text scaling in a small example. Preserve approved atmosphere defaults."
+  },
+  {
+    "id": 80,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [],
+    "title": "[DS06] Share a live reduced-motion policy across controls, sheets and cards",
+    "acceptance": "Flip reduced motion midway through a transition and delay the initial preference read. Confirm visible content, no orphan timer and the same player."
+  },
+  {
+    "id": 9,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      8
+    ],
+    "title": "[I02] Build a cached, attributed metadata provider layer",
+    "acceptance": "Simulate concurrent identical requests, rate limiting and outage. Assert a single permitted fetch, correct attribution and stale or unavailable fallback."
+  },
+  {
+    "id": 72,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      8,
+      91
+    ],
+    "title": "[I06] Persist versioned card evidence and resume interrupted research",
+    "acceptance": "Kill a worker during commit. Reopen the database and show one valid revision, no lost correction and an idempotent replay."
+  },
+  {
+    "id": 71,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      70
+    ],
+    "title": "[A14] Protect audio bandwidth and verify continuous delivery under slow reads",
+    "acceptance": "Compare fixed network traces before and after tuning. Validate full, partial and unsatisfiable ranges, cancellation, bounded memory and no added healthy-stream stalls."
+  },
+  {
+    "id": 52,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      53,
+      70
+    ],
+    "title": "[A10] Recover buffering and stream failures without losing listener intent",
+    "acceptance": "Force a transient mid-body failure then pause during retry. Confirm no restart. Without pause, recover position once or offer an explicit choice."
+  },
+  {
+    "id": 54,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      3
+    ],
+    "title": "[A12] Verify OS interruptions, route changes and background continuity",
+    "acceptance": "On a named platform class record call, route loss, background and foreground transitions. Explicit pause survives every interruption."
+  },
+  {
+    "id": 7,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      1,
+      3,
+      52,
+      53
+    ],
+    "title": "[A07] Recover from stream, codec and queue failures without losing the record",
+    "acceptance": "Play a corrupt track between two valid tracks. Classify the failure, preserve the queue, allow recovery and prove one active output."
+  },
+  {
+    "id": 49,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      48
+    ],
+    "title": "[REL02] Show deployed build identity and collect useful test feedback",
+    "acceptance": "Compare the displayed build revision with the tested artifact. Preview a report and show that no host, token or library title escapes."
+  },
+  {
+    "id": 23,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      48,
+      50,
+      51
+    ],
+    "title": "[R03] Publish tested immutable web/API and native release artifacts",
+    "acceptance": "Trace a candidate from source to tested immutable artifact. Show a mismatched artifact is rejected and document rollback without automatic installation."
+  },
+  {
+    "id": 65,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      48,
+      50
+    ],
+    "title": "[REL03] Prepare repeatable prerelease versions and release notes",
+    "acceptance": "Run release preparation twice with the same inputs. Expect identical versions and notes with unrelated fragments preserved and no duplicate draft."
+  },
+  {
+    "id": 5,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      1,
+      4,
+      46
+    ],
+    "title": "[A05] Add a purposeful equalizer with safe headroom and bypass",
+    "acceptance": "Use level-controlled synthetic signals to verify five bands, bypass, preamp and clipping protection. Unsupported backends remain explicitly unavailable."
+  },
+  {
+    "id": 76,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      46,
+      94
+    ],
+    "title": "[I09] Display source file and delivered stream properties separately",
+    "acceptance": "Select part B and compare source and observed delivery fields with the fixture. Opening Files must not request a second audio stream."
+  },
+  {
+    "id": 64,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      3,
+      53
+    ],
+    "title": "[SLEEP01] Stop after a track, album or duration without queue races",
+    "acceptance": "Expire the timer during an album transition. Stop once, cancel pending callbacks and prove manual cancellation leaves the next track playable."
+  },
+  {
+    "id": 62,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      40,
+      87
+    ],
+    "title": "[UX05] Own one component/state inventory and accessible listening prototype",
+    "acceptance": "Deliver a resettable prototype covering Play, sleeve inspection, level adjustment and Back. A transient error preserves prior selection and focus."
+  },
+  {
+    "id": 83,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      40
+    ],
+    "title": "[DS09] Create a fixture gallery and regression checks before adding motion",
+    "acceptance": "Run the fixture gallery without network access. Check long labels, dark and light surfaces, focus and missing imagery. Exclude gallery controls from production."
+  },
+  {
+    "id": 88,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      62
+    ],
+    "title": "[UX11] Run a task-based walkthrough and publish the handoff decision log",
+    "acceptance": "Record anonymized task outcomes with assistance and severity, then retest each blocking finding. Keep unobserved platforms explicitly pending."
+  },
+  {
+    "id": 41,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      40,
+      88
+    ],
+    "title": "[UX04] Prototype and validate the component interaction vocabulary",
+    "acceptance": "Link each prototype decision to an observed outcome or recorded uncertainty. Reject a flow with accidental playback or an unreachable exit until retested."
+  },
+  {
+    "id": 42,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      13,
+      40,
+      41
+    ],
+    "title": "[DS01] Implement theme resolution and tunable motion-token contracts",
+    "acceptance": "Resolve both themes from the same role source. Test a cycle, malformed override and reset. Runtime switching preserves queue and focused control."
+  },
+  {
+    "id": 81,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      42,
+      80
+    ],
+    "title": "[DS07] Make Action and selection states visible and keyboard accessible",
+    "acceptance": "Verify selected plus focused and disabled plus selected independently. A disabled press invokes nothing. Keyboard activation produces exactly one callback."
+  },
+  {
+    "id": 82,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      40,
+      62
+    ],
+    "title": "[DS08] Extract RecordStage and TrackRow without changing who owns playback",
+    "acceptance": "Render two discs with duplicate song titles. Inspecting one row does not play it. Explicit Play dispatches the correct queue identity exactly once."
+  },
+  {
+    "id": 14,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      13,
+      81,
+      82
+    ],
+    "title": "[D02] Build purpose-built listening components and every meaningful state",
+    "acceptance": "Exercise record, rows, library, suggestions and controls with shared fixtures. Focus, status changes and component rerenders cannot replace the player."
+  },
+  {
+    "id": 15,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      2,
+      13,
+      14,
+      80
+    ],
+    "title": "[D03] Choreograph motion and prove accessibility without sacrificing playback",
+    "acceptance": "Complete keyboard, remote and assistive-technology journeys with reduced motion and large text. No hidden focus, inaccessible exit or playback interruption."
+  },
+  {
+    "id": 43,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      14,
+      15,
+      42
+    ],
+    "title": "[DS02] Build squash toggles, gliding pills and expanding search",
+    "acceptance": "Reverse three rapid toggles and resize a moving indicator. Only the final selection persists. Cancelled search restores the originating control."
+  },
+  {
+    "id": 44,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      14,
+      15,
+      42
+    ],
+    "title": "[DS03] Build button-to-progress and skeleton-to-content handoff",
+    "acceptance": "Simulate cache hit, slow fetch, cancellation and stale success. No false percentage, layout jump, focus loss or overwritten newer content."
+  },
+  {
+    "id": 45,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      15,
+      43,
+      44,
+      83
+    ],
+    "title": "[DS04] Choreograph panel opening and closing with a live motion gallery",
+    "acceptance": "Open, dismiss and immediately reopen a panel. Confirm final visibility, focus containment, scroll restoration and no active animation after dismissal."
+  },
+  {
+    "id": 17,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      3,
+      7
+    ],
+    "title": "[L01] Resume a listening session without surprising autoplay",
+    "acceptance": "Restore an interrupted session with a missing track. Offer a valid resume point, skip missing data and never autoplay on launch."
+  },
+  {
+    "id": 20,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      14,
+      17
+    ],
+    "title": "[L04] Give each listener safe, versioned preferences and import/export",
+    "acceptance": "Import a prior preference version and a corrupt file. Preserve valid settings, report rejected values and keep baselines intact after storage failure."
+  },
+  {
+    "id": 18,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      3,
+      7,
+      8,
+      17
+    ],
+    "title": "[L02] Keep album trails endless, diverse and controllable",
+    "acceptance": "Use a finite two-artist collection. Exhaust suggestions without fabricated matches or runaway appends and preserve a manually queued successor."
+  },
+  {
+    "id": 57,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      18
+    ],
+    "title": "[LIB03] Explain and evaluate recommendation quality on finite libraries",
+    "acceptance": "Evaluate a fixed sparse collection. Each recommendation cites observable reasons, duplicates are suppressed and fewer results remain a valid outcome."
+  },
+  {
+    "id": 19,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      2,
+      8,
+      9,
+      55,
+      56
+    ],
+    "title": "[L03] Power smart discovery with trustworthy tags and measured audio features",
+    "acceptance": "Reindex a changed album and inspect smart filters. Unknown measurements remain unknown and unchanged records do not get reprocessed."
+  },
+  {
+    "id": 27,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      13,
+      19
+    ],
+    "title": "[E01] Build a stable 2D genre cloud from the album catalog",
+    "acceptance": "Repeat the same genre dataset twice. Produce stable positions, isolated unknown tags and edges supported by actual shared records."
+  },
+  {
+    "id": 28,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      14,
+      27,
+      86
+    ],
+    "title": "[E02] Navigate genres into artist-grouped album discovery",
+    "acceptance": "Choose a genre, expand an artist and return from an album. Preserve the filter, focus and scroll without changing playback."
+  },
+  {
+    "id": 61,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      70
+    ],
+    "title": "[PERF02] Measure long-session reliability and device performance",
+    "acceptance": "Publish repeatable baseline and soak traces with elapsed time, queue length, memory and audible failures. Separate physical results from emulation."
+  },
+  {
+    "id": 22,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      1,
+      60,
+      61
+    ],
+    "title": "[R02] Enforce mobile performance, cache and energy budgets",
+    "acceptance": "Compare a long playback soak with artwork pressure against documented budgets. A breach produces a failure record and bounded recovery."
+  },
+  {
+    "id": 29,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      15,
+      22,
+      27,
+      28
+    ],
+    "title": "[E03] Prove accessible genre-map interactions and mobile performance",
+    "acceptance": "Complete the same discovery task using touch, keyboard and list fallback. Verify zoom limits, bounded memory and restored focus on return."
+  },
+  {
+    "id": 16,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      13,
+      14,
+      15,
+      19,
+      29
+    ],
+    "title": "[D04] Deliver the 2D genre-map Library Explorer",
+    "acceptance": "Trace one genre selection through artist and album to Play, then return using the grid alternative. Preserve context and uninterrupted prior audio."
+  },
+  {
+    "id": 63,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      5,
+      20
+    ],
+    "title": "[EQ01] Persist and restore safe EQ presets across playback sessions",
+    "acceptance": "Save and reload a bounded preset, import invalid gains and reset. Verify bypass and prior valid state survive a failed write."
+  },
+  {
+    "id": 6,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      1,
+      5,
+      64,
+      76
+    ],
+    "title": "[A06] Add album-aware loudness, source information and sleep controls",
+    "acceptance": "Compare tagged and untagged albums in album and track modes. Verify unknown gain stays explicit, source data agrees with Files and sleep respects pause."
+  },
+  {
+    "id": 47,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      5,
+      6,
+      13,
+      14,
+      40,
+      46,
+      87
+    ],
+    "title": "[A09] Build a minimal, precise and powerful Listening control panel",
+    "acceptance": "Reach level and mute from the narrow player. Edit, cancel and restore a precise supported setting without changing a value on focus alone."
+  },
+  {
+    "id": 59,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      49,
+      70
+    ],
+    "title": "[OPS02] Export bounded redacted diagnostics on demand",
+    "acceptance": "Generate an oversized synthetic incident report. Enforce the byte limit and explicit preview, redact all identifiers and verify Clear removes the local history."
+  },
+  {
+    "id": 58,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      49
+    ],
+    "title": "[OPS01] Connect a new development device with useful connection diagnostics",
+    "acceptance": "Exercise missing origin, failed trust and unreachable service. Show distinct next actions without bypassing certificate verification or exposing a credential."
+  },
+  {
+    "id": 24,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      7,
+      9,
+      23,
+      58,
+      59
+    ],
+    "title": "[R05] Make local setup, privacy and support diagnostics dependable",
+    "acceptance": "Complete a clean setup and failed connection flow. Confirm diagnostics remain opt-in and invalid Host, arbitrary URL and write requests are rejected."
+  },
+  {
+    "id": 37,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      23,
+      35,
+      50,
+      65
+    ],
+    "title": "[DEV03] Automate policy-gated versions, changelog and GitHub releases",
+    "acceptance": "Dry-run concurrent candidate creation and recovery after interrupted publication. Only a matching, reviewed revision may advance and repeated runs converge."
+  },
+  {
+    "id": 69,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      41,
+      70,
+      85
+    ],
+    "title": "[Discovery] Album cards, background research and uninterrupted playback",
+    "acceptance": "Record listener decisions on pinning, motion, retention, live prioritization and performance thresholds. Link the measured baseline and unresolved risks."
+  },
+  {
+    "id": 73,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      9,
+      56,
+      70,
+      71,
+      72
+    ],
+    "title": "[I07] Schedule now-playing, newly added and overnight enrichment",
+    "acceptance": "Overlap night, recent and live jobs, then skip and restart. See one retained result, bounded provider requests and replay from cache without a second fetch."
+  },
+  {
+    "id": 74,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      72,
+      92
+    ],
+    "title": "[I08] Expose per-card availability and live fetching status on the album",
+    "acceptance": "Simulate partial refresh, provider failure and A to B to A. Keep current permitted data visible and reject old revisions even for the same album ID."
+  },
+  {
+    "id": 75,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      14,
+      20,
+      69,
+      74,
+      80
+    ],
+    "title": "[UX06] Replace Open sleeve with a pinnable six-card listening carousel",
+    "acceptance": "Demonstrate six named destinations replacing Open sleeve, pin across restart, unavailable pinned content and explicit rotation pause without restarting audio."
+  },
+  {
+    "id": 10,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      8,
+      9,
+      14,
+      72
+    ],
+    "title": "[I03] Present a sourced album sleeve with facts, credits and context",
+    "acceptance": "Compare album and track credit scopes. An album-only producer never appears as a track credit. A source and local fallback are reachable during outage."
+  },
+  {
+    "id": 11,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      8,
+      9,
+      14,
+      60,
+      72
+    ],
+    "title": "[I04] Explore front, back and booklet artwork at the right resolution",
+    "acceptance": "Show verified campaign assets and designer attribution. Two front images never become a booklet. Withhold unsupported photos and release memory on zoom exit."
+  },
+  {
+    "id": 12,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      4,
+      8,
+      9,
+      14,
+      72,
+      93
+    ],
+    "title": "[I05] Support permitted lyrics with reliable timing and unavailable states",
+    "acceptance": "Follow permitted timed text through seek and overlap. Manual reading suspends follow, resume realigns and wrong versions clear immediately."
+  },
+  {
+    "id": 77,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      8,
+      9,
+      10,
+      72
+    ],
+    "title": "[I10] Curate a sourced summary and rotating release-era trivia and news",
+    "acceptance": "Compare a dated interview, reissue and syndicated copy. Display one attributable release-era item, separate later reflection and show no invented fallback."
+  },
+  {
+    "id": 78,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      10,
+      11,
+      12,
+      22,
+      51,
+      52,
+      59,
+      71,
+      73,
+      74,
+      75,
+      76,
+      77
+    ],
+    "title": "[EVID03] Prove playback continuity and enrichment correctness together",
+    "acceptance": "Run the entire six-card journey with and without workers under identical faults. Report startup, seek, stalls and queue continuity. Hold on wrong attribution or regression."
+  },
+  {
+    "id": 26,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      16,
+      18,
+      21,
+      24,
+      36,
+      37,
+      45,
+      47,
+      54,
+      57,
+      63,
+      78
+    ],
+    "title": "Sleeve 1.0 — release roadmap and acceptance gates",
+    "acceptance": "Reconcile every included issue with evidence for the exact release candidate. Reject any missing gate, failed rollback rehearsal or unexplained scope omission."
+  },
+  {
+    "id": 30,
+    "priority": "P1",
+    "scope": "Later",
+    "junior": false,
+    "needs": [
+      1,
+      3,
+      4,
+      7
+    ],
+    "title": "[RAD01] Prove the shared station timeline and delivery architecture",
+    "acceptance": "Join two clients at different times. Measure shared offset, rejoin behavior and fallback during a dropped connection."
+  },
+  {
+    "id": 25,
+    "priority": "P1",
+    "scope": "Later",
+    "junior": false,
+    "needs": [
+      1,
+      4,
+      10,
+      17
+    ],
+    "title": "[V01] Produce sparse grounded expressive Radio Mode inserts",
+    "acceptance": "Render a permitted sourced insert with narration disabled and enabled. Opt-out stays silent and failed synthesis leaves the programme playing."
+  },
+  {
+    "id": 31,
+    "priority": "P1",
+    "scope": "Later",
+    "junior": false,
+    "needs": [
+      18,
+      19,
+      30
+    ],
+    "title": "[RAD02] Curate adaptive station programmes with validated LLM proposals",
+    "acceptance": "Reject a nonexistent catalogue selection and a repeated item. Continue with a deterministic playable fallback within the cost limit."
+  },
+  {
+    "id": 32,
+    "priority": "P1",
+    "scope": "Later",
+    "junior": false,
+    "needs": [
+      2,
+      3,
+      14,
+      15,
+      30
+    ],
+    "title": "[RAD03] Join, leave and return to Live with persistent OS playback",
+    "acceptance": "Join and leave the station from foreground and lock screen. Restore prior local state without two audible outputs."
+  },
+  {
+    "id": 33,
+    "priority": "P1",
+    "scope": "Later",
+    "junior": false,
+    "needs": [
+      22,
+      24,
+      25,
+      30,
+      31,
+      32
+    ],
+    "title": "[RAD04] Keep Radio Mode running through provider and scheduler failures",
+    "acceptance": "Disable planning and speech providers during a station run. Music continues, work remains bounded and a later recovery does not replay inserts."
+  },
+  {
+    "id": 34,
+    "priority": "P2",
+    "scope": "Later",
+    "junior": false,
+    "needs": [
+      2,
+      4,
+      22
+    ],
+    "title": "[DRV01] Inspect Infinite Driving and prototype the music-reactive background bridge",
+    "acceptance": "Disconnect the optional visual bridge mid-session. Keep local playback stable and prove the bridge has no playback write authority."
+  }
+]

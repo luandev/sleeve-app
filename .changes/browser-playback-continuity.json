@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "summary": "Keep browser audio independent of analysis and settle background transitions without fade timers.",
+  "diagram": "docs/features/browser-playback.md"
+}

@@ -31,19 +31,57 @@ export class WebQueue {
     isBuffering: false,
   };
   private timer: number | null = null;
+  private background = false;
+  private playGeneration = 0;
+  private get hidden() {
+    return this.background || (typeof document !== "undefined" && document.hidden);
+  }
+  private lifecycle = () => {
+    this.background = typeof document !== "undefined" && document.hidden;
+    this.last = performance.now();
+    if (this.hidden) { this.finishBlend(); this.stopAnalysis(); }
+    else if (this.media && this.playing) void this.analyse(this.media);
+    this.emit();
+  };
+  private pagehide = () => {
+    this.background = true;
+    this.finishBlend();
+    this.stopAnalysis();
+  };
   start() {
-    if (this.timer === null)
-      this.timer = window.setInterval(() => this.tick(), 100);
+    if (this.timer !== null) return;
+    this.timer = window.setInterval(() => this.tick(), 100);
+    document.addEventListener("visibilitychange", this.lifecycle);
+    window.addEventListener("pagehide", this.pagehide);
+    window.addEventListener("pageshow", this.lifecycle);
+  }
+  private declarePlayback() {
+    const platform = navigator as Navigator & { audioSession?: { type: string } };
+    try { if (platform.audioSession) platform.audioSession.type = "playback"; } catch {}
+  }
+  private finishBlend() {
+    this.release(this.outgoing);
+    this.outgoing = null;
+    this.blend = null;
+    this.levels();
   }
   private context: AudioContext | null = null;
   private analysis: AudioAnalysis | null = null;
   private analysisSource: MediaStreamAudioSourceNode | null = null;
   private lastFrame = 0;
-  private async analyse(media: HTMLAudioElement) {
+  private analysisGeneration = 0;
+  private stopAnalysis() {
+    this.analysisGeneration++;
     this.analysis?.dispose();
     this.analysisSource?.disconnect();
     this.analysis = null;
     this.analysisSource = null;
+  }
+  private async analyse(media: HTMLAudioElement) {
+    this.stopAnalysis();
+    if (this.hidden) return;
+    const generation = this.analysisGeneration;
+    let analysis: AudioAnalysis | null = null;
     try {
       const capture = media as HTMLAudioElement & {
         captureStream?: () => MediaStream;
@@ -54,17 +92,17 @@ export class WebQueue {
         );
       this.context ??= new AudioContext();
       await this.context.resume();
-      if (this.media !== media) return;
+      if (this.media !== media || generation !== this.analysisGeneration) return;
       const stream = capture.captureStream();
       if (!stream.getAudioTracks().length)
         throw Error("Waiting for an audio capture stream.");
       const source = this.context.createMediaStreamSource(stream);
       this.analysisSource = source;
-      this.analysis = new AudioAnalysis(this.context, source, {
+      analysis = new AudioAnalysis(this.context, source, {
         onFrame: (frame) => {
           const now = performance.now();
           if (
-            this.media === media &&
+            generation === this.analysisGeneration && this.media === media &&
             (now - this.lastFrame >= 50 || frame.beat)
           ) {
             this.lastFrame = now;
@@ -73,13 +111,18 @@ export class WebQueue {
             );
           }
         },
-        onStatus: (status) =>
-          window.dispatchEvent(
-            new CustomEvent("sleeve:analysis-status", { detail: status }),
-          ),
+        onStatus: (status) => {
+          if (generation === this.analysisGeneration && this.media === media)
+            window.dispatchEvent(new CustomEvent("sleeve:analysis-status", { detail: status }));
+        },
       });
-      await this.analysis.start();
+      this.analysis = analysis;
+      await analysis.start();
+      if (generation !== this.analysisGeneration) analysis.dispose();
     } catch (error) {
+      analysis?.dispose();
+      if (generation !== this.analysisGeneration) return;
+      this.stopAnalysis();
       window.dispatchEvent(
         new CustomEvent("sleeve:analysis-status", { detail: String(error) }),
       );
@@ -134,6 +177,9 @@ export class WebQueue {
     if (!media) return;
     media.onended = null;
     media.onerror = null;
+    media.onplaying = null;
+    media.onpause = null;
+    media.ontimeupdate = null;
     media.pause();
     media.removeAttribute("src");
     media.load();
@@ -148,11 +194,20 @@ export class WebQueue {
       if (this.media === media) void this.analyse(media);
     };
     media.onended = () => {
+      if (this.outgoing === media) { this.finishBlend(); this.emit(); return; }
       if (this.media === media) {
         if (this.currentIndex + 1 < this.trackCount)
           this.change(this.currentIndex + 1, true, false);
         else this.emit();
       }
+    };
+    media.ontimeupdate = () => {
+      if (this.media !== media) return;
+      if (this.hidden || this.outgoing?.ended) this.finishBlend();
+      this.emit();
+    };
+    media.onpause = () => {
+      if (this.media === media) { this.outgoing?.pause(); this.emit(); }
     };
     media.onerror = () => {
       window.dispatchEvent(
@@ -199,6 +254,7 @@ export class WebQueue {
       }
     }
     if (
+      !this.hidden &&
       !this.blend &&
       this.playing &&
       this.crossfade > 0 &&
@@ -215,7 +271,9 @@ export class WebQueue {
   private change(index: number, play: boolean, fade: boolean) {
     if (!this.sources[index]) return;
     const old = this.media;
-    const incoming =
+    // Reuse the active element while hidden: sequential handoff needs no fade timer.
+    const reuse = this.hidden && !!old;
+    const incoming = reuse ? old :
       index === this.currentIndex + 1 && this.ahead
         ? this.ahead
         : this.create(index);
@@ -226,10 +284,11 @@ export class WebQueue {
     this.blend = null;
     this.currentIndex = index;
     this.media = incoming;
-    if (fade && play && old && !old.paused && this.crossfade > 0) {
+    if (reuse && incoming) { incoming.src = this.sources[index].uri; incoming.load(); }
+    if (!this.hidden && fade && play && old && !old.paused && this.crossfade > 0) {
       this.outgoing = old;
       this.blend = { elapsed: 0, duration: this.crossfade };
-    } else this.release(old);
+    } else if (old !== incoming) this.release(old);
     this.levels();
     if (play) this.play();
     this.prepare();
@@ -264,6 +323,8 @@ export class WebQueue {
     this.emit();
   }
   clear() {
+    this.playGeneration++;
+    this.stopAnalysis();
     this.release(this.media);
     this.release(this.ahead);
     this.release(this.outgoing);
@@ -275,17 +336,22 @@ export class WebQueue {
   }
   play() {
     if (!this.media) return;
-    this.media.play().catch(() =>
+    this.declarePlayback();
+    const media = this.media;
+    const generation = ++this.playGeneration;
+    media.play().catch(() => {
+      if (this.media !== media || generation !== this.playGeneration) return;
       window.dispatchEvent(
         new CustomEvent("sleeve:audio-error", {
           detail: "Playback could not start. Press Play to try again.",
         }),
-      ),
-    );
+      );
+    });
     if (this.outgoing) void this.outgoing.play().catch(() => {});
     this.emit();
   }
   pause() {
+    this.playGeneration++;
     this.media?.pause();
     this.outgoing?.pause();
     this.emit();
@@ -353,10 +419,12 @@ export class WebQueue {
   destroy() {
     if (this.timer !== null) clearInterval(this.timer);
     this.timer = null;
+    document.removeEventListener("visibilitychange", this.lifecycle);
+    window.removeEventListener("pagehide", this.pagehide);
+    window.removeEventListener("pageshow", this.lifecycle);
     this.clear();
     this.clearLockScreenControls();
-    this.analysis?.dispose();
-    this.analysisSource?.disconnect();
+    this.stopAnalysis();
     void this.context?.close();
   }
 }

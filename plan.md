@@ -69,3 +69,9 @@ Stable 1.0 still requires accepted product scope, reliable playback, bounded mem
 ## Facts-first design basis — 18 December 2026
 
 The owner reduced immediate enrichment to [concise sourced facts through an API](docs/features/album-facts-api.md). The [album biography vision](docs/features/album-biography.md) remains long-term. First establish the response contract and evaluate design with explicitly curated public examples; automated provider collection, private-edition matching and narrative generation are separate later slices. No provider accounts or deployment are implied.
+
+### Listening room refinement · 19 December 2026
+
+The [cross-milestone sequence](docs/features/listening-delivery.md) maps the proposed album cards, uninterrupted playback investigation, interface validation and design system implementation to their GitHub acceptance owners.
+
+The [v1.0 release plan](docs/v1-release.md) owns the ordered task graph, stage entry evidence and rollback gates. The new acceptance checks supplement the original issue requirements.

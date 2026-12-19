@@ -29,6 +29,7 @@ class AudioStub {
 const events = new EventTarget();
 globalThis.window = Object.assign(events, { setInterval: () => 0 });
 globalThis.Audio = AudioStub;
+globalThis.document = Object.assign(new EventTarget(), {hidden:false});
 test("manual change overlaps two sources, preserves volume and pauses both", () => {
   const queue = new WebQueue();
   queue.add("a");
@@ -95,4 +96,59 @@ test("a buffered successor starts its overlap near the outgoing track end", () =
   assert.equal(queue.outgoing, null);
   assert.equal(outgoing.paused, true);
   queue.destroy();
+});
+
+function hidden(value) {
+  document.hidden = value;
+  document.dispatchEvent(new Event("visibilitychange"));
+}
+function queuePair() {
+  const q = new WebQueue(); q.start(); q.add("synthetic:first"); q.add("synthetic:next"); q.volume=0.6; q.play(); return q;
+}
+test("hiding mid-overlap restores audible incoming audio without another timer tick", () => {
+  const q=queuePair(); q.next(); const outgoing=q.outgoing;
+  assert.equal(q.media.volume,0);
+  hidden(true);
+  assert.equal(q.media.volume,0.6); assert.equal(outgoing.paused,true); assert.equal(q.blend,null);
+  q.pause(); hidden(false); assert.equal(q.playing,false);
+  q.destroy();
+});
+test("outgoing ended event settles an overlap even without visibility or timer callbacks", () => {
+  const q=queuePair(); q.next(); const outgoing=q.outgoing;
+  outgoing.ended=true; outgoing.paused=true; outgoing.onended();
+  assert.equal(q.playing,true); assert.equal(q.media.volume,0.6); assert.equal(q.outgoing,null);
+  q.destroy();
+});
+test("hidden track boundaries reuse the active element and advance from media events", () => {
+  const q=queuePair(); hidden(true); const active=q.media;
+  active.currentTime=20; active.ended=true; active.paused=true; active.onended();
+  assert.equal(q.currentIndex,1); assert.equal(q.media,active); assert.equal(active.src,"synthetic:next");
+  assert.equal(active.volume,0.6); assert.equal(q.blend,null);
+  q.pause(); hidden(false); assert.equal(q.playing,false); q.destroy();
+});
+test("hidden near-end ticks do not begin a silent timer-driven overlap", () => {
+  const q=queuePair(); hidden(true); q.media.currentTime=19; q.tick();
+  assert.equal(q.currentIndex,0); assert.equal(q.media.volume,0.6); assert.equal(q.blend,null);
+  hidden(false); q.destroy();
+});
+test("preserved page restoration does not resume an explicit pause", () => {
+  const q=queuePair(); q.next(); q.pause();
+  window.dispatchEvent(new Event("pagehide"));
+  assert.equal(q.media.volume,0.6); assert.equal(q.playing,false);
+  window.dispatchEvent(new Event("pageshow")); assert.equal(q.playing,false);
+  q.destroy();
+});
+test("released media callbacks cannot advance or analyse a later queue", () => {
+  const q=queuePair(); const old=q.media; q.next(); q.finishBlend();
+  assert.equal(old.onended,null); assert.equal(old.onplaying,null); assert.equal(old.ontimeupdate,null);
+  q.destroy();
+});
+
+test("a late rejected Play cannot override an explicit pause", async () => {
+  const q=queuePair(); let reject; let errors=0;
+  const listen=()=>errors++; window.addEventListener("sleeve:audio-error",listen);
+  q.media.play=()=>new Promise((_,r)=>reject=r); q.play(); q.pause(); reject(Error("synthetic aborted play"));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(q.playing,false); assert.equal(errors,0);
+  window.removeEventListener("sleeve:audio-error",listen); q.destroy();
 });
