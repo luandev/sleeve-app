@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Action, tokens } from "./design";
 import { ui } from "./controls";
+import { RecordNotes } from "./RecordNotes";
 import { Library } from "./Library";
 import { Settings } from "./Settings";
 import { Transport, clock } from "./Transport";
@@ -110,6 +111,9 @@ export function ListeningRoom() {
                     : ""}
                 </Text>
                 <Text style={s.trackTitle}>{p.current.track.title}</Text>
+                {!p.current.album.id.startsWith("local:") && (
+                  <RecordNotes key={p.current.album.id} album={p.current.album} tracks={Array.from(new Map(tracks.map(e => [e.track.id, e.track])).values())} />
+                )}
               </>
             ) : (
               <>
