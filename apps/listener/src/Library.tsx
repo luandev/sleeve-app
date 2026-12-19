@@ -13,9 +13,12 @@ import { Album, artwork } from "./api";
 import { useCatalog } from "./useCatalog";
 import { usePreferences } from "./Preferences";
 import { usePlayer } from "./Player";
-import { filterAlbums, facets } from "./catalog.mjs";
+import {ArtistCard} from "./ArtistCard";
+import type {ArtistGroup} from "./catalog.mjs";
+import { filterAlbums, facets,groupAlbumsByArtist } from "./catalog.mjs";
 import { Select, ui } from "./controls";
 import { tokens, Action } from "./design";
+type LibraryItem={key:string;group?:ArtistGroup;album?:Album};
 export function Library({
   catalog,
   onChoose,
@@ -24,6 +27,7 @@ export function Library({
   onChoose: (a: Album) => void;
 }) {
   const [filtersOpen,setFiltersOpen]=useState(false);
+  const [view,setView]=useState("artists");
   const [query, setQuery] = useState(""),
     [genre, setGenre] = useState(""),
     [mood, setMood] = useState(""),
@@ -55,6 +59,8 @@ export function Library({
       data.history,
     ],
   );
+  const groups=useMemo(()=>groupAlbumsByArtist(shown),[shown]);
+  const items=useMemo<LibraryItem[]>(()=>view==='artists'?groups.map(group=>({key:'artist:'+group.key,group})):shown.map(album=>({key:'album:'+album.id,album})),[groups,shown,view]);
   const list = (key: "genres" | "moods") => [
     { label: key==='moods'&&!facets(catalog.albums,key).length?'No mood tags in this library':"All " + key, value: "" },
     ...facets(catalog.albums, key).map((value) => ({ label: value, value })),
@@ -69,10 +75,10 @@ export function Library({
   return (
     <View style={{ flex: 1 }}>
       <FlatList
-        key={columns}
+        key={view+columns}
         numColumns={columns}
-        data={shown}
-        keyExtractor={(a) => a.id}
+        data={items}
+        keyExtractor={(item) => item.key}
         initialNumToRender={columns * 3}
         maxToRenderPerBatch={columns * 3}
         windowSize={5}
@@ -90,6 +96,7 @@ export function Library({
             />
             {width<700&&<Action label={filtersOpen?'Hide filters':'Filters'+([genre,mood,decade,smart].filter(Boolean).length?' · '+[genre,mood,decade,smart].filter(Boolean).length:'')} onPress={()=>setFiltersOpen(!filtersOpen)}/>}
             <View style={s.filters}>
+              <View style={s.filter}><Select label="Library view" value={view} onChange={setView} items={[{label:'Artist cards',value:'artists'},{label:'All albums',value:'albums'}]}/></View>
               <View style={[s.filter,width<700&&catalog.sections.length===1&&{display:'none'}]}>
                 <Select
                   label="Music library"
@@ -164,7 +171,7 @@ export function Library({
             </View>
             <View style={ui.spread}>
               <Text style={ui.note}>
-                {shown.length} matches · {catalog.albums.length}/{catalog.total}{" "}
+                {view==='artists'?groups.length+' artists · ':''}{shown.length} matches · {catalog.albums.length}/{catalog.total}{" "}
                 records{catalog.loading ? " · loading library…" : ""}
               </Text>
               <Action
@@ -198,35 +205,39 @@ export function Library({
               : "No records match these filters. Try clearing one."}
           </Text>
         }
-        renderItem={({ item }) => (
+        renderItem={({item})=>{
+          if(item.group)return <View style={{flex:1,maxWidth:`${100/columns}%`,alignSelf:'flex-start'}}><ArtistCard group={item.group} onChoose={onChoose} compact={width<700}/></View>;
+          const album=item.album!;
+          return (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Listen to ${item.title} by ${item.artist}`}
-            onPress={() => onChoose(item)}
+            accessibilityLabel={`Listen to ${album.title} by ${album.artist}`}
+            onPress={() => onChoose(album)}
             style={({ pressed }) => [
               s.tile,
               { maxWidth: `${100 / columns}%`, opacity: pressed ? 0.75 : 1 },
             ]}
           >
-            {artwork(item) ? (
-              <Image source={{ uri: artwork(item) }} style={s.art} />
+            {artwork(album) ? (
+              <Image source={{ uri: artwork(album) }} style={s.art} />
             ) : (
               <View style={[s.art, s.placeholder]}>
                 <Text style={ui.heading}>S</Text>
               </View>
             )}
             <Text numberOfLines={2} style={s.title}>
-              {item.title}
+              {album.title}
             </Text>
             <Text numberOfLines={1} style={ui.note}>
-              {item.artist}
+              {album.artist}
             </Text>
             <Text numberOfLines={1} style={ui.note}>
-              {item.year || "Year unknown"}
-              {item.genres?.length ? " · " + item.genres[0] : ""}
+              {album.year || "Year unknown"}
+              {album.genres?.length ? " · " + album.genres[0] : ""}
             </Text>
           </Pressable>
-        )}
+          );
+        }}
       />
     </View>
   );
