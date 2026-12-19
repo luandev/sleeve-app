@@ -8,6 +8,7 @@
         {"t": 0, "type": "intent", "intent": "play"},
         {"t": 50, "type": "waiting", "playheadMs": 0},
         {"t": 400, "type": "playing", "playheadMs": 0},
+        {"t": 500, "type": "waiting", "playheadMs": 0},
         {"t": 800, "type": "progress", "playheadMs": 400}
       ],
       "expected": {"incidents": []}
@@ -62,6 +63,7 @@
         {"t": 1500, "type": "progress", "playheadMs": 1400},
         {"t": 2000, "type": "waiting", "playheadMs": 1900},
         {"t": 2100, "type": "waiting", "playheadMs": 1900},
+        {"t": 2200, "type": "progress", "playheadMs": 1900},
         {"t": 2750, "type": "progress", "playheadMs": 1950}
       ],
       "expected": {
@@ -85,6 +87,40 @@
           {"startMs": 2000, "endMs": 2300, "durationMs": 300, "outcome": "cancelled"}
         ]
       }
+    },
+    {
+      "name": "seek-then-stall",
+      "reason": "A seek keeps play intent, contributes zero itself, and a later wait after the playhead advances is one 500 ms stall.",
+      "events": [
+        {"t": 0, "type": "intent", "intent": "play"},
+        {"t": 100, "type": "playing", "playheadMs": 0},
+        {"t": 2000, "type": "progress", "playheadMs": 1900},
+        {"t": 3000, "type": "seek", "intent": "seek", "playheadMs": 10000},
+        {"t": 3100, "type": "waiting", "playheadMs": 10000},
+        {"t": 3400, "type": "progress", "playheadMs": 10300},
+        {"t": 4000, "type": "waiting", "playheadMs": 10300},
+        {"t": 4500, "type": "progress", "playheadMs": 10800}
+      ],
+      "expected": {
+        "incidents": [
+          {"startMs": 4000, "endMs": 4500, "durationMs": 500, "outcome": "resumed"}
+        ]
+      }
+    },
+    {
+      "name": "seek-while-paused",
+      "reason": "A seek while paused stays paused, so later waiting still counts as zero stalls.",
+      "events": [
+        {"t": 0, "type": "intent", "intent": "play"},
+        {"t": 100, "type": "playing", "playheadMs": 0},
+        {"t": 1000, "type": "progress", "playheadMs": 900},
+        {"t": 1500, "type": "pause", "intent": "pause", "playheadMs": 1400},
+        {"t": 2000, "type": "seek", "intent": "seek", "playheadMs": 8000},
+        {"t": 2100, "type": "waiting", "playheadMs": 8000},
+        {"t": 2400, "type": "progress", "playheadMs": 8300},
+        {"t": 2800, "type": "waiting", "playheadMs": 8300}
+      ],
+      "expected": {"incidents": []}
     }
   ]
 }

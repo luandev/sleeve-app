@@ -79,8 +79,9 @@ function accountStalls(entry) {
   const clock = new FakeClock();
   const incidents = [];
   let intent = null;
-  let playing = false;
   let seeking = false;
+  let lastPlayhead = null;
+  let advanced = false;
   let open = null;
 
   const close = (outcome) => {
@@ -94,51 +95,74 @@ function accountStalls(entry) {
     open = null;
   };
 
+  const notePlayhead = (event, {discontinuity = false} = {}) => {
+    if (event.playheadMs == null) {
+      if (discontinuity) advanced = false;
+      return false;
+    }
+    if (discontinuity || lastPlayhead == null) {
+      lastPlayhead = event.playheadMs;
+      advanced = false;
+      return false;
+    }
+    if (event.playheadMs > lastPlayhead) {
+      lastPlayhead = event.playheadMs;
+      advanced = true;
+      return true;
+    }
+    lastPlayhead = event.playheadMs;
+    return false;
+  };
+
   for (const event of entry.events) {
     clock.advanceTo(event.t);
     if (event.type === 'intent') {
-      intent = event.intent;
-      if (intent === 'pause' || intent === 'skip') {
-        playing = false;
+      if (event.intent === 'pause' || event.intent === 'skip') {
+        intent = event.intent;
         seeking = false;
+        advanced = false;
         close('cancelled');
-      } else if (intent === 'seek') {
+      } else if (event.intent === 'seek') {
         seeking = true;
         close('cancelled');
-      } else if (intent === 'play') {
-        seeking = false;
+        notePlayhead(event, {discontinuity: true});
+      } else if (event.intent === 'play') {
+        intent = 'play';
       }
       continue;
     }
     if (event.type === 'pause') {
       intent = 'pause';
-      playing = false;
       seeking = false;
+      advanced = false;
+      notePlayhead(event);
       close('cancelled');
       continue;
     }
     if (event.type === 'seek') {
-      intent = 'seek';
       seeking = true;
       close('cancelled');
+      notePlayhead(event, {discontinuity: true});
       continue;
     }
     if (event.type === 'skip') {
       intent = 'skip';
-      playing = false;
       seeking = false;
+      advanced = false;
+      notePlayhead(event, {discontinuity: true});
       close('cancelled');
       continue;
     }
     if (event.type === 'playing' || event.type === 'progress') {
-      playing = true;
-      seeking = false;
       if (intent == null) intent = 'play';
-      close('resumed');
+      const moved = notePlayhead(event);
+      if (seeking && moved) seeking = false;
+      if (moved) close('resumed');
       continue;
     }
     if (event.type === 'waiting') {
-      const eligible = playing && intent === 'play' && !seeking;
+      notePlayhead(event);
+      const eligible = advanced && intent === 'play' && !seeking;
       if (eligible && !open) open = {startMs: clock.now};
     }
   }
@@ -155,7 +179,7 @@ test('playback event fixtures load with unique names, millisecond units and expe
   assert.equal(fixture.unit, 'ms');
   const names = fixture.cases.map(entry => entry.name);
   assert.equal(new Set(names).size, names.length);
-  for (const required of ['initial-load', 'pause', 'seek', 'one-real-stall', 'repeated-waiting', 'skip-during-stall']) {
+  for (const required of ['initial-load', 'pause', 'seek', 'one-real-stall', 'repeated-waiting', 'skip-during-stall', 'seek-then-stall', 'seek-while-paused']) {
     assert.ok(names.includes(required), `missing ${required}`);
   }
 });
@@ -163,14 +187,23 @@ test('playback event fixtures load with unique names, millisecond units and expe
 test('fake clock replay counts one stall for repeated waiting and none for pause or seek', () => {
   const fixture = validateFixture(loadFixture());
   const byName = Object.fromEntries(fixture.cases.map(entry => [entry.name, entry]));
+  const initial = byName['initial-load'];
+  const startupWait = initial.events.find(event => event.type === 'waiting' && event.t === 500);
+  assert.equal(startupWait?.playheadMs, 0);
+  assert.deepEqual(initial.expected.incidents, []);
+
   const repeated = byName['repeated-waiting'];
   const waitingTimes = repeated.events.filter(event => event.type === 'waiting').map(event => event.t);
+  const stalledProgress = repeated.events.find(event => event.type === 'progress' && event.t === 2200);
   const recovered = repeated.events.find(event => event.type === 'progress' && event.t === 2750);
   assert.deepEqual(waitingTimes, [2000, 2100]);
+  assert.equal(stalledProgress?.playheadMs, 1900);
   assert.ok(recovered);
   assert.deepEqual(repeated.expected.incidents, [{startMs: 2000, endMs: 2750, durationMs: 750, outcome: 'resumed'}]);
   assert.deepEqual(byName.pause.expected.incidents, []);
   assert.deepEqual(byName.seek.expected.incidents, []);
+  assert.deepEqual(byName['seek-then-stall'].expected.incidents, [{startMs: 4000, endMs: 4500, durationMs: 500, outcome: 'resumed'}]);
+  assert.deepEqual(byName['seek-while-paused'].expected.incidents, []);
   assert.equal(byName['skip-during-stall'].expected.incidents[0]?.outcome, 'cancelled');
   for (const entry of fixture.cases) assertCase(entry);
 });
