@@ -28,3 +28,4 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
 - [First listen](features/first-listen.md) connects album context to the playing record.
+- [Listening return paths](features/listening-return-paths.md): first record, room and Back paths across screen sizes.
