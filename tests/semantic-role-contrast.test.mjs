@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const fixturePath = resolve(import.meta.dirname, 'fixtures/semantic-roles.json');
 const thresholds = {'text-normal': 4.5, 'text-large': 3, 'control-boundary': 3};
+const sourceCheckout = existsSync(resolve(root, '.git'));
 
 function loadFixture(path = fixturePath) {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -171,7 +172,13 @@ test('production sources keep the mapped dark values and a deliberately unreadab
   const fixture = validateFixture(loadFixture());
   for (const role of fixture.roles) {
     if (!role.dark) continue;
-    const source = readFileSync(resolve(root, role.source), 'utf8');
+    const sourcePath = resolve(root, role.source);
+    if (!existsSync(sourcePath)) {
+      // The browser-image verify stage copies public/ and omits listener TSX.
+      if (!sourceCheckout && role.source.startsWith('apps/listener/')) continue;
+      throw new Error(`${role.id}: missing source ${role.source}`);
+    }
+    const source = readFileSync(sourcePath, 'utf8');
     assert.ok(source.includes(role.dark), `${role.id} missing from ${role.source}`);
   }
 
