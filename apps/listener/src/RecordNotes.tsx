@@ -10,10 +10,13 @@ export function RecordNotes({album,tracks}:{album:Album;tracks:Track[]}) {
   const [hidden,setHidden] = useState(false);
   const [credits,setCredits] = useState<Credit[]>([]);
   const [message,setMessage] = useState("");
+  function resetCredits() {
+    setCredits([]);
+    setMessage("Checking credits…");
+  }
   useEffect(()=>{
     if (!open || hidden) return;
     let active=true;
-    setMessage("Checking credits…");
     recordNotes(album,api).then(rows=>{
       if (!active) return;
       setCredits(rows);
@@ -22,7 +25,7 @@ export function RecordNotes({album,tracks}:{album:Album;tracks:Track[]}) {
     return ()=>{active=false};
   },[open,hidden,album]);
   return <View style={{gap:8}}>
-    <Action label={open?"Close sleeve":"Open sleeve"} selected={open} onPress={()=>{setCredits([]);setMessage("");setOpen(!open)}}/>
+    <Action label={open?"Close sleeve":"Open sleeve"} selected={open} onPress={()=>{resetCredits();setOpen(!open)}}/>
     {open && <View style={ui.panel}>
       <Text style={ui.heading}>In your library</Text>
       {listeningNotes(tracks).map(line=><Text key={line} style={ui.note}>{line}</Text>)}
@@ -32,7 +35,7 @@ export function RecordNotes({album,tracks}:{album:Album;tracks:Track[]}) {
         <Text style={ui.heading}>{c.value}</Text>
         {c.links.map(link=><Action key={link.url} label={link.title+" ↗"} onPress={()=>void Linking.openURL(link.url).catch(()=>setMessage("Could not open source."))}/>)}
       </View>)}
-      {(hidden || credits.length>0) && <Action label={hidden?"Show suggested credits":"Wrong match? Hide credits"} onPress={()=>setHidden(!hidden)}/>}
+      {(hidden || credits.length>0) && <Action label={hidden?"Show suggested credits":"Wrong match? Hide credits"} onPress={()=>{resetCredits();setHidden(!hidden)}}/>}
     </View>}
   </View>;
 }
