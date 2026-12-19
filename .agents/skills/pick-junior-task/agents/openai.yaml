@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pick Junior Task"
+  short_description: "Find the first unblocked junior task in Sleeve"
+  default_prompt: "Use $pick-junior-task to select one ready Sleeve task and explain how to verify it."
