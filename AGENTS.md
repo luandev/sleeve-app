@@ -35,3 +35,5 @@ Documentation map: [docs/index.md](docs/index.md). Keep one owning document per 
 3. Update the owning diagram before implementation and keep documentation synchronized.
 4. Inspect the exact staged diff and publication metadata for private content; run checks and attach only sanitized evidence.
 5. Distinguish implemented, tested and still-unverified behavior. Do not publish or merge failing, missing or stale evidence.
+
+For a request to pick a junior task, use [pick-junior-task](.agents/skills/pick-junior-task/SKILL.md) and the [v1.0 queue](docs/v1-release.md). A junior label alone does not indicate readiness.
