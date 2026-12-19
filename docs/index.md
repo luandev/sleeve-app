@@ -28,3 +28,4 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
 - [First listen](features/first-listen.md) connects album context to the playing record.
+- [Semantic role contrast](features/semantic-role-contrast.md): current Action, panel, note and focus pairs with a contrast fixture.

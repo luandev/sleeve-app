@@ -8,7 +8,7 @@ Planning snapshot, 19 December 2026. [Release tracker [#26](https://github.com/l
 | --- | --- | --- |
 | [Audio and album cards](album-cards.md) | [#70](https://github.com/luandev/sleeve-app/issues/70) alongside [#8](https://github.com/luandev/sleeve-app/issues/8) | Reproducible stall timeline, subject model and intentionally ambiguous fixtures |
 | [UI and UX](listening-ux-review.md) | [#84](https://github.com/luandev/sleeve-app/issues/84) and [#85](https://github.com/luandev/sleeve-app/issues/85) | Listening and card journeys with focus paths, empty states and interruption behavior |
-| [Design system](design-implementation-review.md) | [#79](https://github.com/luandev/sleeve-app/issues/79) and [#83](https://github.com/luandev/sleeve-app/issues/83) | Contrast-tested role pairs and a fixture gallery with no live dependencies |
+| [Design system](design-implementation-review.md) | [#79](https://github.com/luandev/sleeve-app/issues/79) and [#83](https://github.com/luandev/sleeve-app/issues/83) | Contrast-tested role pairs and a fixture gallery with no live dependencies. Role mapping: [semantic role contrast](semantic-role-contrast.md) |
 
 These are parallel starting points. The first integration uses one real listening room with Album and Info, a reachable transport and an asynchronous status indicator. Verify the active player survives interaction. Introduce remaining destinations as their data contracts and empty states are ready. Global rollout waits for the six-card experience and playback checks.
 
