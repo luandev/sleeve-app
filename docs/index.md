@@ -67,5 +67,6 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Album card states](features/album-card-states.md): six-card destinations, pin, gallery and fetching matrix.
 - [PR video evidence](features/pr-video-evidence.md) covers targeted browser journeys, capture and review for #51.
 - [Library search journey](features/library-search-journey.md): one filtered query across grid, artists and map.
+- [Cursor page fixtures](features/cursor-pages.md): equal titles, stable ids and expired cursors.
 - [Artwork memory budget](features/artwork-memory-budget.md): shared decoded-artwork accounting and eviction across grid, sleeve and visual extraction.
 - [Platform and device evidence matrix](features/platform-matrix.md): supported, experimental and held surfaces for web, Android and iOS.
