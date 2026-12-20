@@ -1,0 +1,137 @@
+{
+  "clock": "2026-12-20T00:00:00Z",
+  "artwork": "amber-cover",
+  "allowedMasks": ["timestamp"],
+  "viewports": {
+    "compact": {"width": 430, "height": 880},
+    "wide": {"width": 1280, "height": 800}
+  },
+  "scenes": [
+    {
+      "name": "gallery-action-compact-dark",
+      "viewport": "compact",
+      "theme": "dark",
+      "seed": "amber-ledger",
+      "fontReady": true,
+      "reducedMotion": true,
+      "stableRegion": "gallery-root",
+      "artwork": "amber-cover",
+      "clock": "2026-12-20T00:00:00Z",
+      "masks": ["timestamp"],
+      "timestamp": "00:12",
+      "controls": [
+        {"id": "action-play", "label": "Play Amber", "x": 16, "y": 120, "width": 120, "height": 48, "clipped": false}
+      ]
+    },
+    {
+      "name": "gallery-action-wide-dark",
+      "viewport": "wide",
+      "theme": "dark",
+      "seed": "amber-ledger",
+      "fontReady": true,
+      "reducedMotion": true,
+      "stableRegion": "gallery-root",
+      "artwork": "amber-cover",
+      "clock": "2026-12-20T00:00:00Z",
+      "masks": ["timestamp"],
+      "timestamp": "00:12",
+      "controls": [
+        {"id": "action-play", "label": "Play Amber", "x": 48, "y": 160, "width": 160, "height": 48, "clipped": false}
+      ]
+    },
+    {
+      "name": "gallery-action-compact-light",
+      "viewport": "compact",
+      "theme": "light",
+      "seed": "amber-ledger",
+      "fontReady": true,
+      "reducedMotion": false,
+      "stableRegion": "gallery-root",
+      "artwork": "amber-cover",
+      "clock": "2026-12-20T00:00:00Z",
+      "masks": ["timestamp"],
+      "timestamp": "00:12",
+      "controls": [
+        {"id": "action-play", "label": "Play Amber", "x": 16, "y": 120, "width": 120, "height": 48, "clipped": false}
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "timestamp-only-accepted",
+      "reason": "A changing timestamp is the only approved mask.",
+      "input": {
+        "scene": "gallery-action-compact-dark",
+        "timestamp": "00:18"
+      },
+      "expected": {
+        "accepted": true,
+        "masked": ["timestamp"],
+        "reason": "stable"
+      }
+    },
+    {
+      "name": "moved-action-compact",
+      "reason": "A moved action stays detectable in the compact width.",
+      "input": {
+        "scene": "gallery-action-compact-dark",
+        "control": {"id": "action-play", "x": 40, "y": 120}
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "moved-action",
+        "viewport": "compact"
+      }
+    },
+    {
+      "name": "moved-action-wide",
+      "reason": "A moved action stays detectable in the wide width.",
+      "input": {
+        "scene": "gallery-action-wide-dark",
+        "control": {"id": "action-play", "x": 80, "y": 160}
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "moved-action",
+        "viewport": "wide"
+      }
+    },
+    {
+      "name": "clipped-label-compact",
+      "reason": "A clipped label stays detectable in the compact width.",
+      "input": {
+        "scene": "gallery-action-compact-dark",
+        "control": {"id": "action-play", "label": "Play Am", "clipped": true}
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "clipped-label",
+        "viewport": "compact"
+      }
+    },
+    {
+      "name": "clipped-label-wide",
+      "reason": "A clipped label stays detectable in the wide width.",
+      "input": {
+        "scene": "gallery-action-wide-dark",
+        "control": {"id": "action-play", "label": "Play Am", "clipped": true}
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "clipped-label",
+        "viewport": "wide"
+      }
+    },
+    {
+      "name": "extra-mask-rejected",
+      "reason": "Only a changing timestamp may be masked.",
+      "input": {
+        "masks": ["timestamp", "action-play"]
+      },
+      "expected": {
+        "accepted": false,
+        "reason": "mask-not-allowed"
+      }
+    }
+  ]
+}

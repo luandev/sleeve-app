@@ -13,7 +13,7 @@ flowchart TD
 
 ## Scope
 
-The fixture file is `tests/fixtures/gallery-cases.json`. The check is `node --test tests/gallery-cases.test.mjs`. A small local validator reads invented rows. The check hashes the invented inputs before and after each validation and requires those hashes to stay unchanged. Production gallery work stays with #83. The opt-in renderer is the [fixture gallery](fixture-gallery.md). Screenshot scenes stay with #138.
+The fixture file is `tests/fixtures/gallery-cases.json`. The check is `node --test tests/gallery-cases.test.mjs`. A small local validator reads invented rows. The check hashes the invented inputs before and after each validation and requires those hashes to stay unchanged. Production gallery work stays with #83. The opt-in renderer is the [fixture gallery](fixture-gallery.md). Screenshot scenes stay with [#138](https://github.com/luandev/sleeve-app/issues/138) and the [visual scene fixtures](visual-scenes.md).
 
 The invented Action names are `Play Amber`, `Browse records` and `Retry Amber`. The invented TrackRow names are `Inspect Shared Light, disc 1` and `Play Shared Light, disc 2`. One selected Action is not focused. One focused Action is not selected. One wide example keeps both states at once.
 
