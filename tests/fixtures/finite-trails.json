@@ -1,0 +1,133 @@
+{
+  "seed": 7,
+  "maxAttempts": 3,
+  "current": {
+    "id": "alb-amber-ledger",
+    "artistId": "art-northline",
+    "genre": "jazz",
+    "tempo": 120
+  },
+  "cases": [
+    {
+      "name": "zero-artist-library-honest-empty",
+      "reason": "A library with zero artists ends with an honest empty result.",
+      "artists": [],
+      "candidates": [],
+      "expected": {
+        "selectedId": null,
+        "reason": "empty-library",
+        "fallback": "honest-empty",
+        "attempts": 0,
+        "claimedMatch": false,
+        "order": []
+      }
+    },
+    {
+      "name": "one-artist-library-honest-empty",
+      "reason": "A one-artist library with no other eligible candidate ends with an honest empty result.",
+      "artists": ["art-northline"],
+      "candidates": [
+        {"id": "alb-amber-ledger", "artistId": "art-northline", "genre": "jazz", "tempo": 120}
+      ],
+      "expected": {
+        "selectedId": null,
+        "reason": "no-eligible-candidate",
+        "fallback": "honest-empty",
+        "attempts": 0,
+        "claimedMatch": false,
+        "order": []
+      }
+    },
+    {
+      "name": "three-artist-sparse-tags-explains-selection",
+      "reason": "A three-artist library with sparse tags explains the selected candidate from an observed genre.",
+      "artists": ["art-northline", "art-copper", "art-harbour"],
+      "candidates": [
+        {"id": "alb-amber-ledger", "artistId": "art-northline", "genre": "jazz", "tempo": 120},
+        {"id": "alb-copper-room", "artistId": "art-copper", "genre": "jazz", "tempo": null},
+        {"id": "alb-harbour-lights", "artistId": "art-harbour", "genre": null, "tempo": null}
+      ],
+      "expected": {
+        "selectedId": "alb-copper-room",
+        "reason": "observed-genre",
+        "fallback": "none",
+        "attempts": 1,
+        "claimedMatch": true,
+        "order": ["alb-copper-room", "alb-harbour-lights"]
+      }
+    },
+    {
+      "name": "missing-genre-never-claimed-match",
+      "reason": "A missing genre never produces a claimed genre match.",
+      "artists": ["art-northline", "art-copper", "art-harbour"],
+      "candidates": [
+        {"id": "alb-amber-ledger", "artistId": "art-northline", "genre": "jazz", "tempo": 120},
+        {"id": "alb-copper-room", "artistId": "art-copper", "genre": null, "tempo": 90},
+        {"id": "alb-harbour-lights", "artistId": "art-harbour", "genre": null, "tempo": null}
+      ],
+      "expected": {
+        "selectedId": null,
+        "reason": "no-eligible-candidate",
+        "fallback": "honest-empty",
+        "attempts": 2,
+        "claimedMatch": false,
+        "order": ["alb-copper-room", "alb-harbour-lights"]
+      }
+    },
+    {
+      "name": "missing-tempo-never-claimed-match",
+      "reason": "A missing tempo never produces a claimed tempo match.",
+      "artists": ["art-northline", "art-copper", "art-harbour"],
+      "candidates": [
+        {"id": "alb-amber-ledger", "artistId": "art-northline", "genre": "jazz", "tempo": 120},
+        {"id": "alb-copper-room", "artistId": "art-copper", "genre": "folk", "tempo": null},
+        {"id": "alb-harbour-lights", "artistId": "art-harbour", "genre": null, "tempo": null}
+      ],
+      "expected": {
+        "selectedId": null,
+        "reason": "no-eligible-candidate",
+        "fallback": "honest-empty",
+        "attempts": 2,
+        "claimedMatch": false,
+        "order": ["alb-copper-room", "alb-harbour-lights"]
+      }
+    },
+    {
+      "name": "deterministic-tie-seeded-order",
+      "reason": "Equal observed genre matches keep the seeded order.",
+      "artists": ["art-northline", "art-copper", "art-harbour"],
+      "candidates": [
+        {"id": "alb-amber-ledger", "artistId": "art-northline", "genre": "jazz", "tempo": 120},
+        {"id": "alb-copper-room", "artistId": "art-copper", "genre": "jazz", "tempo": 118},
+        {"id": "alb-harbour-lights", "artistId": "art-harbour", "genre": "jazz", "tempo": 122}
+      ],
+      "expected": {
+        "selectedId": "alb-copper-room",
+        "reason": "observed-genre",
+        "fallback": "none",
+        "attempts": 1,
+        "claimedMatch": true,
+        "order": ["alb-copper-room", "alb-harbour-lights"]
+      }
+    },
+    {
+      "name": "every-candidate-excluded-bounded-attempts",
+      "reason": "When every candidate is excluded, attempts stay bounded and the result stays empty.",
+      "artists": ["art-northline", "art-copper", "art-harbour"],
+      "candidates": [
+        {"id": "alb-amber-ledger", "artistId": "art-northline", "genre": "jazz", "tempo": 120},
+        {"id": "alb-copper-room", "artistId": "art-copper", "genre": "folk", "tempo": 90},
+        {"id": "alb-harbour-lights", "artistId": "art-harbour", "genre": "rock", "tempo": 140},
+        {"id": "alb-kiln-night", "artistId": "art-copper", "genre": "ambient", "tempo": 80}
+      ],
+      "expected": {
+        "selectedId": null,
+        "reason": "no-eligible-candidate",
+        "fallback": "honest-empty",
+        "attempts": 3,
+        "claimedMatch": false,
+        "order": ["alb-copper-room", "alb-harbour-lights", "alb-kiln-night"]
+      }
+    }
+  ]
+}
