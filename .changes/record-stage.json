@@ -1,0 +1,1 @@
+{"type":"changed","summary":"Extract RecordStage and TrackRow so inspection does not start playback.","diagram":"docs/features/record-stage.md"}

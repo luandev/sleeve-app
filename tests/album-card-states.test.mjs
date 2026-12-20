@@ -6,11 +6,12 @@ import {resolve} from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const docPath = resolve(root, 'docs/features/album-card-states.md');
 const roomPath = resolve(root, 'apps/listener/src/ListeningRoom.tsx');
+const stagePath = resolve(root, 'apps/listener/src/RecordStage.tsx');
 const notesPath = resolve(root, 'apps/listener/src/RecordNotes.tsx');
 const transportPath = resolve(root, 'apps/listener/src/Transport.tsx');
 const sourceCheckout = existsSync(resolve(root, '.git'));
 const skipDoc = !existsSync(docPath) && !sourceCheckout && 'Album card-state map is checked on a full checkout';
-const skipSources = (!existsSync(roomPath) || !existsSync(notesPath) || !existsSync(transportPath)) && !sourceCheckout
+const skipSources = (!existsSync(roomPath) || !existsSync(stagePath) || !existsSync(notesPath) || !existsSync(transportPath)) && !sourceCheckout
   && 'Listener TSX inventory is checked on a full checkout';
 
 function loadDoc() {
@@ -64,9 +65,11 @@ test('playback stays distinct from card navigation, and a pinned gap keeps its h
 
 test('production listening sources stay the inventory inputs', {skip: skipSources}, () => {
   const room = readFileSync(roomPath, 'utf8');
+  const stage = readFileSync(stagePath, 'utf8');
   const notes = readFileSync(notesPath, 'utf8');
   const transport = readFileSync(transportPath, 'utf8');
-  assert.match(room, /Open sleeve|RecordNotes/);
+  assert.match(room, /RecordStage/);
+  assert.match(stage, /Open sleeve|RecordNotes/);
   assert.match(notes, /Open sleeve/);
   assert.match(notes, /Close sleeve/);
   assert.match(transport, /‹ Previous/);

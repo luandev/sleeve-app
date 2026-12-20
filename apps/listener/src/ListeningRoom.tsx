@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   View,
   Text,
-  Pressable,
   ScrollView,
   Modal,
   StyleSheet,
@@ -11,10 +10,12 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Action, tokens } from "./design";
 import { ui } from "./controls";
-import { RecordNotes } from "./RecordNotes";
+import { RecordStage } from "./RecordStage";
+import { TrackRow } from "./TrackRow";
+import { queueIdentity } from "./record-stage.mjs";
 import { Library, defaultLibraryFilters, type LibraryFilters } from "./Library";
 import { Settings } from "./Settings";
-import { Transport, clock } from "./Transport";
+import { Transport } from "./Transport";
 import { useCatalog } from "./useCatalog";
 import { usePlayer } from "./Player";
 import { usePreferences } from "./Preferences";
@@ -36,6 +37,7 @@ export function ListeningRoom() {
   const [sheet, setSheet] = useState(""),
     [immersive, setImmersive] = useState(false);
   const [libraryFilters, setLibraryFilters] = useState<LibraryFilters>(defaultLibraryFilters);
+  const [inspected, setInspected] = useState({ stamp: "", identity: "" });
   const catalog = useCatalog(libraryFilters.query);
   const attempted = useRef("");
   const current = p.current;
@@ -70,6 +72,17 @@ export function ListeningRoom() {
   const tracks = p.entries
     .map((entry, index) => ({ ...entry, queueIndex: index }))
     .filter((e) => e.album.id === p.current?.album.id);
+  const queueStamp = tracks.map((entry) => queueIdentity(entry)).join("|");
+  const queueStampRef = useRef(queueStamp);
+  useLayoutEffect(() => {
+    queueStampRef.current = queueStamp;
+  }, [queueStamp]);
+  const inspectedIdentity = inspected.stamp === queueStamp ? inspected.identity : "";
+  const currentIdentity = tracks.find((entry) => entry.queueIndex === p.status.currentIndex);
+  const inspectedTitle =
+    inspectedIdentity && (!currentIdentity || inspectedIdentity !== queueIdentity(currentIdentity))
+      ? tracks.find((entry) => queueIdentity(entry) === inspectedIdentity)?.track.title
+      : undefined;
   return (
     <SafeAreaView style={s.root}>
       <Atmosphere
@@ -98,50 +111,17 @@ export function ListeningRoom() {
       >
         <View style={[s.body, wide && s.bodyWide]}>
           <View style={[s.record, wide && { flex: 0.85 }]}>
-            {p.current ? (
-              <>
-                <Text style={s.eyebrow}>NOW SPINNING · THE RECORD</Text>
-                {artwork(p.current.album) && (
-                  <BudgetedImage
-                    uri={artwork(p.current.album)}
-                    consumer="sleeve"
-                    essential
-                    accessibilityLabel={p.current.album.title + " cover"}
-                    style={s.cover}
-                  />
-                )}
-                <Text style={s.title}>{p.current.album.title}</Text>
-                <Text style={s.artist}>{p.current.album.artist}</Text>
-                <Text style={ui.note}>
-                  {p.current.album.year || "Release year unknown"} ·{" "}
-                  {tracks.length} tracks
-                  {p.current.album.genres?.length
-                    ? " · " + p.current.album.genres.slice(0, 2).join(" / ")
-                    : ""}
-                </Text>
-                <Text style={s.trackTitle}>{p.current.track.title}</Text>
-                {!p.current.album.id.startsWith("local:") && (
-                  <RecordNotes key={p.current.album.id} album={p.current.album} tracks={Array.from(new Map(tracks.map(e => [e.track.id, e.track])).values())} />
-                )}
-              </>
-            ) : (
-              <>
-                <Text style={s.eyebrow}>
-                  YOUR COLLECTION · A PLACE TO LISTEN
-                </Text>
-                <Text style={s.title}>
-                  {"Find a record.\nStay for the story."}
-                </Text>
-                <Text style={s.artist}>
-                  Whole albums, unexpected connections.
-                </Text>
-                <Action
-                  primary
-                  label="Explore your albums"
-                  onPress={() => setSheet("library")}
-                />
-              </>
-            )}
+            <RecordStage
+              album={p.current?.album}
+              track={p.current?.track}
+              tracks={tracks.map((entry) => entry.track)}
+              inspectedTitle={inspectedTitle}
+              loading={p.busy}
+              error={p.error}
+              buffering={p.status.isBuffering}
+              queuedNext={next?.title || ""}
+              onBrowse={() => setSheet("library")}
+            />
           </View>
           {!immersive && (
             <View style={[s.detail, wide && { flex: 1.3 }]}>
@@ -157,50 +137,26 @@ export function ListeningRoom() {
                   </View>
                   {tracks.length ? (
                     tracks.map((entry) => {
+                      const identity = queueIdentity(entry);
                       const selected =
                         entry.queueIndex === p.status.currentIndex;
                       return (
-                        <Pressable
-                          key={entry.queueIndex}
-                          accessibilityRole="button"
-                          accessibilityLabel={"Play " + entry.track.title}
-                          accessibilityState={{ selected }}
-                          onPress={() => p.select(entry.queueIndex)}
-                          style={({ pressed }) => [
-                            s.track,
-                            selected && s.activeTrack,
-                            { opacity: pressed ? 0.7 : 1 },
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              s.trackNumber,
-                              selected && { color: tokens.color.accent },
-                            ]}
-                          >
-                            {selected && p.status.playing
-                              ? "▶"
-                              : String(entry.track.index).padStart(2, "0")}
-                          </Text>
-                          <View style={{ flex: 1 }}>
-                            <Text
-                              style={[
-                                s.trackName,
-                                selected && { color: tokens.color.accent },
-                              ]}
-                            >
-                              {entry.track.title}
-                            </Text>
-                            {(entry.track.disc || 1) > 1 && (
-                              <Text style={ui.note}>
-                                Disc {entry.track.disc}
-                              </Text>
-                            )}
-                          </View>
-                          <Text style={ui.note}>
-                            {clock(entry.track.duration / 1000)}
-                          </Text>
-                        </Pressable>
+                        <TrackRow
+                          key={identity}
+                          title={entry.track.title}
+                          index={entry.track.index}
+                          disc={entry.track.disc}
+                          duration={entry.track.duration}
+                          selected={selected}
+                          inspected={identity === inspectedIdentity}
+                          playing={p.status.playing}
+                          disabled={p.busy}
+                          onInspect={() => setInspected({ stamp: queueStamp, identity })}
+                          onPlay={() => {
+                            if (queueStampRef.current !== queueStamp) return;
+                            p.select(entry.queueIndex);
+                          }}
+                        />
                       );
                     })
                   ) : (
