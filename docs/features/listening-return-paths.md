@@ -19,7 +19,7 @@ flowchart LR
 
 The listening room, atmosphere and transport stay mounted. The room `ScrollView` stays mounted in immersive mode. Library mounts only while the library sheet is open and unmounts on Close. Query, genre, mood, decade, sort, smart filter and view stay in the listening room, so Close restores those filters. The closed modal branch renders Settings. Player state lives in the root player provider, so leaving a sheet does not by itself stop playback.
 
-Focus and navigation do not start playback. Focusing or expanding an artist card does not start playback. Choosing an album, pressing a track row, or pressing Play does start playback. That choice is explicit. Invented connection and first-Play traces are in [first intentional Play fixtures](first-play.md).
+Focus and navigation do not start playback. Focusing or expanding an artist card does not start playback. Choosing an album, pressing a track row, or pressing Play does start playback. That choice is explicit. Invented connection and first-Play traces are in [first intentional Play fixtures](first-play.md). Invented paused-offset and missing-queue traces are in [resume case fixtures](resume-cases.md).
 
 ## States
 

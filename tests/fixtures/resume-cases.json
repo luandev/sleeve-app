@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "unit": "ms",
+  "media": [
+    {"id": "trk-amber-a", "durationMs": 12000, "present": true},
+    {"id": "trk-amber-a-short", "durationMs": 8000, "present": true},
+    {"id": "trk-amber-missing", "durationMs": 12000, "present": false}
+  ],
+  "cases": [
+    {
+      "name": "valid-offset-offers-paused-resume",
+      "reason": "A compatible snapshot with a valid offset restores that offset and offers paused resume.",
+      "restart": true,
+      "snapshot": {
+        "schemaVersion": 1,
+        "paused": true,
+        "trackId": "trk-amber-a",
+        "offsetMs": 4500,
+        "durationMs": 12000,
+        "queue": ["trk-amber-a"]
+      },
+      "expected": {
+        "action": "offer-paused-resume",
+        "restoredOffsetMs": 4500,
+        "playRequests": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "negative-offset-safe-reset",
+      "reason": "A negative position is treated safely and does not restore.",
+      "restart": true,
+      "snapshot": {
+        "schemaVersion": 1,
+        "paused": true,
+        "trackId": "trk-amber-a",
+        "offsetMs": -1,
+        "durationMs": 12000,
+        "queue": ["trk-amber-a"]
+      },
+      "expected": {
+        "action": "safe-reset",
+        "restoredOffsetMs": 0,
+        "playRequests": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "over-duration-offset-safe-reset",
+      "reason": "An over-duration position is treated safely and does not restore.",
+      "restart": true,
+      "snapshot": {
+        "schemaVersion": 1,
+        "paused": true,
+        "trackId": "trk-amber-a",
+        "offsetMs": 15000,
+        "durationMs": 12000,
+        "queue": ["trk-amber-a"]
+      },
+      "expected": {
+        "action": "safe-reset",
+        "restoredOffsetMs": 0,
+        "playRequests": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "shorter-replacement-safe-reset",
+      "reason": "A shorter replacement makes the saved offset over-duration, so the snapshot shows a safe reset.",
+      "restart": true,
+      "snapshot": {
+        "schemaVersion": 1,
+        "paused": true,
+        "trackId": "trk-amber-a-short",
+        "offsetMs": 9000,
+        "durationMs": 12000,
+        "queue": ["trk-amber-a-short"]
+      },
+      "expected": {
+        "action": "safe-reset",
+        "restoredOffsetMs": 0,
+        "playRequests": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "missing-queue-item-safe-reset",
+      "reason": "Missing media shows a safe reset without autoplay.",
+      "restart": true,
+      "snapshot": {
+        "schemaVersion": 1,
+        "paused": true,
+        "trackId": "trk-amber-missing",
+        "offsetMs": 4500,
+        "durationMs": 12000,
+        "queue": ["trk-amber-missing"]
+      },
+      "expected": {
+        "action": "safe-reset",
+        "restoredOffsetMs": 0,
+        "playRequests": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "unknown-schema-version-rejected",
+      "reason": "An unknown schema version is rejected and does not autoplay.",
+      "restart": true,
+      "snapshot": {
+        "schemaVersion": 99,
+        "paused": true,
+        "trackId": "trk-amber-a",
+        "offsetMs": 4500,
+        "durationMs": 12000,
+        "queue": ["trk-amber-a"]
+      },
+      "expected": {
+        "action": "safe-reset",
+        "restoredOffsetMs": 0,
+        "playRequests": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "restart-zero-play-requests",
+      "reason": "Restart offers paused resume and asserts zero play requests.",
+      "restart": true,
+      "snapshot": {
+        "schemaVersion": 1,
+        "paused": true,
+        "trackId": "trk-amber-a",
+        "offsetMs": 1000,
+        "durationMs": 12000,
+        "queue": ["trk-amber-a"]
+      },
+      "expected": {
+        "action": "offer-paused-resume",
+        "restoredOffsetMs": 1000,
+        "playRequests": 0,
+        "autoplay": false
+      }
+    }
+  ]
+}
