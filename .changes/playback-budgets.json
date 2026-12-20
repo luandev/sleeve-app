@@ -1,0 +1,1 @@
+{"type":"added","summary":"Record matched playback budget decisions from synthetic cold and warm starts, with pending device and audible-gap evidence.","diagram":"docs/features/playback-budgets.md"}
