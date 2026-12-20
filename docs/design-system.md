@@ -2,7 +2,7 @@
 
 Album listening is the primary task. A record sleeve, title, artist, current track and persistent transport form the listening screen. Library and settings are sheets; closing them never recreates the player. Three optional successor records appear after ten seconds. Primary choice is after the **album**; Change now is deliberate and secondary.
 
-Implementation starts at `apps/listener/src/design.tsx`. Use purpose-built components with shared color, spacing, radius, target and motion tokens. Controls have at least 48 logical pixels of target area, readable labels, disabled/selected accessibility state and pressed feedback. Text must accommodate device font scaling. Tablet and television require actual remote/focus testing, not only wider layouts.
+Implementation starts at `apps/listener/src/design.tsx`. Versioned surfaces, type, spacing, contrast and focus are recorded in [versioned design tokens](features/design-tokens.md). Use purpose-built components with shared color, spacing, radius, target and motion tokens. Controls have at least 48 logical pixels of target area, readable labels, disabled/selected accessibility state and pressed feedback. Text must accommodate device font scaling. Tablet and television require actual remote/focus testing, not only wider layouts.
 
 Motion tokens: 120 ms feedback, 220 ms orientation, 1400 ms atmosphere. Reduced motion removes continuous simulation and shortens transitions; music continues. The [live reduced-motion policy](features/live-motion-policy.md) starts still, keeps content readable, and uses sheet animation `none` while reduced. Color supports artwork without determining state alone. Keep secondary information readable over a stable dark surface.
 
