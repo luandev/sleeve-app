@@ -1,0 +1,77 @@
+{
+  "unit": "decision",
+  "reviewed": "2026-12-20",
+  "cases": [
+    {
+      "name": "permitted-musicbrainz-identity",
+      "source": "musicbrainz-core",
+      "field": "local-metadata",
+      "rights": "cc0-core",
+      "payload": "invented-identity-amber",
+      "expected": {
+        "status": "permitted",
+        "available": true,
+        "serve": true,
+        "refresh": true,
+        "reason": "permitted"
+      }
+    },
+    {
+      "name": "blocked-lrclib-lyrics",
+      "source": "lrclib",
+      "field": "lyrics",
+      "rights": "unknown",
+      "payload": "invented-excerpt-amber",
+      "expected": {
+        "status": "unavailable",
+        "available": false,
+        "serve": false,
+        "refresh": false,
+        "reason": "unknown-rights"
+      }
+    },
+    {
+      "name": "unknown-cover-art-bytes",
+      "source": "cover-art-archive",
+      "field": "artwork",
+      "rights": "unknown",
+      "payload": "invented-bytes-amber",
+      "expected": {
+        "status": "unavailable",
+        "available": false,
+        "serve": false,
+        "refresh": false,
+        "reason": "unknown-rights"
+      }
+    },
+    {
+      "name": "revoked-cached-artwork",
+      "source": "commons",
+      "field": "artwork",
+      "rights": "cc-by",
+      "payload": "invented-bytes-amber",
+      "withdrawAfterCache": true,
+      "expected": {
+        "status": "withdrawn",
+        "available": false,
+        "serve": false,
+        "refresh": false,
+        "reason": "withdrawn"
+      }
+    },
+    {
+      "name": "local-lyrics-alternative",
+      "source": "local-lyrics",
+      "field": "lyrics",
+      "rights": "owner-supplied",
+      "payload": "invented-local-lyric-amber",
+      "expected": {
+        "status": "permitted",
+        "available": true,
+        "serve": true,
+        "refresh": true,
+        "reason": "permitted"
+      }
+    }
+  ]
+}
