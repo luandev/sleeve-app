@@ -1,0 +1,152 @@
+{
+  "maxBytes": 1024,
+  "maxEvents": 8,
+  "allowedFields": ["eventCount", "stallCount", "durationMs", "platform", "build"],
+  "markers": {
+    "token": "amber-fixture-token",
+    "path": "/fictional/library/amber-canary",
+    "album": "Album Amber Canary",
+    "device": "device-amber-canary",
+    "query": "amber-query-canary"
+  },
+  "cases": [
+    {
+      "name": "nested-errors-drop-markers",
+      "reason": "Nested invented markers disappear and only allowed aggregate fields remain.",
+      "input": {
+        "eventCount": 3,
+        "stallCount": 1,
+        "durationMs": 750,
+        "platform": "web",
+        "build": "fixture-1",
+        "errors": [
+          {
+            "message": "request failed for Album Amber Canary",
+            "detail": {
+              "token": "amber-fixture-token",
+              "path": "/fictional/library/amber-canary",
+              "device": "device-amber-canary",
+              "query": "amber-query-canary"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "accepted": true,
+        "eventCount": 3,
+        "stallCount": 1,
+        "durationMs": 750,
+        "platform": "web",
+        "build": "fixture-1",
+        "markersPresent": false,
+        "unknownFields": []
+      }
+    },
+    {
+      "name": "encoded-mixed-case-markers",
+      "reason": "URL-encoded and mixed-case markers still disappear from the sanitized report.",
+      "input": {
+        "eventCount": 2,
+        "stallCount": 0,
+        "durationMs": 120,
+        "platform": "AMBER-FIXTURE-TOKEN",
+        "build": "%2Ffictional%2Flibrary%2Famber-canary",
+        "errors": [
+          {
+            "message": "album amber canary",
+            "detail": {
+              "device": "DEVICE-AMBER-CANARY",
+              "query": "Amber-Query-Canary"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "accepted": true,
+        "eventCount": 2,
+        "stallCount": 0,
+        "durationMs": 120,
+        "platform": "[redacted]",
+        "build": "[redacted]",
+        "markersPresent": false,
+        "unknownFields": []
+      }
+    },
+    {
+      "name": "unknown-fields-dropped",
+      "reason": "Unknown fields are dropped even when they contain no marker.",
+      "input": {
+        "eventCount": 1,
+        "stallCount": 0,
+        "durationMs": 40,
+        "platform": "web",
+        "build": "fixture-1",
+        "secretNote": "keep-out",
+        "errors": [{"message": "ignored nested error"}]
+      },
+      "expected": {
+        "accepted": true,
+        "eventCount": 1,
+        "stallCount": 0,
+        "durationMs": 40,
+        "platform": "web",
+        "build": "fixture-1",
+        "markersPresent": false,
+        "unknownFields": []
+      }
+    },
+    {
+      "name": "byte-and-event-ceilings",
+      "reason": "The sanitized report stays within the byte and event ceilings.",
+      "input": {
+        "eventCount": 12,
+        "stallCount": 4,
+        "durationMs": 2400,
+        "platform": "web",
+        "build": "fixture-1",
+        "errors": [
+          {"message": "amber-fixture-token 1"},
+          {"message": "amber-fixture-token 2"},
+          {"message": "amber-fixture-token 3"},
+          {"message": "amber-fixture-token 4"},
+          {"message": "amber-fixture-token 5"},
+          {"message": "amber-fixture-token 6"},
+          {"message": "amber-fixture-token 7"},
+          {"message": "amber-fixture-token 8"},
+          {"message": "amber-fixture-token 9"},
+          {"message": "amber-fixture-token 10"},
+          {"message": "amber-fixture-token 11"},
+          {"message": "amber-fixture-token 12"}
+        ]
+      },
+      "expected": {
+        "accepted": true,
+        "eventCount": 8,
+        "stallCount": 4,
+        "durationMs": 2400,
+        "platform": "web",
+        "build": "fixture-1",
+        "markersPresent": false,
+        "unknownFields": [],
+        "withinCeilings": true
+      }
+    },
+    {
+      "name": "retained-marker-fails",
+      "reason": "A deliberately retained marker must fail the sanitized-output check.",
+      "input": {
+        "eventCount": 1,
+        "stallCount": 0,
+        "durationMs": 10,
+        "platform": "web",
+        "build": "fixture-1",
+        "errors": [{"message": "amber-fixture-token"}]
+      },
+      "expected": {
+        "accepted": false,
+        "markersPresent": true,
+        "unknownFields": []
+      }
+    }
+  ]
+}
