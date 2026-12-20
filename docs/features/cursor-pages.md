@@ -13,7 +13,7 @@ flowchart TD
 
 ## Scope
 
-The fixture file is `tests/fixtures/cursor-pages.json`. The check is `node --test tests/cursor-pages.test.mjs`. A small local pager in the test reads invented rows. Snapshots stay in memory. The check hashes the invented inputs before and after each replay and requires those hashes to stay unchanged. Production library paging stays unchanged.
+The fixture file is `tests/fixtures/cursor-pages.json`. The check is `node --test tests/cursor-pages.test.mjs`. A small local pager in the test reads invented rows. Snapshots stay in memory. The check hashes the invented inputs before and after each replay and requires those hashes to stay unchanged. Production paging is [library pages](library-pages.md).
 
 The five ids are `album-amber-a` through `album-amber-e`. Equal titles sort by stable id. Page one returns `album-amber-a` and `album-amber-b`. Page two returns `album-amber-c` and `album-amber-d`. Page three returns `album-amber-e`. The recovered set is those five ids, each once.
 

@@ -1,5 +1,6 @@
 import {loadContextStore,contextResponse} from './context/store.mjs';
 import {openEvidenceStoreSafe} from './context/evidence-store.mjs';
+import {createLibraryStore,clampPageSize,normalizeQuery} from './context/library-pages.mjs';
 import {attachIdleTimeout,createStreamDelivery} from './stream-delivery.mjs';
 import http from 'node:http';
 import {readFile,mkdir,writeFile,rename} from 'node:fs/promises';
@@ -28,6 +29,7 @@ const tags=(x,key)=>(x[key]||[]).map(t=>t.tag).filter(t=>typeof t==='string');
 const clean=x=>({id:x.ratingKey,title:x.title,artist:x.grandparentTitle||x.parentTitle||'',album:x.parentTitle||'',year:x.year,releaseDate:/^\d{4}-\d{2}-\d{2}$/.test(x.originallyAvailableAt||'')?x.originallyAvailableAt:undefined,duration:x.duration,index:x.index,disc:x.parentIndex||1,thumb:x.thumb||x.parentThumb||x.grandparentThumb,genres:tags(x,'Genre'),moods:tags(x,'Mood'),styles:tags(x,'Style'),bpm:Number(x.bpm||x.tempo)||undefined});
 const genreCache=new Map();
 const contextStore=await loadContextStore(process.env.SLEEVE_FACTS_FILE);
+const libraryStore=createLibraryStore();
 const host=process.env.HOST||'127.0.0.1';
 const allowedHosts=new Set(['127.0.0.1','localhost','[::1]',...(process.env.ALLOWED_HOSTS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)]);
 const dataDir=process.env.DATA_DIR;
@@ -57,10 +59,27 @@ export const server=http.createServer(async(req,res)=>{
     if(url.pathname==='/api/albums') {
       const id=url.searchParams.get('section');if(!valid(id))return send(res,400,{error:'Invalid music section'});
       const offset=Number(url.searchParams.get('start'));const start=Number.isFinite(offset)?Math.max(0,Math.min(1000000,Math.floor(offset))):0;
-      const q=(url.searchParams.get('q')||'').slice(0,120);
-      const p=new URLSearchParams({type:'9',sort:'artist.titleSort:asc,album.titleSort:asc','X-Plex-Container-Start':String(start),'X-Plex-Container-Size':'36'});if(q)p.set('title',q);
-      const data=await json('/library/sections/'+id+'/all?'+p);
-      return send(res,200,{items:(data.Metadata||[]).map(clean),total:data.totalSize||data.size||0});
+      const q=normalizeQuery(url.searchParams.get('q')||'');
+      const cursor=url.searchParams.get('cursor');
+      const pageSize=clampPageSize(url.searchParams.get('size')||36);
+      const abort=new AbortController();
+      const onClose=()=>{if(!res.writableEnded)abort.abort();};
+      req.on('close',onClose);
+      try{
+        const page=await libraryStore.page({
+          section:id,query:q,cursor,start,pageSize,signal:abort.signal,
+          fetchPage:async(plexStart,size,signal)=>{
+            const p=new URLSearchParams({type:'9',sort:'artist.titleSort:asc,album.titleSort:asc','X-Plex-Container-Start':String(plexStart),'X-Plex-Container-Size':String(size)});
+            if(q)p.set('title',q);
+            const data=await json('/library/sections/'+id+'/all?'+p,{signal});
+            return {items:(data.Metadata||[]).map(clean),total:data.totalSize||data.size||0};
+          }
+        });
+        if(page.cancelled||abort.signal.aborted){if(!res.writableEnded&&!res.destroyed)return send(res,499,{error:'Library query cancelled'});return;}
+        if(page.restartRequired)return send(res,409,{error:'Library cursor expired',restartRequired:true,items:[],total:page.total,nextCursor:null,snapshot:null});
+        return send(res,200,{items:page.items,total:page.total,pageSize:page.pageSize,loaded:page.loaded,partial:page.partial,nextCursor:page.nextCursor,snapshot:page.snapshot,restartRequired:false});
+      }catch(error){if(abort.signal.aborted){if(!res.writableEnded&&!res.destroyed)return send(res,499,{error:'Library query cancelled'});return;}throw error;}
+      finally{req.off('close',onClose);}
     }
     const look=url.pathname.match(/^\/api\/albums\/(\d+)\/look$/);
     if(look){

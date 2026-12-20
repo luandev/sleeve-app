@@ -30,13 +30,13 @@ function tracksSafe(entries: { track: { id: string } }[]) {
 export function ListeningRoom() {
   const p = usePlayer();
   const prefs = usePreferences();
-  const catalog = useCatalog();
   const { reduced } = useMotionPolicy();
   const { width } = useWindowDimensions();
   const wide = width >= 1000;
   const [sheet, setSheet] = useState(""),
     [immersive, setImmersive] = useState(false);
   const [libraryFilters, setLibraryFilters] = useState<LibraryFilters>(defaultLibraryFilters);
+  const catalog = useCatalog(libraryFilters.query);
   const attempted = useRef("");
   const current = p.current;
   const entries = p.entries;

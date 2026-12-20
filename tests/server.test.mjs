@@ -1,11 +1,28 @@
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+const catalog=[
+ {type:'album',ratingKey:'95',title:'Record',year:1999,originallyAvailableAt:'1999-09-13'},
+ {type:'album',ratingKey:'205',title:'Amber Ledger',grandparentTitle:'North Relay'},
+ {type:'album',ratingKey:'201',title:'Amber Ledger',grandparentTitle:'Copper Ensemble'},
+ {type:'album',ratingKey:'203',title:'Amber Ledger',grandparentTitle:'Copper Ensemble'},
+ {type:'album',ratingKey:'202',title:'Amber Ledger',grandparentTitle:'Copper Ensemble'},
+ {type:'album',ratingKey:'204',title:'Amber Ledger',grandparentTitle:'North Relay'}
+];
 const mock=http.createServer((req,res)=>{
  assert.equal(req.headers['x-plex-token'],'test-secret');
  if(req.url==='/library/parts/42/file.flac'){res.writeHead(206,{'Content-Type':'audio/flac','Content-Range':'bytes 0-3/12','Accept-Ranges':'bytes'});res.end('fLaC');return;}
  res.setHeader('Content-Type','application/json');
- if(req.url.startsWith('/library/sections/3/all?')){res.end(JSON.stringify({MediaContainer:{totalSize:1,Metadata:[{type:'album',ratingKey:'95',title:'Record',year:1999,originallyAvailableAt:'1999-09-13'}]}}));return;}
+ if(req.url.startsWith('/library/sections/3/all?')){
+  const url=new URL(req.url,'http://plex');
+  const start=Number(url.searchParams.get('X-Plex-Container-Start')||0);
+  const size=Number(url.searchParams.get('X-Plex-Container-Size')||36);
+  const title=(url.searchParams.get('title')||'').toLowerCase();
+  const rows=title?catalog.filter(album=>album.title.toLowerCase().includes(title)):catalog;
+  const slice=rows.slice(start,start+size);
+  res.end(JSON.stringify({MediaContainer:{totalSize:rows.length,size:slice.length,Metadata:slice}}));
+  return;
+ }
  if(req.url==='/library/sections')res.end(JSON.stringify({MediaContainer:{Directory:[{type:'artist',key:'3',title:'Music'},{type:'movie',key:'1',title:'Films'}]}}));
  else if(req.url==='/library/metadata/12')res.end(JSON.stringify({MediaContainer:{Metadata:[{type:'track',Media:[{Part:[{key:'/library/parts/42/file.flac'}]}]}]}}));
  else if(req.url==='/library/metadata/90')res.end(JSON.stringify({MediaContainer:{Metadata:[{type:'album',parentRatingKey:'91',Genre:[]}]}}));
@@ -18,6 +35,32 @@ const {server}=await import('../server.mjs');await new Promise(r=>server.listen(
 after(async()=>{await Promise.all([new Promise(r=>server.close(r)),new Promise(r=>mock.close(r))]);});
 test('only music sections and no credential reach the browser',async()=>{const r=await fetch(url+'/api/sections');assert.deepEqual(await r.json(),[{id:'3',title:'Music'}]);const health=await(await fetch(url+'/api/health')).text();assert.ok(!health.includes('test-secret'));});
 test('album releases retain available date precision for library sorting',async()=>{const data=await(await fetch(url+'/api/albums?section=3')).json();assert.equal(data.items[0].releaseDate,'1999-09-13');assert.equal(data.items[0].year,1999);});
+test('library pages stay bounded and recover repeated titles without duplicates',async()=>{
+ const first=await(await fetch(url+'/api/albums?section=3&size=2')).json();
+ assert.equal(first.items.length,2);
+ assert.ok(first.items.length<=first.pageSize);
+ assert.equal(first.total,6);
+ assert.equal(first.partial,true);
+ assert.ok(first.nextCursor);
+ const second=await(await fetch(url+'/api/albums?section=3&size=2&cursor='+encodeURIComponent(first.nextCursor))).json();
+ const third=await(await fetch(url+'/api/albums?section=3&size=2&cursor='+encodeURIComponent(second.nextCursor))).json();
+ const ids=[...first.items,...second.items,...third.items].map(album=>album.id);
+ assert.deepEqual(ids,['95','201','202','203','204','205']);
+ assert.equal(new Set(ids).size,6);
+ assert.equal(third.nextCursor,null);
+ const filtered=await(await fetch(url+'/api/albums?section=3&q=amber&size=2')).json();
+ assert.equal(filtered.total,5);
+ assert.deepEqual(filtered.items.map(album=>album.id),['201','202']);
+});
+test('stale or invalid library cursors require restart and return no page',async()=>{
+ const first=await(await fetch(url+'/api/albums?section=3&size=2')).json();
+ const invalid=await fetch(url+'/api/albums?section=3&cursor=not-a-cursor');
+ assert.equal(invalid.status,409);
+ assert.deepEqual((await invalid.json()).items,[]);
+ const stale=await fetch(url+'/api/albums?section=3&size=2&cursor='+encodeURIComponent('deadbeef:2:'+first.items[1].id));
+ assert.equal(stale.status,409);
+ assert.equal((await stale.json()).restartRequired,true);
+});
 
 test('only the fluid surface permits same-origin framing',async()=>{
  const surface=await fetch(url+'/atmosphere.html');
