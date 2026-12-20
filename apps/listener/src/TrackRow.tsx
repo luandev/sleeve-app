@@ -1,6 +1,6 @@
 import React from "react";
 import { Pressable, Text, View, StyleSheet } from "react-native";
-import { Action, tokens } from "./design";
+import { tokens } from "./design";
 import { ui } from "./controls";
 import { clock } from "./Transport";
 
@@ -49,8 +49,9 @@ export function TrackRow({
         >
           {selected && playing ? "▶" : String(index).padStart(2, "0")}
         </Text>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text
+            numberOfLines={2}
             style={[s.trackName, selected && { color: tokens.color.accent }]}
           >
             {title}
@@ -59,12 +60,16 @@ export function TrackRow({
         </View>
         <Text style={ui.note}>{clock(duration / 1000)}</Text>
       </Pressable>
-      <Action
-        label={"Play " + title + discLabel}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={"Play " + title + discLabel}
+        accessibilityState={{disabled, selected}}
         disabled={disabled}
-        selected={selected}
         onPress={onPlay}
-      />
+        style={({pressed}) => [s.play, {opacity: disabled ? 0.4 : pressed ? 0.7 : 1}]}
+      >
+        <Text style={{color: tokens.color.accent, fontSize: 16}}>▶</Text>
+      </Pressable>
     </View>
   );
 }
@@ -74,18 +79,23 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 8,
-    paddingHorizontal: 10,
-    gap: 12,
+    paddingHorizontal: 6,
+    gap: 8,
     minHeight: tokens.target,
     borderBottomWidth: 1,
     borderColor: "#344c3e",
     borderRadius: 10,
   },
+  play: {
+    width: tokens.target, height: tokens.target, alignItems: "center",
+    justifyContent: "center", borderRadius: tokens.target / 2,
+    borderWidth: 1, borderColor: tokens.color.border,
+  },
   inspect: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 8,
     minHeight: tokens.target,
   },
   activeTrack: { backgroundColor: "#2a4232", borderColor: "#869b68" },

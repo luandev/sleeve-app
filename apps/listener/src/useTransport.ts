@@ -53,5 +53,6 @@ export function useTransport(_crossfade: number) {
     },
     [playlist],
   );
-  return { playlist, status, crossfadeSupported: false, setVolume, recovery };
+  return { playlist, status, crossfadeSupported: false,
+    replacePlaying: null as null | ((uris: string[]) => void), setVolume, recovery };
 }
