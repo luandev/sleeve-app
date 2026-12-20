@@ -19,6 +19,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Infinite Driving proposal](features/infinite-driving.md): P2 background integration discovery and read-only bridge diagram.
 
 - [Semantic role contrast](features/semantic-role-contrast.md): current Action, panel, note and focus pairs with a contrast fixture.
+- [Style inventory fixtures](features/style-inventory.md): Action, TrackRow and Settings colors mapped to role ids or unmapped reasons.
 - [Semantic alias and fallback fixtures](features/role-fallback.md): invented alias, missing-value and cycle examples.
 - [Versioned design tokens](features/design-tokens.md): approved dark and readable light themes with contrast evidence.
 - [Static token resolution](features/token-resolution.md): immutable theme fallback, alias cycles and unknown versions.

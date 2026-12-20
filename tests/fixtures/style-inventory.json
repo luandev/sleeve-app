@@ -1,0 +1,401 @@
+{
+  "consumers": [
+    "Action",
+    "TrackRow",
+    "Settings"
+  ],
+  "thresholds": {
+    "text-normal": 4.5,
+    "text-large": 3,
+    "control-boundary": 3
+  },
+  "shortfall": {
+    "id": "native-border-shortfall",
+    "value": "#52645b",
+    "pairedSurface": "#101c1a",
+    "ratio": 2.77,
+    "threshold": 3,
+    "passes": false
+  },
+  "rows": [
+    {
+      "id": "action-ground",
+      "consumer": "Action",
+      "source": "apps/listener/src/design-tokens.mjs",
+      "kind": "surface",
+      "value": "#101c1a",
+      "pairedSurface": "#101c1a",
+      "roleId": "surface.ground.native",
+      "status": "mapped",
+      "thresholdKind": "none",
+      "ratio": 1,
+      "passes": true,
+      "reason": "ground is the paired surface, not a contrast pair"
+    },
+    {
+      "id": "action-primary-label",
+      "consumer": "Action",
+      "source": "apps/listener/src/design.tsx",
+      "kind": "foreground",
+      "value": "#101c1a",
+      "pairedSurface": "#deebbd",
+      "roleId": "text.onAccent.native",
+      "status": "mapped",
+      "thresholdKind": "text-normal",
+      "ratio": 13.9,
+      "passes": true
+    },
+    {
+      "id": "action-default-label",
+      "consumer": "Action",
+      "source": "apps/listener/src/design.tsx",
+      "kind": "foreground",
+      "value": "#f4f1e8",
+      "pairedSurface": "#101c1a",
+      "roleId": "text.primary.native",
+      "status": "mapped",
+      "thresholdKind": "text-normal",
+      "ratio": 15.46,
+      "passes": true
+    },
+    {
+      "id": "action-default-border",
+      "consumer": "Action",
+      "source": "apps/listener/src/design.tsx",
+      "kind": "foreground",
+      "value": "#6d8278",
+      "pairedSurface": "#101c1a",
+      "roleId": "action.border.native",
+      "status": "mapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 4.25,
+      "passes": true
+    },
+    {
+      "id": "action-primary-fill",
+      "consumer": "Action",
+      "source": "apps/listener/src/design.tsx",
+      "kind": "surface",
+      "value": "#deebbd",
+      "pairedSurface": "#101c1a",
+      "roleId": "action.primary.fill.native",
+      "status": "mapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 13.9,
+      "passes": true
+    },
+    {
+      "id": "action-primary-border",
+      "consumer": "Action",
+      "source": "apps/listener/src/design.tsx",
+      "kind": "foreground",
+      "value": "#deebbd",
+      "pairedSurface": "#101c1a",
+      "roleId": "action.primary.fill.native",
+      "status": "mapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 13.9,
+      "passes": true
+    },
+    {
+      "id": "action-focus-border",
+      "consumer": "Action",
+      "source": "apps/listener/src/design.tsx",
+      "kind": "foreground",
+      "value": "#b9e6ca",
+      "pairedSurface": "#101c1a",
+      "roleId": "focus.ring.native",
+      "status": "mapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 12.66,
+      "passes": true
+    },
+    {
+      "id": "native-border-shortfall",
+      "consumer": "Action",
+      "source": "apps/listener/src/design-tokens.mjs",
+      "kind": "foreground",
+      "value": "#52645b",
+      "pairedSurface": "#101c1a",
+      "roleId": null,
+      "status": "failing",
+      "thresholdKind": "control-boundary",
+      "ratio": 2.77,
+      "passes": false,
+      "unmappedReason": "historical native Action border is 2.77:1, below the 3:1 control-boundary threshold"
+    },
+    {
+      "id": "trackrow-name",
+      "consumer": "TrackRow",
+      "source": "apps/listener/src/TrackRow.tsx",
+      "kind": "foreground",
+      "value": "#f4f1e8",
+      "pairedSurface": "#101c1a",
+      "roleId": "text.primary.native",
+      "status": "mapped",
+      "thresholdKind": "text-normal",
+      "ratio": 15.46,
+      "passes": true
+    },
+    {
+      "id": "trackrow-number",
+      "consumer": "TrackRow",
+      "source": "apps/listener/src/TrackRow.tsx",
+      "kind": "foreground",
+      "value": "#bec8c0",
+      "pairedSurface": "#101c1a",
+      "roleId": "text.note.native",
+      "status": "mapped",
+      "thresholdKind": "text-normal",
+      "ratio": 10.15,
+      "passes": true
+    },
+    {
+      "id": "trackrow-inspected-border",
+      "consumer": "TrackRow",
+      "source": "apps/listener/src/TrackRow.tsx",
+      "kind": "foreground",
+      "value": "#b9e6ca",
+      "pairedSurface": "#101c1a",
+      "roleId": "focus.ring.native",
+      "status": "mapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 12.66,
+      "passes": true
+    },
+    {
+      "id": "trackrow-selected-label",
+      "consumer": "TrackRow",
+      "source": "apps/listener/src/TrackRow.tsx",
+      "kind": "foreground",
+      "value": "#deebbd",
+      "pairedSurface": "#2a4232",
+      "roleId": "action.primary.fill.native",
+      "status": "mapped",
+      "thresholdKind": "text-normal",
+      "ratio": 8.69,
+      "passes": true
+    },
+    {
+      "id": "trackrow-default-border",
+      "consumer": "TrackRow",
+      "source": "apps/listener/src/TrackRow.tsx",
+      "kind": "foreground",
+      "value": "#344c3e",
+      "pairedSurface": "#101c1a",
+      "roleId": null,
+      "status": "unmapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 1.87,
+      "passes": false,
+      "unmappedReason": "hardcoded TrackRow border has no approved role"
+    },
+    {
+      "id": "trackrow-active-surface",
+      "consumer": "TrackRow",
+      "source": "apps/listener/src/TrackRow.tsx",
+      "kind": "surface",
+      "value": "#2a4232",
+      "pairedSurface": "#101c1a",
+      "roleId": null,
+      "status": "unmapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 1.6,
+      "passes": false,
+      "unmappedReason": "hardcoded TrackRow active surface has no approved role"
+    },
+    {
+      "id": "trackrow-active-border",
+      "consumer": "TrackRow",
+      "source": "apps/listener/src/TrackRow.tsx",
+      "kind": "foreground",
+      "value": "#869b68",
+      "pairedSurface": "#2a4232",
+      "roleId": null,
+      "status": "unmapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 3.59,
+      "passes": true,
+      "unmappedReason": "hardcoded TrackRow active border has no approved role"
+    },
+    {
+      "id": "settings-input-text",
+      "consumer": "Settings",
+      "source": "apps/listener/src/Settings.tsx",
+      "kind": "foreground",
+      "value": "#f4f1e8",
+      "pairedSurface": "#101c1a",
+      "roleId": "text.primary.native",
+      "status": "mapped",
+      "thresholdKind": "text-normal",
+      "ratio": 15.46,
+      "passes": true
+    },
+    {
+      "id": "settings-placeholder",
+      "consumer": "Settings",
+      "source": "apps/listener/src/Settings.tsx",
+      "kind": "foreground",
+      "value": "#bec8c0",
+      "pairedSurface": "#101c1a",
+      "roleId": "text.note.native",
+      "status": "mapped",
+      "thresholdKind": "text-normal",
+      "ratio": 10.15,
+      "passes": true
+    },
+    {
+      "id": "settings-selected-swatch-border",
+      "consumer": "Settings",
+      "source": "apps/listener/src/Settings.tsx",
+      "kind": "foreground",
+      "value": "#deebbd",
+      "pairedSurface": "#101c1a",
+      "roleId": "action.primary.fill.native",
+      "status": "mapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 13.9,
+      "passes": true
+    },
+    {
+      "id": "settings-route-panel",
+      "consumer": "Settings",
+      "source": "apps/listener/src/Settings.tsx",
+      "kind": "surface",
+      "value": "#16271f",
+      "pairedSurface": "#101c1a",
+      "roleId": null,
+      "status": "unmapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 1.12,
+      "passes": false,
+      "unmappedReason": "hardcoded Settings route panel has no approved role"
+    },
+    {
+      "id": "settings-input-border",
+      "consumer": "Settings",
+      "source": "apps/listener/src/Settings.tsx",
+      "kind": "foreground",
+      "value": "#52665b",
+      "pairedSurface": "#101c1a",
+      "roleId": null,
+      "status": "unmapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 2.83,
+      "passes": false,
+      "unmappedReason": "hardcoded Settings input border has no approved role"
+    },
+    {
+      "id": "settings-swatch-border",
+      "consumer": "Settings",
+      "source": "apps/listener/src/Settings.tsx",
+      "kind": "foreground",
+      "value": "#52665b",
+      "pairedSurface": "#101c1a",
+      "roleId": null,
+      "status": "unmapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 2.83,
+      "passes": false,
+      "unmappedReason": "hardcoded Settings swatch border has no approved role"
+    },
+    {
+      "id": "settings-pigment-fallback",
+      "consumer": "Settings",
+      "source": "apps/listener/src/Settings.tsx",
+      "kind": "surface",
+      "value": "#20392d",
+      "pairedSurface": "#101c1a",
+      "roleId": null,
+      "status": "unmapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 1.4,
+      "passes": false,
+      "unmappedReason": "hardcoded Settings pigment fallback has no approved role"
+    },
+    {
+      "id": "settings-pigment-label",
+      "consumer": "Settings",
+      "source": "apps/listener/src/Settings.tsx",
+      "kind": "foreground",
+      "value": "#fff",
+      "pairedSurface": "#20392d",
+      "roleId": null,
+      "status": "unmapped",
+      "thresholdKind": "text-normal",
+      "ratio": 12.47,
+      "passes": true,
+      "unmappedReason": "artwork overlay label has no approved role"
+    },
+    {
+      "id": "settings-pigment-shadow",
+      "consumer": "Settings",
+      "source": "apps/listener/src/Settings.tsx",
+      "kind": "foreground",
+      "value": "#000",
+      "pairedSurface": "#20392d",
+      "roleId": null,
+      "status": "unmapped",
+      "thresholdKind": "text-normal",
+      "ratio": 1.68,
+      "passes": false,
+      "unmappedReason": "artwork overlay shadow has no approved role"
+    },
+    {
+      "id": "settings-pigment-border",
+      "consumer": "Settings",
+      "source": "apps/listener/src/Settings.tsx",
+      "kind": "foreground",
+      "value": "#d7ddc7",
+      "pairedSurface": "#101c1a",
+      "roleId": null,
+      "status": "unmapped",
+      "thresholdKind": "control-boundary",
+      "ratio": 12.52,
+      "passes": true,
+      "unmappedReason": "hardcoded Settings pigment border has no approved role"
+    }
+  ],
+  "cases": [
+    {
+      "name": "complete-inventory-accepted",
+      "input": {
+        "consumers": [
+          "Action",
+          "TrackRow",
+          "Settings"
+        ]
+      },
+      "expected": {
+        "rejected": false,
+        "reason": "mapped or listed"
+      }
+    },
+    {
+      "name": "missing-consumer-rejected",
+      "input": {
+        "consumers": [
+          "Action",
+          "TrackRow"
+        ]
+      },
+      "expected": {
+        "rejected": true,
+        "reason": "missing consumer Settings"
+      }
+    },
+    {
+      "name": "shortfall-marked-passing-rejected",
+      "input": {
+        "id": "native-border-shortfall",
+        "ratio": 2.77,
+        "threshold": 3,
+        "passes": true
+      },
+      "expected": {
+        "rejected": true,
+        "reason": "2.77 ratio cannot pass the 3 threshold"
+      }
+    }
+  ]
+}
