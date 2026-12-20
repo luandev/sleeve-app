@@ -35,6 +35,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Edition conflict fixtures](features/edition-conflicts.md): invented contradictory release and recording evidence.
 - [Edition identity](features/edition-identity.md): local release matching, withheld links, correction and undo.
 - [Provider rights](features/provider-rights.md): permitted use, unknown-rights defaults and withdrawal for each source.
+- [Provider expiry fixtures](features/provider-expiry.md): Retry-After, dedupe, no-match and revoked stale refusal.
 - [Cache event fixtures](features/cache-event-fixtures.md): invented lease, revision and restart examples.
 - [Schema recovery fixtures](features/schema-recovery.md): invented interrupted copy, replay and backup examples.
 - [Research contract](features/research-contract.md): job ownership, live priority and stale-write refusal.

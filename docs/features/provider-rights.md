@@ -45,4 +45,4 @@ The check is `node --test tests/provider-rights.test.mjs`. The policy module is 
 
 ## Limits
 
-This record does not prove a live provider lookup, a commercial licence, or a physical-device review. Discogs terms were not retrieved in this review, so that source stays unavailable. Parent acceptance for later cards stays with [#9](https://github.com/luandev/sleeve-app/issues/9), [#11](https://github.com/luandev/sleeve-app/issues/11), [#12](https://github.com/luandev/sleeve-app/issues/12) and [#77](https://github.com/luandev/sleeve-app/issues/77).
+This record does not prove a live provider lookup, a commercial licence, or a physical-device review. Discogs terms were not retrieved in this review, so that source stays unavailable. Invented Retry-After and expiry examples are in [provider expiry fixtures](provider-expiry.md). Parent acceptance for later cards stays with [#9](https://github.com/luandev/sleeve-app/issues/9), [#11](https://github.com/luandev/sleeve-app/issues/11), [#12](https://github.com/luandev/sleeve-app/issues/12) and [#77](https://github.com/luandev/sleeve-app/issues/77).
