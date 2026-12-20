@@ -13,6 +13,7 @@ The browser owns playback, queue decisions, preferences and simulation rendering
 | `next-room.js` | Connection scoring, three choices at ten seconds, staged or immediate detours |
 | `curator.js` | Repeatable track identities from the cover palette, preview and local persistence |
 | `album-look.js` | Saturation-aware source pigments and genre interpretations |
+| `artwork-budget.js` | Shared decoded-artwork byte accounting and optional-copy eviction |
 | `material-character.js` | Gloss, viscosity, soft/pastel or intense treatments within the source hue families |
 | `analysis-core.js` | Stereo FFT power, RMS/peaks, novelty and onset candidates |
 | `analysis-worklet.js` | Audio-clock analysis on a silent branch, independent of the renderer |
@@ -25,7 +26,7 @@ The browser media element owns audible output directly, including element volume
 
 The 2048-sample Hann windows advance by 512 samples. Band powers combine both channel spectra, retaining anti-phase energy. Median/MAD novelty thresholds and refractory periods separate sustained energy from transient pulses. BPM remains an estimate. See [AudioWorklet processing](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletProcessor/process).
 
-Genre space uses Canvas2D perspective projection rather than a second WebGL context. Gestures are scoped to its canvas. DOM genre chips and record cards remain keyboard/touch alternatives. At most 72 covers and 32 genre labels are drawn at once, with a capped pixel ratio, event-driven drawing and reduced-motion behavior. Library cards load incrementally.
+Genre space uses Canvas2D perspective projection rather than a second WebGL context. Gestures are scoped to its canvas. DOM genre chips and record cards remain keyboard/touch alternatives. At most 72 covers and 32 genre labels are drawn at once, with a capped pixel ratio, event-driven drawing and reduced-motion behavior. Library cards load incrementally. Decoded covers share the [artwork memory budget](features/artwork-memory-budget.md).
 
 The server's optional `DATA_DIR` persists only bounded genre/mood/style cache entries. Browser identities, A/B mappings and measured tempos remain local to each browser. Credentials, personal library files and browser exports must not enter the repository.
 

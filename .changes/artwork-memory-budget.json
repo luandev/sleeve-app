@@ -1,0 +1,1 @@
+{"type":"added","summary":"Share a 16 MiB decoded-artwork budget across grid, sleeve and visual extraction, and evict optional copies under pressure.","diagram":"docs/features/artwork-memory-budget.md"}

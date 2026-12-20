@@ -8,6 +8,7 @@ import React, {
 import { setAudioModeAsync } from "expo-audio";
 import { Album, Track, api, artwork, endpoint } from "./api";
 import { successorBoundary } from "./trail.mjs";
+import { artworkBudget } from "./artwork-budget.mjs";
 import { useTransport } from "./useTransport";
 import { usePreferences } from "./Preferences";
 type Entry = { album: Album; track: Track };
@@ -70,6 +71,8 @@ function useSession() {
       const tracks = await api<Track[]>(`/api/albums/${album.id}/tracks`);
       if (request !== generation.current) return;
       if (!tracks.length) throw new Error("This album has no playable tracks.");
+      artworkBudget.retainQueue(album.id, tracks);
+      artworkBudget.retainMedia(tracks[0].id);
       await mode.current;
       if (request !== generation.current) return;
       const next = tracks.map((track) => ({ track, album }));

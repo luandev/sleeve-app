@@ -30,7 +30,7 @@ The native WebView contains only the bundled visual engine, never the player or 
 
 | Area | Current implementation | Required before promotion |
 |---|---|---|
-| Interface | Record, selectable album playlist and parallel suggestions, transport/seek/volume, artwork grid and genre/mood/release-year/decade/smart filters, persistent settings | Persist active queue/session, byte-bounded artwork caching, full device/remote review |
+| Interface | Record, selectable album playlist and parallel suggestions, transport/seek/volume, artwork grid and genre/mood/release-year/decade/smart filters, persistent settings. Decoded covers share the [artwork memory budget](features/artwork-memory-budget.md) | Persist active queue/session, full device/remote review |
 | Audio | Expo Audio playlist, background mode and lock-screen metadata | Physical iOS/Android calls, route changes, 90-minute locked-screen album handoffs; bounded queue pruning and reliable background replenishment |
 | Trail | Full paginated catalog, three artist-diverse picks at 10 seconds, exclude current/queued artists, persisted listening history; after-album or play-now choices | Background replenishment, retry/backoff, unavailable-codec fallback |
 | Visuals | Isolated original engine, interpolated source-cover palettes/materials, per-track curator, A/B mapping editor, web stereo features and detected beats | Native sample bridge and equivalent audio-driven response; device performance evidence |

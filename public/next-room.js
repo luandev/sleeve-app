@@ -1,3 +1,4 @@
+import {artworkBudget} from './artwork-budget.js';
 const hash=text=>{let n=0;for(const c of String(text))n=(n*31+c.charCodeAt(0))>>>0;return n;};
 const normal=s=>String(s||'').toLowerCase();
 export function scoreConnection(current,candidate){
@@ -39,7 +40,7 @@ export class NextRoom {
    if(version!==this.version)return;
    this.el('nextPicks').replaceChildren();
    for(const pick of picks){
-    const card=document.createElement('article');card.className='next-pick';if(pick.album.thumb){const image=document.createElement('img');image.src='/api/art?path='+encodeURIComponent(pick.album.thumb);image.alt='';image.loading='lazy';card.append(image);}
+    const card=document.createElement('article');card.className='next-pick';if(pick.album.thumb){const image=document.createElement('img');const url='/api/art?path='+encodeURIComponent(pick.album.thumb);image.onload=()=>artworkBudget.retain(url,{width:image.naturalWidth,height:image.naturalHeight,consumer:'next-room'});image.src=url;image.alt='';image.loading='lazy';card.append(image);}
     const text=document.createElement('div');text.className='next-copy';const title=document.createElement('strong');title.textContent=pick.track.title;const artist=document.createElement('small');artist.textContent=pick.album.artist+' · '+pick.album.title;const reason=document.createElement('small');reason.textContent=pick.reasons.join(' · ');text.append(title,artist,reason);
     const controls=document.createElement('div');controls.className='next-actions';const queue=document.createElement('button');queue.className='next-queue';queue.textContent='After this track';queue.setAttribute('aria-pressed','false');queue.setAttribute('aria-label','Play '+pick.track.title+' after this track');queue.onclick=()=>{this.pending=pick;this.panel.querySelectorAll('#nextPicks .next-queue').forEach(b=>b.setAttribute('aria-pressed',String(b===queue)));this.el('nextStatus').textContent='After this track: '+pick.track.title+'. Continue this album cancels the detour.';};
     const now=document.createElement('button');now.className='next-now';now.textContent='Change now';now.setAttribute('aria-label','Change now to '+pick.track.title);now.onclick=async()=>{now.disabled=true;now.textContent='Changing…';try{await this.onChangeNow(pick);}catch{now.disabled=false;now.textContent='Change now';this.el('nextStatus').textContent='Could not change tracks. Your current album continues.';}};
