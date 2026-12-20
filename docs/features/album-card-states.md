@@ -1,5 +1,7 @@
 # Album card states
 
+> **Navigation update.** The [listening room redesign](listening-room-redesign.md) and [#75](https://github.com/luandev/sleeve-app/issues/75) supersede earlier card rotation and carousel placement below. Retain the data, accessibility and stale-response cases. Album art browses records, information uses a manual stack and liner notes page horizontally.
+
 State matrix for [#85](https://github.com/luandev/sleeve-app/issues/85). This specifies the album carousel, pinning, nested gallery and fetching states for [#40](https://github.com/luandev/sleeve-app/issues/40). Card names and content roles come from [#69](https://github.com/luandev/sleeve-app/issues/69) and [album cards](album-cards.md). The inventory inputs are `apps/listener/src/ListeningRoom.tsx`, `apps/listener/src/RecordNotes.tsx` and `apps/listener/src/Transport.tsx`. Navigation and production components stay unchanged.
 
 Observed notes come from that source on `main` at `b294bfc`. Proposed notes are the later card contract for [#75](https://github.com/luandev/sleeve-app/issues/75), [#74](https://github.com/luandev/sleeve-app/issues/74) and [#11](https://github.com/luandev/sleeve-app/issues/11). Reduced-motion rules follow [#80](https://github.com/luandev/sleeve-app/issues/80). No browser journey, native compilation or physical-device measurement is claimed here.

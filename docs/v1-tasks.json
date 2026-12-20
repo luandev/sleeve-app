@@ -390,45 +390,6 @@
     "wave": 5
   },
   {
-    "id": 22,
-    "priority": "P0",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      1,
-      60,
-      61
-    ],
-    "title": "[R02] Enforce mobile performance, cache and energy budgets",
-    "acceptance": "Compare a long playback soak with artwork pressure against documented budgets. A breach produces a failure record and bounded recovery.",
-    "wave": 5
-  },
-  {
-    "id": 110,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": true,
-    "needs": [
-      106
-    ],
-    "title": "[W1-05] Model interruption and audio route recovery",
-    "acceptance": "List previous intent, route, expected output and reason for every transition. Explicit pause must win.",
-    "wave": 1
-  },
-  {
-    "id": 54,
-    "priority": "P0",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      3,
-      110
-    ],
-    "title": "[A12] Verify OS interruptions, route changes and background continuity",
-    "acceptance": "On a named platform class record call, route loss, background and foreground transitions. Explicit pause survives every interruption.",
-    "wave": 1
-  },
-  {
     "id": 111,
     "priority": "P1",
     "scope": "1.0",
@@ -452,6 +413,123 @@
     "title": "[A04] Make crossfades and visual transitions coherent and clock-driven",
     "acceptance": "Measure Record mode with intentional silence and Flow overlap. Switching to zero must preserve the incoming start and never leave two audible players.",
     "wave": 1
+  },
+  {
+    "id": 212,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      60
+    ],
+    "title": "[Room 14] Sample four edge palettes from synthetic cover pixels",
+    "acceptance": "Use a tiny RGBA fixture with red top, blue right, green bottom and gold left. Return colors per side without transparent pixels or central artwork.",
+    "wave": 1
+  },
+  {
+    "id": 213,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      212
+    ],
+    "title": "[Room 15] Map sleeve edges to outward fluid emitter coordinates",
+    "acceptance": "Transform top, right, bottom and left samples into normalized renderer coordinates using the visible sleeve rectangle. Test portrait, letterboxing and rotation.",
+    "wave": 1
+  },
+  {
+    "id": 84,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      38,
+      39
+    ],
+    "title": "[UX07] Map the first record, listening room and return paths across screen sizes",
+    "acceptance": "Document phone and wide paths from an empty room to Play and Back. Identify the restored focus and fallback for a missing row.",
+    "wave": 2
+  },
+  {
+    "id": 85,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      38,
+      39
+    ],
+    "title": "[UX08] Specify the album carousel, pinning, nested gallery and fetching states",
+    "acceptance": "Show all six card destinations, a pinned missing lyric and a late response after album change. Name the controlling gesture and focus destination at each step.",
+    "wave": 2
+  },
+  {
+    "id": 86,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      38,
+      39
+    ],
+    "title": "[UX09] Design one library search and selection journey across grid, artists and map",
+    "acceptance": "Walk the same filtered query through list, artist and map views. Show edition comparison, empty results and return to the prior item.",
+    "wave": 2
+  },
+  {
+    "id": 87,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      38,
+      39
+    ],
+    "title": "[UX10] Prototype quick volume, precise listening controls and interruption recovery",
+    "acceptance": "Supply annotated compact and wide volume paths plus a retry-then-pause sequence. Mark unsupported capability and focus behavior explicitly.",
+    "wave": 2
+  },
+  {
+    "id": 137,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      84,
+      85,
+      86,
+      87
+    ],
+    "title": "[W5-32] Write keyboard and screen-reader acceptance cases",
+    "acceptance": "Record role, name, focus, spoken update and exit for each step at normal and enlarged text sizes.",
+    "wave": 5
+  },
+  {
+    "id": 214,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      80,
+      137
+    ],
+    "title": "[Room 16] Hide room chrome and restore focus after immersive mode",
+    "acceptance": "Build a fixture-controlled visibility wrapper. Fade all app chrome over about 220 ms. Hidden controls reject hits and focus. Expose a nonvisual exit action and an instant reduced-motion path.",
+    "wave": 4
+  },
+  {
+    "id": 210,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      80,
+      111
+    ],
+    "title": "[Room 12] Specify interruption-safe vinyl state transitions",
+    "acceptance": "Use a pure transition table with fake time. Confirmed play extends then spins, pause coasts in place, resume spins, Stop retracts and same-album Next stays extended.",
+    "wave": 2
   },
   {
     "id": 79,
@@ -489,31 +567,6 @@
     "wave": 2
   },
   {
-    "id": 118,
-    "priority": "P0",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      13
-    ],
-    "title": "[W2-13] Separate static token resolution from runtime motion",
-    "acceptance": "Implement a pure theme resolver with an immutable fallback, typed output and no UI imports. Test cycles and unknown versions.",
-    "wave": 2
-  },
-  {
-    "id": 84,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": true,
-    "needs": [
-      38,
-      39
-    ],
-    "title": "[UX07] Map the first record, listening room and return paths across screen sizes",
-    "acceptance": "Document phone and wide paths from an empty room to Play and Back. Identify the restored focus and fallback for a missing row.",
-    "wave": 2
-  },
-  {
     "id": 127,
     "priority": "P0",
     "scope": "1.0",
@@ -524,69 +577,6 @@
     "title": "[W4-22] Specify connection through first intentional Play",
     "acceptance": "Cover loading, connected, empty, denied, offline and retry. Give each state one primary action, focus target and expected play count.",
     "wave": 4
-  },
-  {
-    "id": 85,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": true,
-    "needs": [
-      38,
-      39
-    ],
-    "title": "[UX08] Specify the album carousel, pinning, nested gallery and fetching states",
-    "acceptance": "Show all six card destinations, a pinned missing lyric and a late response after album change. Name the controlling gesture and focus destination at each step.",
-    "wave": 2
-  },
-  {
-    "id": 86,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": true,
-    "needs": [
-      38,
-      39
-    ],
-    "title": "[UX09] Design one library search and selection journey across grid, artists and map",
-    "acceptance": "Walk the same filtered query through list, artist and map views. Show edition comparison, empty results and return to the prior item.",
-    "wave": 2
-  },
-  {
-    "id": 128,
-    "priority": "P0",
-    "scope": "1.0",
-    "junior": true,
-    "needs": [
-      86
-    ],
-    "title": "[W4-23] Check cursor paging with duplicate titles",
-    "acceptance": "Sort by the selected key plus stable id and recover all five exactly once across three pages.",
-    "wave": 4
-  },
-  {
-    "id": 55,
-    "priority": "P0",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      128
-    ],
-    "title": "[LIB01] Query and paginate the library without downloading every album",
-    "acceptance": "Page through a synthetic catalogue with repeated titles. Assert stable ordering, correct filtered totals, no duplicates and a bounded first response.",
-    "wave": 4
-  },
-  {
-    "id": 87,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": true,
-    "needs": [
-      38,
-      39
-    ],
-    "title": "[UX10] Prototype quick volume, precise listening controls and interruption recovery",
-    "acceptance": "Supply annotated compact and wide volume paths plus a retry-then-pause sequence. Mark unsupported capability and focus behavior explicitly.",
-    "wave": 2
   },
   {
     "id": 40,
@@ -620,15 +610,109 @@
     "wave": 2
   },
   {
-    "id": 116,
+    "id": 62,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      40,
+      87,
+      115
+    ],
+    "title": "[UX05] Own one component/state inventory and accessible listening prototype",
+    "acceptance": "Deliver a resettable prototype covering Play, sleeve inspection, level adjustment and Back. A transient error preserves prior selection and focus.",
+    "wave": 2
+  },
+  {
+    "id": 88,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      62
+    ],
+    "title": "[UX11] Run a task-based walkthrough and publish the handoff decision log",
+    "acceptance": "Record anonymized task outcomes with assistance and severity, then retest each blocking finding. Keep unobserved platforms explicitly pending.",
+    "wave": 2
+  },
+  {
+    "id": 118,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      13
+    ],
+    "title": "[W2-13] Separate static token resolution from runtime motion",
+    "acceptance": "Implement a pure theme resolver with an immutable fallback, typed output and no UI imports. Test cycles and unknown versions.",
+    "wave": 2
+  },
+  {
+    "id": 200,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      40,
+      118
+    ],
+    "title": "[Room 02] Map hardware finishes and component states to semantic roles",
+    "acceptance": "Document obsidian #0E0D0C, vinyl #181818, cream #EFEAE2, amber #C45E35, gold #9C784E and steel #8E8887. Map display serif, sans controls and tabular times to existing roles.",
+    "wave": 2
+  },
+  {
+    "id": 41,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      40,
+      88,
+      200
+    ],
+    "title": "[UX04] Prototype and validate the component interaction vocabulary",
+    "acceptance": "Link each prototype decision to an observed outcome or recorded uncertainty. Reject a flow with accidental playback or an unreachable exit until retested.",
+    "wave": 2
+  },
+  {
+    "id": 42,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      13,
+      40,
+      41,
+      118
+    ],
+    "title": "[DS01] Implement theme resolution and tunable motion-token contracts",
+    "acceptance": "Resolve both themes from the same role source. Test a cycle, malformed override and reset. Runtime switching preserves queue and focused control.",
+    "wave": 2
+  },
+  {
+    "id": 81,
     "priority": "P1",
     "scope": "1.0",
     "junior": true,
     "needs": [
-      79
+      42,
+      80
     ],
-    "title": "[W2-11] Inventory fixture gallery states for Action and TrackRow",
-    "acceptance": "Give each example a unique id, role, accessible name, visual state and permitted action.",
+    "title": "[DS07] Make Action and selection states visible and keyboard accessible",
+    "acceptance": "Verify selected plus focused and disabled plus selected independently. A disabled press invokes nothing. Keyboard activation produces exactly one callback.",
+    "wave": 2
+  },
+  {
+    "id": 82,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      40,
+      62
+    ],
+    "title": "[DS08] Extract RecordStage and TrackRow without changing who owns playback",
+    "acceptance": "Render two discs with duplicate song titles. Inspecting one row does not play it. Explicit Play dispatches the correct queue identity exactly once.",
     "wave": 2
   },
   {
@@ -641,6 +725,168 @@
     ],
     "title": "[W2-12] Inventory hardcoded colors before component migration",
     "acceptance": "Map each current foreground and surface to an approved role or explicit unmapped reason. Include the native border shortfall.",
+    "wave": 2
+  },
+  {
+    "id": 201,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      42,
+      200
+    ],
+    "title": "[Room 03] Build a shared matte panel and recessed quality badge",
+    "acceptance": "Render a graphite panel with static grain, light lip, contact shadow and inset readout from semantic tokens. Demonstrate a short and a two-line heading.",
+    "wave": 2
+  },
+  {
+    "id": 202,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      81,
+      200
+    ],
+    "title": "[Room 04] Skin existing Action controls as hardware keys",
+    "acceptance": "Use one charcoal navigation and one brushed transport variant with an 8 px corner, visible focus and 44 px minimum targets. A press lowers the face 1–2 px for about 90 ms.",
+    "wave": 2
+  },
+  {
+    "id": 203,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      82,
+      200
+    ],
+    "title": "[Room 05] Give the compact playing card and track row stable columns",
+    "acceptance": "Use flexible title space, tabular time, an amber lamp with Playing text and a compact play icon with full accessible name. Keep inspection separate from Play.",
+    "wave": 2
+  },
+  {
+    "id": 14,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      13,
+      81,
+      82,
+      117,
+      201,
+      202,
+      203
+    ],
+    "title": "[D02] Build purpose-built listening components and every meaningful state",
+    "acceptance": "Exercise record, rows, library, suggestions and controls with shared fixtures. Focus, status changes and component rerenders cannot replace the player.",
+    "wave": 2
+  },
+  {
+    "id": 211,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      210,
+      14
+    ],
+    "title": "[Room 13] Layer a grooved record behind the sleeve",
+    "acceptance": "Animate the disc and label with transforms behind the cover. Keep specular light fixed. Start with 360 ms extension, 450 ms coast and 280 ms return in motion tokens.",
+    "wave": 2
+  },
+  {
+    "id": 217,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      2,
+      4,
+      213,
+      214,
+      211
+    ],
+    "title": "[Room 20] Integrate adaptive immersive fluid around the playing sleeve",
+    "acceptance": "Use the real visual drive to inject cached edge colors outward. Raise resolution and richness within a measured GPU budget. Preserve baseline A and restore prior quality on exit.",
+    "wave": 1
+  },
+  {
+    "id": 22,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      1,
+      60,
+      61,
+      217
+    ],
+    "title": "[R02] Enforce mobile performance, cache and energy budgets",
+    "acceptance": "Compare a long playback soak with artwork pressure against documented budgets. A breach produces a failure record and bounded recovery.",
+    "wave": 5
+  },
+  {
+    "id": 110,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      106
+    ],
+    "title": "[W1-05] Model interruption and audio route recovery",
+    "acceptance": "List previous intent, route, expected output and reason for every transition. Explicit pause must win.",
+    "wave": 1
+  },
+  {
+    "id": 54,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      3,
+      110
+    ],
+    "title": "[A12] Verify OS interruptions, route changes and background continuity",
+    "acceptance": "On a named platform class record call, route loss, background and foreground transitions. Explicit pause survives every interruption.",
+    "wave": 1
+  },
+  {
+    "id": 128,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      86
+    ],
+    "title": "[W4-23] Check cursor paging with duplicate titles",
+    "acceptance": "Sort by the selected key plus stable id and recover all five exactly once across three pages.",
+    "wave": 4
+  },
+  {
+    "id": 55,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      128
+    ],
+    "title": "[LIB01] Query and paginate the library without downloading every album",
+    "acceptance": "Page through a synthetic catalogue with repeated titles. Assert stable ordering, correct filtered totals, no duplicates and a bounded first response.",
+    "wave": 4
+  },
+  {
+    "id": 116,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      79
+    ],
+    "title": "[W2-11] Inventory fixture gallery states for Action and TrackRow",
+    "acceptance": "Give each example a unique id, role, accessible name, visual state and permitted action.",
     "wave": 2
   },
   {
@@ -808,21 +1054,6 @@
     "wave": 4
   },
   {
-    "id": 137,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": true,
-    "needs": [
-      84,
-      85,
-      86,
-      87
-    ],
-    "title": "[W5-32] Write keyboard and screen-reader acceptance cases",
-    "acceptance": "Record role, name, focus, spoken update and exit for each step at normal and enlarged text sizes.",
-    "wave": 5
-  },
-  {
     "id": 138,
     "priority": "P1",
     "scope": "1.0",
@@ -835,12 +1066,25 @@
     "wave": 5
   },
   {
+    "id": 199,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      89
+    ],
+    "title": "[Room 01] Define meter readings with deterministic audio fixtures",
+    "acceptance": "Generate silence, a full-scale sine and half amplitude with an integer number of cycles. Assert a −60 dBFS floor, −3.01 and −9.03 dBFS within 0.1 dB.",
+    "wave": 1
+  },
+  {
     "id": 46,
     "priority": "P1",
     "scope": "1.0",
     "junior": false,
     "needs": [
-      1
+      1,
+      199
     ],
     "title": "[A08] Map playback capabilities into truthful audio controls",
     "acceptance": "Publish per-platform capabilities with units, bounds and evidence. A missing backend disables the control without changing the stored value.",
@@ -874,20 +1118,6 @@
     "wave": 1
   },
   {
-    "id": 62,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      40,
-      87,
-      115
-    ],
-    "title": "[UX05] Own one component/state inventory and accessible listening prototype",
-    "acceptance": "Deliver a resettable prototype covering Play, sleeve inspection, level adjustment and Back. A transient error preserves prior selection and focus.",
-    "wave": 2
-  },
-  {
     "id": 83,
     "priority": "P1",
     "scope": "1.0",
@@ -899,31 +1129,6 @@
     ],
     "title": "[DS09] Create a fixture gallery and regression checks before adding motion",
     "acceptance": "Run the fixture gallery without network access. Check long labels, dark and light surfaces, focus and missing imagery. Exclude gallery controls from production.",
-    "wave": 2
-  },
-  {
-    "id": 88,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      62
-    ],
-    "title": "[UX11] Run a task-based walkthrough and publish the handoff decision log",
-    "acceptance": "Record anonymized task outcomes with assistance and severity, then retest each blocking finding. Keep unobserved platforms explicitly pending.",
-    "wave": 2
-  },
-  {
-    "id": 41,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      40,
-      88
-    ],
-    "title": "[UX04] Prototype and validate the component interaction vocabulary",
-    "acceptance": "Link each prototype decision to an observed outcome or recorded uncertainty. Reject a flow with accidental playback or an unreachable exit until retested.",
     "wave": 2
   },
   {
@@ -942,62 +1147,6 @@
     "wave": 3
   },
   {
-    "id": 42,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      13,
-      40,
-      41,
-      118
-    ],
-    "title": "[DS01] Implement theme resolution and tunable motion-token contracts",
-    "acceptance": "Resolve both themes from the same role source. Test a cycle, malformed override and reset. Runtime switching preserves queue and focused control.",
-    "wave": 2
-  },
-  {
-    "id": 81,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": true,
-    "needs": [
-      42,
-      80
-    ],
-    "title": "[DS07] Make Action and selection states visible and keyboard accessible",
-    "acceptance": "Verify selected plus focused and disabled plus selected independently. A disabled press invokes nothing. Keyboard activation produces exactly one callback.",
-    "wave": 2
-  },
-  {
-    "id": 82,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      40,
-      62
-    ],
-    "title": "[DS08] Extract RecordStage and TrackRow without changing who owns playback",
-    "acceptance": "Render two discs with duplicate song titles. Inspecting one row does not play it. Explicit Play dispatches the correct queue identity exactly once.",
-    "wave": 2
-  },
-  {
-    "id": 14,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      13,
-      81,
-      82,
-      117
-    ],
-    "title": "[D02] Build purpose-built listening components and every meaningful state",
-    "acceptance": "Exercise record, rows, library, suggestions and controls with shared fixtures. Focus, status changes and component rerenders cannot replace the player.",
-    "wave": 2
-  },
-  {
     "id": 15,
     "priority": "P0",
     "scope": "1.0",
@@ -1006,7 +1155,8 @@
       2,
       13,
       14,
-      80
+      80,
+      211
     ],
     "title": "[D03] Choreograph motion and prove accessibility without sacrificing playback",
     "acceptance": "Complete keyboard, remote and assistive-technology journeys with reduced motion and large text. No hidden focus, inaccessible exit or playback interruption.",
@@ -1069,6 +1219,32 @@
     "wave": 1
   },
   {
+    "id": 204,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      42,
+      81
+    ],
+    "title": "[Room 06] Add an accessible volume dial over the existing range control",
+    "acceptance": "Bind drag and keyboard increments to one volume value. At 38 percent the dial, slider and spoken value agree. Keep the fixed brushed highlight separate from rotation.",
+    "wave": 2
+  },
+  {
+    "id": 205,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      199,
+      42
+    ],
+    "title": "[Room 07] Render a reusable analog meter face and damped pointer",
+    "acceptance": "Render dBFS and percent variants with fixed backlight, legible scale, glass, rotating needle and accessible numeric value. Replay low, high and settling samples.",
+    "wave": 2
+  },
+  {
     "id": 47,
     "priority": "P1",
     "scope": "1.0",
@@ -1080,7 +1256,9 @@
       14,
       40,
       46,
-      87
+      87,
+      204,
+      205
     ],
     "title": "[A09] Build a minimal, precise and powerful Listening control panel",
     "acceptance": "Reach level and mute from the narrow player. Edit, cancel and restore a precise supported setting without changing a value on focus alone.",
@@ -1271,6 +1449,73 @@
     "wave": 1
   },
   {
+    "id": 206,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      85,
+      80
+    ],
+    "title": "[Room 08] Model stack selection and pinned destinations",
+    "acceptance": "Use a pure reducer for Tracks, Queue, Info, Files and Summary. Resolve the six legacy named destinations to Album, stack or notes. Pin Lyrics, change album and restore the pin by type.",
+    "wave": 3
+  },
+  {
+    "id": 208,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      206,
+      14
+    ],
+    "title": "[Room 10] Build the peeking information stack with direct selection",
+    "acceptance": "Show two offset backing plates, named picker and previous and next controls. Tap or flick the handle to front one card. Preserve per-card scroll and move focus to its heading.",
+    "wave": 3
+  },
+  {
+    "id": 209,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      206,
+      14
+    ],
+    "title": "[Room 11] Page through Artwork, Notes and Lyrics inside liner notes",
+    "acceptance": "Use three fixture pages, named arrows and a position indicator. Swipe horizontally once to turn one page. Preserve source, correction, hide and fetch actions.",
+    "wave": 3
+  },
+  {
+    "id": 207,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      86,
+      128
+    ],
+    "title": "[Room 09] Keep artwork previews separate from the playing queue",
+    "acceptance": "Preview B while A plays, then return to A. Arrows and swipes move one album in collection order by stable ID. A preview emits no transport command.",
+    "wave": 4
+  },
+  {
+    "id": 215,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      14,
+      208,
+      209,
+      207
+    ],
+    "title": "[Room 17] Compose responsive record stage, rail and compact dock",
+    "acceptance": "Wide screens use a two-thirds stage and scrolling rail. Portrait places transport then stack and two lower panels. At narrow widths use one column and a safe inset for the compact dock.",
+    "wave": 4
+  },
+  {
     "id": 75,
     "priority": "P1",
     "scope": "1.0",
@@ -1281,10 +1526,16 @@
       69,
       74,
       80,
-      10
+      10,
+      215,
+      11,
+      12,
+      76,
+      77,
+      18
     ],
-    "title": "[UX06] Replace Open sleeve with a pinnable six-card listening carousel",
-    "acceptance": "Demonstrate six named destinations replacing Open sleeve, pin across restart, unavailable pinned content and explicit rotation pause without restarting audio.",
+    "title": "[UX06] Integrate the album carousel, information stack and liner notes",
+    "acceptance": "Preview albums without playback, front one information card and page liner notes independently. Preserve pin, fetch status, queue and the playing subject.",
     "wave": 3
   },
   {
@@ -1297,7 +1548,9 @@
       72,
       75,
       73,
-      80
+      80,
+      217,
+      47
     ],
     "title": "[W5-36] Rehearse independent feature shutdown and restoration",
     "acceptance": "Define safe defaults and independently disable each feature while playing. Preserve position, preferences, corrections and the prior usable presentation.",
@@ -1369,7 +1622,8 @@
       15,
       75,
       28,
-      47
+      47,
+      217
     ],
     "title": "[W5-35] Verify accessibility across complete listening journeys",
     "acceptance": "Run keyboard, screen reader, remote where applicable, reduced motion and enlarged text. Verify 44 px targets, contrast, focus order and explicit Play.",
@@ -1506,6 +1760,47 @@
     "wave": 5
   },
   {
+    "id": 139,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": false,
+    "needs": [
+      138,
+      83,
+      51
+    ],
+    "title": "[W5-34] Add reviewed visual regression checks for shared components",
+    "acceptance": "Capture deterministic compact and wide frames, pin the rendering environment and compare two clean runs. Record baselines, tolerance rationale and approval owner.",
+    "wave": 5
+  },
+  {
+    "id": 216,
+    "priority": "P1",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      139,
+      200
+    ],
+    "title": "[Room 18] Add deterministic hardware component screenshot scenes",
+    "acceptance": "Capture resting, focused, pressed, missing-data, long-title and enlarged-text scenes with frozen disc angle and meter readings. Use synthetic covers only.",
+    "wave": 5
+  },
+  {
+    "id": 218,
+    "priority": "P0",
+    "scope": "1.0",
+    "junior": true,
+    "needs": [
+      75,
+      47,
+      217
+    ],
+    "title": "[Room 19] Record a slim listening room regression journey",
+    "acceptance": "Start A, preview B, turn notes, pin Lyrics, enter and leave immersive, then play B and use Next without Stop. Assert media time advances during inspection and only explicit actions change the subject.",
+    "wave": 5
+  },
+  {
     "id": 78,
     "priority": "P1",
     "scope": "1.0",
@@ -1526,24 +1821,12 @@
       77,
       112,
       133,
-      54
+      54,
+      216,
+      218
     ],
     "title": "[EVID03] Prove playback continuity and enrichment correctness together",
     "acceptance": "Run the entire six-card journey with and without workers under identical faults. Report startup, seek, stalls and queue continuity. Hold on wrong attribution or regression.",
-    "wave": 5
-  },
-  {
-    "id": 139,
-    "priority": "P1",
-    "scope": "1.0",
-    "junior": false,
-    "needs": [
-      138,
-      83,
-      51
-    ],
-    "title": "[W5-34] Add reviewed visual regression checks for shared components",
-    "acceptance": "Capture deterministic compact and wide frames, pin the rendering environment and compare two clean runs. Record baselines, tolerance rationale and approval owner.",
     "wave": 5
   },
   {
@@ -1556,7 +1839,10 @@
       43,
       44,
       83,
-      139
+      139,
+      47,
+      75,
+      217
     ],
     "title": "[DS04] Choreograph panel opening and closing with a live motion gallery",
     "acceptance": "Open, dismiss and immediately reopen a panel. Confirm final visibility, focus containment, scroll restoration and no active animation after dismissal.",

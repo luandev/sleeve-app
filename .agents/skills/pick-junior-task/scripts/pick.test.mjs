@@ -83,3 +83,13 @@ test('static roles can precede the prototype while integration waits for review'
   assert.ok([69,71,72].every(n=>needs(73).includes(n)));
   assert.ok([132,140,141].every(n=>needs(26).includes(n)));
 });
+
+test('listening room integration requires the approved navigation and evidence',()=>{
+  const byId=id=>roadmap.find(t=>t.id===id);
+  for (const [id,needs] of [[14,[201,202,203]],[47,[204,205]],[75,[215,11,12,76,77,18]],
+    [215,[207,208,209]],[217,[211,213,214]],[22,[217]],[78,[216,218]],[140,[217]],[141,[47,217]]]) {
+    for(const n of needs) assert.ok(byId(id).needs.includes(n),'missing prerequisite '+n+' for '+id);
+  }
+  assert.equal(byId(217).junior,false);
+  assert.equal(roadmap.filter(t=>t.id>=199&&t.id<=218&&t.junior).length,19);
+});
