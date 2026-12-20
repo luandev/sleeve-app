@@ -1,0 +1,114 @@
+{
+  "unit": "ms",
+  "clockStart": 0,
+  "sources": [
+    {"id": "musicbrainz-core", "rights": "permitted"},
+    {"id": "wikidata", "rights": "permitted"}
+  ],
+  "cases": [
+    {
+      "name": "retry-after-honored",
+      "reason": "A 429 Retry-After window suppresses a second request on the fake clock.",
+      "input": {
+        "source": "musicbrainz-core",
+        "key": "album-amber:identity",
+        "status": 429,
+        "retryAfterMs": 5000,
+        "requests": [
+          {"at": 0},
+          {"at": 1000}
+        ]
+      },
+      "expected": {
+        "calls": 1,
+        "suppressed": true,
+        "retryAt": 5000,
+        "outcome": "rate-limited"
+      }
+    },
+    {
+      "name": "dedupe-second-request",
+      "reason": "A second identical in-flight request does not start another call.",
+      "input": {
+        "source": "wikidata",
+        "key": "album-amber:identity",
+        "status": 200,
+        "requests": [
+          {"at": 0, "hold": true},
+          {"at": 0}
+        ]
+      },
+      "expected": {
+        "calls": 1,
+        "deduped": true,
+        "outcome": "match"
+      }
+    },
+    {
+      "name": "retry-once-at-expiry",
+      "reason": "One retry is allowed when the Retry-After window expires.",
+      "input": {
+        "source": "musicbrainz-core",
+        "key": "album-amber:identity",
+        "status": 429,
+        "retryAfterMs": 5000,
+        "requests": [
+          {"at": 0},
+          {"at": 5000},
+          {"at": 5000}
+        ],
+        "retryStatus": 200
+      },
+      "expected": {
+        "calls": 2,
+        "suppressed": true,
+        "retryAt": 5000,
+        "outcome": "match"
+      }
+    },
+    {
+      "name": "no-match-distinct-from-outage",
+      "reason": "A no-match result stays distinct from an outage.",
+      "input": {
+        "source": "wikidata",
+        "key": "album-amber:identity",
+        "status": 404,
+        "requests": [
+          {"at": 0}
+        ],
+        "outage": {
+          "source": "musicbrainz-core",
+          "key": "album-amber:credits",
+          "status": 503
+        }
+      },
+      "expected": {
+        "calls": 2,
+        "outcome": "no-match",
+        "outageOutcome": "outage",
+        "distinct": true
+      }
+    },
+    {
+      "name": "revoked-not-served-stale",
+      "reason": "A revoked cached item is not served stale.",
+      "input": {
+        "source": "musicbrainz-core",
+        "key": "album-amber:identity",
+        "status": 200,
+        "payload": "invented-identity-amber",
+        "revokeAfterCache": true,
+        "requests": [
+          {"at": 0},
+          {"at": 1000}
+        ]
+      },
+      "expected": {
+        "calls": 1,
+        "serve": false,
+        "stale": false,
+        "outcome": "revoked"
+      }
+    }
+  ]
+}
