@@ -1,0 +1,166 @@
+{
+  "query": "amber",
+  "albums": [
+    {
+      "id": "album-amber-a",
+      "title": "Amber Ledger",
+      "artist": "Copper Ensemble",
+      "year": 2003
+    },
+    {
+      "id": "album-amber-b",
+      "title": "Amber Ledger",
+      "artist": "Copper Ensemble",
+      "year": 2011
+    },
+    {
+      "id": "album-amber-c",
+      "title": "Amber Ledger",
+      "artist": "North Relay",
+      "year": 2018
+    }
+  ],
+  "cases": [
+    {
+      "name": "removed-while-playing",
+      "reason": "A selected pressing disappears while its track is playing. Keep the query, name the removed row, keep playback intent and name a focus fallback.",
+      "input": {
+        "query": "amber",
+        "selectedId": "album-amber-b",
+        "playingId": "album-amber-b",
+        "playbackIntent": "playing",
+        "rowState": {
+          "album-amber-b": "expanded"
+        },
+        "after": [
+          "album-amber-a",
+          "album-amber-c"
+        ]
+      },
+      "expected": {
+        "query": "amber",
+        "removedId": "album-amber-b",
+        "selectedId": null,
+        "missing": true,
+        "playbackIntent": "playing",
+        "playingId": "album-amber-b",
+        "focusFallback": "album-amber-a",
+        "substituteId": null,
+        "restoredState": null
+      }
+    },
+    {
+      "name": "identical-name-no-substitute",
+      "reason": "An identically named pressing never substitutes silently for the missing id.",
+      "input": {
+        "query": "amber",
+        "selectedId": "album-amber-b",
+        "playingId": "album-amber-b",
+        "playbackIntent": "playing",
+        "rowState": {
+          "album-amber-b": "expanded"
+        },
+        "after": [
+          "album-amber-c"
+        ]
+      },
+      "expected": {
+        "query": "amber",
+        "removedId": "album-amber-b",
+        "selectedId": null,
+        "missing": true,
+        "playbackIntent": "playing",
+        "playingId": "album-amber-b",
+        "focusFallback": "album-amber-c",
+        "substituteId": null,
+        "restoredState": null
+      }
+    },
+    {
+      "name": "reappearing-id-restores-own-state",
+      "reason": "A reappearing id restores only its own saved state.",
+      "input": {
+        "query": "amber",
+        "selectedId": "album-amber-b",
+        "playingId": "album-amber-b",
+        "playbackIntent": "playing",
+        "rowState": {
+          "album-amber-b": "expanded",
+          "album-amber-c": "collapsed"
+        },
+        "after": [
+          "album-amber-a",
+          "album-amber-b",
+          "album-amber-c"
+        ]
+      },
+      "expected": {
+        "query": "amber",
+        "removedId": null,
+        "selectedId": "album-amber-b",
+        "missing": false,
+        "playbackIntent": "playing",
+        "playingId": "album-amber-b",
+        "focusFallback": "album-amber-b",
+        "substituteId": null,
+        "restoredState": "expanded"
+      }
+    },
+    {
+      "name": "other-id-reappears-keeps-missing",
+      "reason": "A different pressing reappearing does not restore the missing id or its state.",
+      "input": {
+        "query": "amber",
+        "selectedId": "album-amber-b",
+        "playingId": "album-amber-b",
+        "playbackIntent": "playing",
+        "rowState": {
+          "album-amber-b": "expanded",
+          "album-amber-c": "collapsed"
+        },
+        "after": [
+          "album-amber-a",
+          "album-amber-c"
+        ]
+      },
+      "expected": {
+        "query": "amber",
+        "removedId": "album-amber-b",
+        "selectedId": null,
+        "missing": true,
+        "playbackIntent": "playing",
+        "playingId": "album-amber-b",
+        "focusFallback": "album-amber-a",
+        "substituteId": null,
+        "restoredState": null
+      }
+    },
+    {
+      "name": "query-retained-after-refresh",
+      "reason": "Refresh keeps the current query even when the selected pressing is gone.",
+      "input": {
+        "query": "amber",
+        "selectedId": "album-amber-b",
+        "playingId": "album-amber-b",
+        "playbackIntent": "paused",
+        "rowState": {
+          "album-amber-b": "expanded"
+        },
+        "after": [
+          "album-amber-a"
+        ]
+      },
+      "expected": {
+        "query": "amber",
+        "removedId": "album-amber-b",
+        "selectedId": null,
+        "missing": true,
+        "playbackIntent": "paused",
+        "playingId": "album-amber-b",
+        "focusFallback": "album-amber-a",
+        "substituteId": null,
+        "restoredState": null
+      }
+    }
+  ]
+}

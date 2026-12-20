@@ -71,7 +71,7 @@ Observed now: both rows can appear, with year or release date as the visible clu
 | Zero results / empty results | Query `zzzz-no-match` | Keep the query. Show empty results and Clear filters. Do not invent a record. | After loading finishes, empty copy asks to clear one filter. While the catalog is still loading, empty copy is `Gathering your records…`. |
 | Partial results | Catalog still loading, query `amber` | Show the matches already loaded and label the incomplete library. | Status shows loaded/total and `loading library…`. An empty filtered list still loading says `Gathering your records…`. |
 | Clear filters | Clear filters after the empty query | Query and filters reset. Sort and view stay unless the listener changes them. | Clear filters resets query and the named filters, not sort or view. |
-| Removed album | `Amber Ledger` press B disappears after a refresh | Keep the query. Remove only that row. If it was the prior item, restore the nearest remaining pressing or the artist card. | No missing-row fallback. |
+| Removed album | `Amber Ledger` press B disappears after a refresh | Keep the query. Remove only that row. If it was the prior item, restore the nearest remaining pressing or the artist card. | No missing-row fallback. Invented cases are in [missing album fixtures](missing-album.md). |
 | Back | Back from inspect | Return to the prior item in the same view, query and filters. | Close restores query and filters. Expansion and scroll still reset, and the prior item is not focused. |
 
 ## Focus and map actions
