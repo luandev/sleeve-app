@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { AudioMetadata, AudioSource } from "expo-audio";
 import { AudioAnalysis } from "./analysis-runtime.mjs";
+import { observeMedia, playbackMeasure } from "./playback-measure.mjs";
 type Status = {
   currentIndex: number;
   currentTime: number;
@@ -38,6 +39,7 @@ export class WebQueue {
   }
   private lifecycle = () => {
     this.background = typeof document !== "undefined" && document.hidden;
+    playbackMeasure.record({ type: "visibility" });
     this.last = performance.now();
     if (this.hidden) { this.finishBlend(); this.stopAnalysis(); }
     else if (this.media && this.playing) void this.analyse(this.media);
@@ -173,8 +175,11 @@ export class WebQueue {
     if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=this.media?(this.playing?'playing':'paused'):'none';if(this.status.duration>0)navigator.mediaSession.setPositionState({duration:this.status.duration,position:Math.min(this.status.duration,this.currentTime),playbackRate:1});}catch{}}
     for (const listener of this.listeners) listener();
   }
+  private observers = new WeakMap<HTMLAudioElement, () => void>();
   private release(media: HTMLAudioElement | null) {
     if (!media) return;
+    this.observers.get(media)?.();
+    this.observers.delete(media);
     media.onended = null;
     media.onerror = null;
     media.onplaying = null;
@@ -190,6 +195,8 @@ export class WebQueue {
     const media = new Audio(source.uri);
     media.preload = "auto";
     media.volume = this.gain;
+    playbackMeasure.record({ type: "request" });
+    this.observers.set(media, observeMedia(media, playbackMeasure));
     media.onplaying = () => {
       if (this.media === media) void this.analyse(media);
     };

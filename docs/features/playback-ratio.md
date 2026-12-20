@@ -28,4 +28,4 @@ The fixture file is `tests/fixtures/playback-ratio.json`. The check is `node --t
 
 ## Limits
 
-These checks are fixture evidence only. Parent #70 stays open and still owns production measurement, redaction and platform baselines. These traces do not prove audible continuity, native buffering or a healthy-stream tolerance.
+These checks are fixture evidence only. Production measurement lives in [playback measurement](playback-measure.md). These traces do not prove audible continuity, native buffering or a healthy-stream tolerance.
