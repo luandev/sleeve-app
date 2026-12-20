@@ -59,7 +59,27 @@ test('human queue matches the machine-readable plan',()=>{
   const link=n=>'[#'+n+'](https://github.com/luandev/sleeve-app/issues/'+n+')';
   roadmap.forEach((t,index)=>{
     const cells=rows[index].split('|').slice(1,-1).map(s=>s.trim());
-    assert.deepEqual(cells,[String(index+1),link(t.id)+' '+t.title,t.priority,t.junior?'junior':'Team',
+    assert.deepEqual(cells,[String(index+1),String(t.wave||'—'),link(t.id)+' '+t.title,t.priority,t.junior?'junior':'Team',
       t.needs.map(link).join(', ')||'—',t.scope]);
   });
+});
+
+test('every delivery wave includes actionable junior cases and team gates',()=>{
+  const included=roadmap.filter(t=>t.scope==='1.0');
+  assert.deepEqual([...new Set(included.map(t=>t.wave))].sort(),[1,2,3,4,5]);
+  assert.ok(roadmap.filter(t=>t.scope==='Later').every(t=>t.wave===0));
+  for (const wave of [1,2,3,4,5]) {
+    const tasks=included.filter(t=>t.wave===wave);
+    assert.ok(tasks.some(t=>t.junior));
+    assert.ok(tasks.some(t=>!t.junior));
+    for (const t of tasks) assert.equal(new Set(t.needs).size,t.needs.length,'duplicate dependency #'+t.id);
+  }
+});
+
+test('static roles can precede the prototype while integration waits for review',()=>{
+  const needs=id=>roadmap.find(t=>t.id===id).needs;
+  assert.deepEqual(needs(118),[13]);
+  assert.ok([41,118].every(n=>needs(42).includes(n)));
+  assert.ok([69,71,72].every(n=>needs(73).includes(n)));
+  assert.ok([132,140,141].every(n=>needs(26).includes(n)));
 });
