@@ -16,14 +16,24 @@ type StatusReply = {
 async function readStatus(albumId: string, etag: string | null, signal: AbortSignal) {
   const headers: Record<string, string> = {};
   if (etag) headers["If-None-Match"] = etag;
-  const response = await fetch(endpoint("/api/card-status?album=" + encodeURIComponent(albumId)), {
-    headers,
-    signal,
-  });
-  if (response.status === 304) return { notModified: true as const, etag };
-  if (!response.ok) throw new Error("Card status unavailable");
-  const body = (await response.json()) as StatusReply;
-  return { notModified: false as const, body, etag: response.headers.get("ETag") || body.etag || null };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  const onAbort = () => controller.abort();
+  if (signal.aborted) controller.abort();
+  else signal.addEventListener("abort", onAbort, { once: true });
+  try {
+    const response = await fetch(endpoint("/api/card-status?album=" + encodeURIComponent(albumId)), {
+      headers,
+      signal: controller.signal,
+    });
+    if (response.status === 304) return { notModified: true as const, etag };
+    if (!response.ok) throw new Error("Card status unavailable");
+    const body = (await response.json()) as StatusReply;
+    return { notModified: false as const, body, etag: response.headers.get("ETag") || body.etag || null };
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener("abort", onAbort);
+  }
 }
 
 export function CardStatus({ albumId }: { albumId: string }) {
