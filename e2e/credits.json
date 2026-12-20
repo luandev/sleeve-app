@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1, "mode": "sample", "checkedAt": "2026-01-01",
+  "albums": [{
+    "id": "field", "artist": "Juniper Relay", "title": "Magnetic Fields", "releaseYear": 2024,
+    "identity": "album-level", "coverage": "partial", "tracks": [], "missing": ["artwork"], "artwork": [],
+    "people": [{"id": "mia", "name": "Mia North", "roles": ["producer"]}],
+    "sources": [{"id": "fixture", "title": "Synthetic liner notes", "url": "https://example.org/fixture"}],
+    "facts": [{"id": "producer", "category": "credit", "subject": {"type": "album", "id": "field"},
+      "label": "Producer", "value": "Mia North", "personIds": ["mia"], "sourceIds": ["fixture"]}]
+  }]
+}
