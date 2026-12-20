@@ -1,6 +1,6 @@
 # Edition identity
 
-Production matching rules for [#8](https://github.com/luandev/sleeve-app/issues/8). The matcher uses the invented corpus in [edition case fixtures](edition-case-fixtures.md) and [edition conflict fixtures](edition-conflicts.md). It does not call a metadata provider, mutate Plex, or replace local artwork.
+Production matching rules for [#8](https://github.com/luandev/sleeve-app/issues/8). The matcher uses the invented corpus in [edition case fixtures](edition-case-fixtures.md) and [edition conflict fixtures](edition-conflicts.md). It does not call a metadata provider, mutate Plex, or replace local artwork. Later lookups use the [metadata provider layer](metadata-provider.md).
 
 ```mermaid
 flowchart TD
