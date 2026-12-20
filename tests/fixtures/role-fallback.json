@@ -1,0 +1,54 @@
+{
+  "defaults": {
+    "text.primary.native": "#f4f1e8",
+    "surface.ground.native": "#101c1a"
+  },
+  "roles": {
+    "text.primary.native": {
+      "alias": "text.ink",
+      "light": null,
+      "dark": "#f4f1e8"
+    },
+    "amber.a": {
+      "alias": "amber.b",
+      "light": null,
+      "dark": null
+    },
+    "amber.b": {
+      "alias": "amber.a",
+      "light": null,
+      "dark": null
+    },
+    "amber.bad": {
+      "alias": "amber.bad",
+      "light": null,
+      "dark": "not-a-color"
+    }
+  },
+  "cases": [
+    {
+      "name": "known-dark-role",
+      "reason": "An existing dark role resolves to the measured color.",
+      "input": {"role": "text.primary.native", "theme": "dark"},
+      "expected": {"status": "resolved", "value": "#f4f1e8"}
+    },
+    {
+      "name": "missing-light-value",
+      "reason": "A missing light value returns an explicit unavailable result.",
+      "input": {"role": "text.primary.native", "theme": "light"},
+      "expected": {"status": "unavailable", "role": "text.primary.native", "theme": "light"}
+    },
+    {
+      "name": "two-node-cycle",
+      "reason": "A two-node cycle is rejected with the path.",
+      "input": {"role": "amber.a", "theme": "dark"},
+      "expected": {"status": "cycle", "path": ["amber.a", "amber.b", "amber.a"]}
+    },
+    {
+      "name": "malformed-color",
+      "reason": "A malformed color is rejected without mutating defaults.",
+      "input": {"role": "amber.bad", "theme": "dark"},
+      "expected": {"status": "malformed", "role": "amber.bad", "value": "not-a-color"}
+    }
+  ]
+}
