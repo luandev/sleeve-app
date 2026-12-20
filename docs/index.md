@@ -30,6 +30,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Channel proof fixtures](features/channel-proof.md): invented digests and channel decisions for web, native preview and stable.
 - [Channel evidence gates](features/channel-gates.md): versioned web, native-preview and stable checks tied to one artifact.
 - [Browser fault fixtures](features/browser-faults.md): invented timeout, missing-stream and pause-during-retry examples.
+- [Browser listening journeys](features/browser-journeys.md): synthetic double-run journeys, stream recovery and sanitized failure evidence.
 - [Card status fixtures](features/card-status-fixtures.md): invented fetching-status copy for eligible album cards.
 - [Lyrics cue fixtures](features/lyrics-cues-fixtures.md): invented timed syllables for seek and manual follow.
 - [File facts fixtures](features/file-facts-fixtures.md): invented source, delivery and output facts for multi-part tracks.

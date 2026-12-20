@@ -17,7 +17,7 @@ flowchart LR
 
 ## What stays mounted
 
-The listening room, atmosphere and transport stay mounted. The room `ScrollView` stays mounted in immersive mode. Library mounts only while the library sheet is open and unmounts on Close. The closed modal branch renders Settings. Player state lives in the root player provider, so leaving a sheet does not by itself stop playback.
+The listening room, atmosphere and transport stay mounted. The room `ScrollView` stays mounted in immersive mode. Library mounts only while the library sheet is open and unmounts on Close. Query, genre, mood, decade, sort, smart filter and view stay in the listening room, so Close restores those filters. The closed modal branch renders Settings. Player state lives in the root player provider, so leaving a sheet does not by itself stop playback.
 
 Focus and navigation do not start playback. Focusing or expanding an artist card does not start playback. Choosing an album, pressing a track row, or pressing Play does start playback. That choice is explicit.
 
@@ -85,7 +85,7 @@ Large text uses the platform font scale. Labels wrap in the header and transport
 
 ## Restored focus and missing row
 
-Observed: closing the library unmounts search, filters, view, expanded artist and list offset. Focus is not restored to the opener. If the originating row is gone, there is no missing-row fallback.
+Observed: closing the library restores search, filters and view from the listening room. Expanded artist and list offset still reset. Focus is not restored to the opener. If the originating row is gone, there is no missing-row fallback.
 
 Proposed restored focus: Close returns to the control that opened the sheet, either `Library` / `Browse records` or `Explore your albums`. If that opener is gone, the fallback is the header Library action. If a library row disappears, that missing row restores the nearest stable artist or album key and keeps a visible fallback on the list, not a silent jump to Play.
 
