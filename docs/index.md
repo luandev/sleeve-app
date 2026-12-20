@@ -40,6 +40,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Source discovery register](research/music-data-sources.md) and [three-album pilot](research/pilots/album-biography-pilot-2026-12-18.md): provider/reuse research and measured lookup gaps.
 
 - [Playback event fixtures](features/playback-event-fixtures.md): invented stall timelines for fake-clock accounting checks.
+- [Playback ratio fixtures](features/playback-ratio.md): invented stall duration and ratio from fake time.
 - [Queue generation fixtures](features/queue-generations.md): invented late-load, Stop and stale-callback examples.
 - [Queue cancellation](features/queue-cancellation.md): generation identity, Stop and bounded successor retention on both adapters.
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
