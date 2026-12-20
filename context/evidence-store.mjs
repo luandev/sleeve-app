@@ -417,6 +417,22 @@ export function openEvidenceStore(file, {now = () => Date.now(), byteQuota = BYT
       const key = typeof record === 'string' ? record : subjectKey(record);
       return db.prepare('SELECT revision, identity FROM revisions WHERE subject_key = ? ORDER BY revision').all(key);
     },
+    listBySubjectId(subjectId) {
+      return db.prepare('SELECT * FROM evidence WHERE subject_id = ?').all(String(subjectId)).map(row => ({
+        revision: row.evidence_version,
+        identity: JSON.parse(row.payload).identity,
+        payload: JSON.parse(row.payload),
+        rights: row.rights,
+        negative: Boolean(row.negative),
+        withdrawn: Boolean(row.withdrawn),
+        fieldScope: row.field_scope,
+        source: row.source,
+        retrievedAt: row.retrieved_at,
+        expiry: row.expiry,
+        subjectId: row.subject_id,
+        editionOrRecording: row.edition_or_recording
+      }));
+    },
     tables() {
       return db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map(row => row.name);
     },

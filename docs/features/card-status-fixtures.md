@@ -44,4 +44,4 @@ A refresh or offline failure keeps the previous successful content in the same l
 
 ## Limits
 
-These fixtures do not implement the album status API, ETag polling, card UI or a measured screen-reader announcement. Parent [#74](https://github.com/luandev/sleeve-app/issues/74) remains open. Unresolved platform limits are native announcement timing, compact layout wrapping and physical-device speech.
+These fixtures do not implement the album status API, ETag polling, card UI or a measured screen-reader announcement. Production status lives in [card status](card-status.md). Parent acceptance stays with [#69](https://github.com/luandev/sleeve-app/issues/69), [#75](https://github.com/luandev/sleeve-app/issues/75) and [#78](https://github.com/luandev/sleeve-app/issues/78). Unresolved platform limits are native announcement timing, compact layout wrapping and physical-device speech.
