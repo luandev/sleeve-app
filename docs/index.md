@@ -42,3 +42,4 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [PR video evidence](features/pr-video-evidence.md) covers targeted browser journeys, capture and review for #51.
 - [Library search journey](features/library-search-journey.md): one filtered query across grid, artists and map.
 - [Artwork memory budget](features/artwork-memory-budget.md): shared decoded-artwork accounting and eviction across grid, sleeve and visual extraction.
+- [Platform and device evidence matrix](features/platform-matrix.md): supported, experimental and held surfaces for web, Android and iOS.

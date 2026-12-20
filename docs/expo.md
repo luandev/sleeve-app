@@ -41,7 +41,7 @@ The native WebView contains only the bundled visual engine, never the player or 
 
 ## Verification record
 
-TypeScript, lint and the expanded domain/API and web audio lifecycle suites are required checks. Expo Doctor passes 20/20 checks after installing the explicit `expo-asset` audio peer. Android and iOS JavaScript/Hermes exports compile; this does not compile a signed native binary. The exported web interface was exercised against the real Plex API: album list, play/pause, settings and independent atmosphere toggle, including a 390×844 viewport. This is not a physical phone test.
+The [platform matrix](features/platform-matrix.md) classifies browser, Expo web, Android and iOS evidence. TypeScript, lint and the expanded domain/API and web audio lifecycle suites are required checks. Expo Doctor passes 20/20 checks after installing the explicit `expo-asset` audio peer. Android and iOS JavaScript/Hermes exports compile; this does not compile a signed native binary. The exported web interface was exercised against the real Plex API: album list, play/pause, settings and independent atmosphere toggle, including a 390×844 viewport. This is not a physical phone test.
 
 Local Docker Desktop has no running Linux daemon; candidate container build/smoke is delegated to the checked-in CI job. Native hardware, app signing, background handoffs and registry publication have not been verified. Expo Router's web entry and shared runtime total approximately 1.2 MB uncompressed before the separate fluid asset and lazy routes, above the original exploratory web budget; profile and split optional surfaces before release.
 
