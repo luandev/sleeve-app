@@ -132,6 +132,10 @@ test('missing scene fields and a mutated expected reason fail locally', () => {
   delete missing.scenes[0].viewport;
   assert.throws(() => validateFixture(missing), /viewport required/);
 
+  const live = structuredClone(fixture);
+  live.scenes[0].artwork = 'live-thumb';
+  assert.throws(() => validateFixture(live), /synthetic artwork required/);
+
   const expected = fixture.cases.find(entry => entry.name === 'moved-action-compact').expected;
   const baseline = sceneByName(fixture, 'gallery-action-compact-dark');
   const moved = fixture.cases.find(entry => entry.name === 'moved-action-compact');
