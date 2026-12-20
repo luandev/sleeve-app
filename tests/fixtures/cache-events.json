@@ -1,0 +1,137 @@
+{
+  "unit": "ms",
+  "leaseMs": 5000,
+  "workers": ["worker-a", "worker-b"],
+  "revisions": [1, 2],
+  "cases": [
+    {
+      "name": "replay-before-expiry",
+      "reason": "A replay before the lease expires returns the cached revision and adds no provider request.",
+      "input": {
+        "subject": "lib-amber-ledger",
+        "events": [
+          {"t": 0, "type": "demand", "worker": "worker-a"},
+          {"t": 0, "type": "lease", "worker": "worker-a", "revision": 1},
+          {"t": 10, "type": "provider", "worker": "worker-a"},
+          {"t": 40, "type": "write", "worker": "worker-a", "revision": 1, "identity": "pressing-original"},
+          {"t": 1000, "type": "replay"}
+        ]
+      },
+      "expected": {
+        "visibleRevision": 1,
+        "visibleIdentity": "pressing-original",
+        "providerRequests": 1,
+        "recoveries": 0,
+        "leaseHolder": "worker-a"
+      }
+    },
+    {
+      "name": "overlapping-demand",
+      "reason": "A second worker that arrives while the lease is held does not start another provider request.",
+      "input": {
+        "subject": "lib-amber-ledger",
+        "events": [
+          {"t": 0, "type": "demand", "worker": "worker-a"},
+          {"t": 0, "type": "lease", "worker": "worker-a", "revision": 1},
+          {"t": 10, "type": "provider", "worker": "worker-a"},
+          {"t": 25, "type": "demand", "worker": "worker-b"},
+          {"t": 25, "type": "lease", "worker": "worker-b", "revision": 1},
+          {"t": 30, "type": "provider", "worker": "worker-b"},
+          {"t": 40, "type": "write", "worker": "worker-a", "revision": 1, "identity": "pressing-original"}
+        ]
+      },
+      "expected": {
+        "visibleRevision": 1,
+        "visibleIdentity": "pressing-original",
+        "providerRequests": 1,
+        "recoveries": 0,
+        "leaseHolder": "worker-a"
+      }
+    },
+    {
+      "name": "corrected-identity",
+      "reason": "A later correction publishes revision 2 and the corrected identity.",
+      "input": {
+        "subject": "lib-amber-ledger",
+        "events": [
+          {"t": 0, "type": "lease", "worker": "worker-a", "revision": 1},
+          {"t": 10, "type": "provider", "worker": "worker-a"},
+          {"t": 40, "type": "write", "worker": "worker-a", "revision": 1, "identity": "pressing-original"},
+          {"t": 80, "type": "correct", "revision": 2, "identity": "pressing-corrected"}
+        ]
+      },
+      "expected": {
+        "visibleRevision": 2,
+        "visibleIdentity": "pressing-corrected",
+        "providerRequests": 1,
+        "recoveries": 0,
+        "leaseHolder": "worker-a"
+      }
+    },
+    {
+      "name": "late-revision-after-correction",
+      "reason": "A revision 1 write after revision 2 wins leaves revision 2 visible.",
+      "input": {
+        "subject": "lib-amber-ledger",
+        "events": [
+          {"t": 0, "type": "lease", "worker": "worker-a", "revision": 1},
+          {"t": 10, "type": "provider", "worker": "worker-a"},
+          {"t": 40, "type": "write", "worker": "worker-a", "revision": 1, "identity": "pressing-original"},
+          {"t": 80, "type": "correct", "revision": 2, "identity": "pressing-corrected"},
+          {"t": 120, "type": "write", "worker": "worker-a", "revision": 1, "identity": "pressing-original"}
+        ]
+      },
+      "expected": {
+        "visibleRevision": 2,
+        "visibleIdentity": "pressing-corrected",
+        "providerRequests": 1,
+        "recoveries": 0,
+        "leaseHolder": "worker-a"
+      }
+    },
+    {
+      "name": "lease-expiry-recovery",
+      "reason": "When a lease expires without a write, the other worker recovers the job once.",
+      "input": {
+        "subject": "lib-amber-ledger",
+        "events": [
+          {"t": 0, "type": "lease", "worker": "worker-a", "revision": 1},
+          {"t": 15, "type": "provider", "worker": "worker-a"},
+          {"t": 5000, "type": "lease", "worker": "worker-b", "revision": 1},
+          {"t": 5020, "type": "provider", "worker": "worker-b"},
+          {"t": 5060, "type": "write", "worker": "worker-b", "revision": 1, "identity": "pressing-original"}
+        ]
+      },
+      "expected": {
+        "visibleRevision": 1,
+        "visibleIdentity": "pressing-original",
+        "providerRequests": 2,
+        "recoveries": 1,
+        "leaseHolder": "worker-b"
+      }
+    },
+    {
+      "name": "restart-expired-lease-keeps-correction",
+      "reason": "After a restart, an expired lease recovers once and an older revision cannot overwrite the corrected result.",
+      "input": {
+        "subject": "lib-amber-ledger",
+        "events": [
+          {"t": 0, "type": "lease", "worker": "worker-a", "revision": 1},
+          {"t": 10, "type": "provider", "worker": "worker-a"},
+          {"t": 40, "type": "write", "worker": "worker-a", "revision": 1, "identity": "pressing-original"},
+          {"t": 80, "type": "correct", "revision": 2, "identity": "pressing-corrected"},
+          {"t": 300, "type": "restart"},
+          {"t": 5000, "type": "lease", "worker": "worker-b", "revision": 2},
+          {"t": 5040, "type": "write", "worker": "worker-b", "revision": 1, "identity": "pressing-original"}
+        ]
+      },
+      "expected": {
+        "visibleRevision": 2,
+        "visibleIdentity": "pressing-corrected",
+        "providerRequests": 1,
+        "recoveries": 1,
+        "leaseHolder": "worker-b"
+      }
+    }
+  ]
+}
