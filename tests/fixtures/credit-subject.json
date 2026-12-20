@@ -1,0 +1,172 @@
+{
+  "album": {
+    "albumId": "lib-amber-ledger",
+    "title": "Amber Ledger",
+    "artist": "Northline",
+    "tracks": [
+      {"id": "trk-al-1", "title": "Harbour Lights", "position": 1},
+      {"id": "trk-al-2", "title": "Spare Room", "position": 2},
+      {"id": "trk-al-3", "title": "Kiln", "position": 3}
+    ]
+  },
+  "editions": {
+    "matched": "rel-amber-ledger-matched",
+    "mismatched": "rel-amber-ledger-other"
+  },
+  "localFallback": [
+    {
+      "name": "Northline",
+      "role": "artist",
+      "scope": "album",
+      "source": "src-local-library",
+      "evidenceId": "ev-local-artist"
+    }
+  ],
+  "credits": [
+    {
+      "name": "Mira Sol",
+      "role": "producer",
+      "scope": "album",
+      "editionId": "rel-amber-ledger-matched",
+      "source": "src-liner-notes",
+      "evidenceId": "ev-producer-1"
+    },
+    {
+      "name": "Kenji Vale",
+      "role": "guest",
+      "scope": "track",
+      "trackId": "trk-al-2",
+      "editionId": "rel-amber-ledger-matched",
+      "source": "src-liner-notes",
+      "evidenceId": "ev-guest-2"
+    },
+    {
+      "name": "Kenji Vale",
+      "role": "guest",
+      "scope": "track",
+      "trackId": "trk-al-2",
+      "editionId": "rel-amber-ledger-other",
+      "source": "src-other-pressing",
+      "evidenceId": "ev-guest-other"
+    },
+    {
+      "name": "Una Sourced",
+      "role": "engineer",
+      "scope": "album",
+      "editionId": "rel-amber-ledger-matched",
+      "source": "src-missing",
+      "evidenceId": "ev-missing-source"
+    }
+  ],
+  "missingSource": "src-missing",
+  "cases": [
+    {
+      "name": "matched-edition-album-producer-stays-album-scoped",
+      "reason": "The album producer remains album-scoped on the matched edition.",
+      "currentEditionId": "rel-amber-ledger-matched",
+      "currentSubject": {"kind": "album", "id": "lib-amber-ledger"},
+      "expected": {
+        "displayed": [
+          {
+            "name": "Mira Sol",
+            "role": "producer",
+            "scope": "album",
+            "source": "src-liner-notes",
+            "evidenceId": "ev-producer-1"
+          }
+        ],
+        "withheld": ["Kenji Vale", "Una Sourced"],
+        "fallback": false,
+        "inventedCredits": false
+      }
+    },
+    {
+      "name": "matched-edition-guest-only-on-track-two",
+      "reason": "The guest appears only for track two on the matched edition, and the producer stays album-scoped.",
+      "currentEditionId": "rel-amber-ledger-matched",
+      "currentSubject": {"kind": "track", "id": "trk-al-2"},
+      "expected": {
+        "displayed": [
+          {
+            "name": "Mira Sol",
+            "role": "producer",
+            "scope": "album",
+            "source": "src-liner-notes",
+            "evidenceId": "ev-producer-1"
+          },
+          {
+            "name": "Kenji Vale",
+            "role": "guest",
+            "scope": "track",
+            "trackId": "trk-al-2",
+            "source": "src-liner-notes",
+            "evidenceId": "ev-guest-2"
+          }
+        ],
+        "withheld": ["Una Sourced"],
+        "fallback": false,
+        "inventedCredits": false
+      }
+    },
+    {
+      "name": "matched-edition-track-one-hides-guest",
+      "reason": "Track one does not inherit the track-two guest.",
+      "currentEditionId": "rel-amber-ledger-matched",
+      "currentSubject": {"kind": "track", "id": "trk-al-1"},
+      "expected": {
+        "displayed": [
+          {
+            "name": "Mira Sol",
+            "role": "producer",
+            "scope": "album",
+            "source": "src-liner-notes",
+            "evidenceId": "ev-producer-1"
+          }
+        ],
+        "withheld": ["Kenji Vale", "Una Sourced"],
+        "fallback": false,
+        "inventedCredits": false
+      }
+    },
+    {
+      "name": "mismatched-edition-withholds-guest-and-uses-local-fallback",
+      "reason": "A mismatched edition withholds the guest and displays the local fallback without invented credits.",
+      "currentEditionId": "rel-amber-ledger-other",
+      "currentSubject": {"kind": "track", "id": "trk-al-2"},
+      "expected": {
+        "displayed": [
+          {
+            "name": "Northline",
+            "role": "artist",
+            "scope": "album",
+            "source": "src-local-library",
+            "evidenceId": "ev-local-artist"
+          }
+        ],
+        "withheld": ["Mira Sol", "Kenji Vale", "Una Sourced"],
+        "fallback": true,
+        "inventedCredits": false
+      }
+    },
+    {
+      "name": "missing-source-withholds-credit",
+      "reason": "A missing source withholds that credit and does not invent a replacement.",
+      "currentEditionId": "rel-amber-ledger-matched",
+      "currentSubject": {"kind": "album", "id": "lib-amber-ledger"},
+      "expected": {
+        "displayed": [
+          {
+            "name": "Mira Sol",
+            "role": "producer",
+            "scope": "album",
+            "source": "src-liner-notes",
+            "evidenceId": "ev-producer-1"
+          }
+        ],
+        "withheld": ["Kenji Vale", "Una Sourced"],
+        "fallback": false,
+        "inventedCredits": false
+      }
+    }
+  ]
+}
