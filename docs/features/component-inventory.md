@@ -77,7 +77,7 @@ Reuse follows behavior, not visual resemblance. Loading, empty, error, selected 
 | RecordStage | Show the current record | Current album, current track, card type / inspect or pin | loading, empty, error, selected | Opening a card does not play, pause or seek. |
 | Album | First card and overview | Cover, album, artist, year, current song | loading, empty, error, selected | None. |
 | Transport | Own playback | Player generation, position / Play, Pause, seek, Previous song, Next song | loading, buffering, paused, interrupted, unsupported, failed, disabled | Explicit Play, Pause, seek or song change only. |
-| TrackRow | Choose a song on the current record | Queue entry / explicit play | selected, disabled | Pressing a track row plays that track. |
+| TrackRow | Choose a song on the current record | Queue identity / inspect or explicit Play | selected, disabled | Inspecting a row does not play it. Explicit Play uses the queue identity. |
 | ArtistCard | Group albums by artist | Artist key, expansion / expand or collapse | empty, selected | Expand does not start playback. |
 | AlbumGrid | Show filtered albums | Album id, year, genre / inspect or Play now | loading, empty, error | Inspect does not play. Play now uses the chosen album id. |
 | FilterBar | Keep one query across views | Query, genre, mood, decade, sort, smart filter, view | empty, selected | None. |
@@ -118,6 +118,6 @@ Large text wraps labels and keeps Play, Pause and the current track name visible
 
 ## Limits
 
-This inventory does not implement the production carousel, inspect action, compact Volume, GenreMap or RecordStage extraction. The resettable walkthrough double is the [listening prototype](listening-prototype.md). Observed library choice still starts playback. Compact Volume is still reached through Settings. Focus is not restored on Close. Physical remote, large-text, TV and native focus checks remain unverified. Parent acceptance for the integrated prototype stays with #62 and #41.
+This inventory does not implement the production carousel, compact Volume or GenreMap. RecordStage and TrackRow extraction is the [record stage](record-stage.md). The resettable walkthrough double is the [listening prototype](listening-prototype.md). Observed library choice still starts playback. Compact Volume is still reached through Settings. Focus is not restored on Close. Physical remote, large-text, TV and native focus checks remain unverified. Parent acceptance for the integrated prototype stays with #62 and #41.
 
 The local check is `node --test tests/component-inventory.test.mjs`. A full checkout reads this document, the fixture and the listener sources named above. The browser-image verify stage omits `docs/` and listener TSX, so that reduced tree skips those source checks. The fixture rows still run.

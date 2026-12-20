@@ -6,10 +6,11 @@ import {resolve} from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const docPath = resolve(root, 'docs/features/listening-return-paths.md');
 const roomPath = resolve(root, 'apps/listener/src/ListeningRoom.tsx');
+const stagePath = resolve(root, 'apps/listener/src/RecordStage.tsx');
 const transportPath = resolve(root, 'apps/listener/src/Transport.tsx');
 const sourceCheckout = existsSync(resolve(root, '.git'));
 const skipDoc = !existsSync(docPath) && !sourceCheckout && 'Listening return-path map is checked on a full checkout';
-const skipSources = (!existsSync(roomPath) || !existsSync(transportPath)) && !sourceCheckout
+const skipSources = (!existsSync(roomPath) || !existsSync(stagePath) || !existsSync(transportPath)) && !sourceCheckout
   && 'Listener TSX inventory is checked on a full checkout';
 
 function loadDoc() {
@@ -52,8 +53,10 @@ test('focus and navigation do not start playback, and a missing opener falls bac
 
 test('production listening sources stay the inventory inputs', {skip: skipSources}, () => {
   const room = readFileSync(roomPath, 'utf8');
+  const stage = readFileSync(stagePath, 'utf8');
   const transport = readFileSync(transportPath, 'utf8');
-  assert.match(room, /Explore your albums/);
+  assert.match(stage, /Explore your albums/);
+  assert.match(room, /RecordStage/);
   assert.match(room, /Show playlist/);
   assert.match(room, /width<600\?"Library":"Browse records"/);
   assert.match(room, /width >= 650/);

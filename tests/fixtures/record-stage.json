@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {"queueIndex": 0, "track": {"id": "t-amber-1", "title": "Shared Light", "disc": 1, "index": 1, "duration": 120000}},
+    {"queueIndex": 1, "track": {"id": "t-amber-2", "title": "Shared Light", "disc": 2, "index": 1, "duration": 118000}}
+  ],
+  "cases": [
+    {
+      "name": "inspect-does-not-play",
+      "reason": "Inspecting one duplicate-title row does not play it.",
+      "expected": {"inspected": "1:t-amber-2:2", "playCalls": [], "current": null}
+    },
+    {
+      "name": "explicit-play-once",
+      "reason": "Explicit Play dispatches the correct queue identity exactly once.",
+      "expected": {"playCalls": ["1:t-amber-2:2"], "current": "1:t-amber-2:2"}
+    },
+    {
+      "name": "stale-callback-after-queue-change",
+      "reason": "A stale row callback after a queue change is rejected.",
+      "expected": {"accepted": false, "reason": "stale", "playCalls": []}
+    },
+    {
+      "name": "duplicate-media-owners-rejected",
+      "reason": "Two media owners are rejected.",
+      "expected": {"error": "duplicate media owners"}
+    }
+  ]
+}

@@ -25,6 +25,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Interface discovery](features/design-discovery.md): established decisions, purposeful component mapping and validation backlog.
 - [Component and state inventory](features/component-inventory.md): one owner, focus, label and recovery for each primary journey.
 - [Listening prototype](features/listening-prototype.md): resettable Play, sleeve inspection, level and Back walkthroughs.
+- [RecordStage and TrackRow](features/record-stage.md): extracted record and track rows with inspect separate from Play.
 - [Themeable token/motion proposal](features/token-motion-system.md): theme resolution, tunable interaction recipes and panel choreography.
 - [Reduced-motion policy fixtures](features/motion-policy.md): invented startup, sheet cancellation and stale callback examples.
 - [Live reduced-motion policy](features/live-motion-policy.md): shared still startup, live cancel and readable content.
