@@ -118,6 +118,6 @@ Large text wraps labels and keeps Play, Pause and the current track name visible
 
 ## Limits
 
-This inventory does not implement the prototype, carousel, inspect action, compact Volume, GenreMap or RecordStage extraction. Observed library choice still starts playback. Compact Volume is still reached through Settings. Focus is not restored on Close. Physical remote, large-text, TV and native focus checks remain unverified. Parent acceptance for the integrated prototype stays with #62 and #41.
+This inventory does not implement the production carousel, inspect action, compact Volume, GenreMap or RecordStage extraction. The resettable walkthrough double is the [listening prototype](listening-prototype.md). Observed library choice still starts playback. Compact Volume is still reached through Settings. Focus is not restored on Close. Physical remote, large-text, TV and native focus checks remain unverified. Parent acceptance for the integrated prototype stays with #62 and #41.
 
 The local check is `node --test tests/component-inventory.test.mjs`. A full checkout reads this document, the fixture and the listener sources named above. The browser-image verify stage omits `docs/` and listener TSX, so that reduced tree skips those source checks. The fixture rows still run.

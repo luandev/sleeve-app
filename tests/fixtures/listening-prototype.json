@@ -1,0 +1,181 @@
+{
+  "start": {
+    "layer": "empty",
+    "selectedId": null,
+    "focus": "browse-records",
+    "playback": "silent",
+    "playCalls": 0,
+    "volume": 0.65
+  },
+  "focusOrder": {
+    "compact": ["browse-records", "inspect-album-amber", "play", "open-album-details", "volume", "pause"],
+    "wide": ["browse-records", "inspect-album-amber", "play", "open-album-details", "volume", "pause"]
+  },
+  "cases": [
+    {
+      "name": "compact-play-inspect-volume-back",
+      "reason": "Compact walkthrough plays, inspects the sleeve, adjusts level and returns with Back.",
+      "layout": "compact",
+      "steps": [
+        {"type": "browse"},
+        {"type": "inspect", "id": "album-amber"},
+        {"type": "tick", "advance": 400},
+        {"type": "play"},
+        {"type": "open-sleeve"},
+        {"type": "back"},
+        {"type": "open-volume"},
+        {"type": "set-volume", "value": 0.4},
+        {"type": "back"}
+      ],
+      "expected": {
+        "layer": "room",
+        "selectedId": "album-amber",
+        "focus": "volume",
+        "playback": "playing",
+        "playCalls": 1,
+        "volume": 0.4
+      }
+    },
+    {
+      "name": "wide-volume-stays-on-room",
+      "reason": "Wide Volume stays on the room and does not open a level layer.",
+      "layout": "wide",
+      "steps": [
+        {"type": "browse"},
+        {"type": "inspect", "id": "album-amber"},
+        {"type": "tick", "advance": 400},
+        {"type": "play"},
+        {"type": "open-volume"},
+        {"type": "set-volume", "value": 0.4}
+      ],
+      "expected": {
+        "layer": "room",
+        "selectedId": "album-amber",
+        "focus": "volume",
+        "playback": "playing",
+        "playCalls": 1,
+        "volume": 0.4
+      }
+    },
+    {
+      "name": "transient-error-preserves-selection-and-focus",
+      "reason": "A transient error keeps the prior selection and focus.",
+      "layout": "compact",
+      "steps": [
+        {"type": "browse"},
+        {"type": "inspect", "id": "album-amber"},
+        {"type": "tick", "advance": 400},
+        {"type": "play"},
+        {"type": "inject-transient"}
+      ],
+      "expected": {
+        "layer": "room",
+        "selectedId": "album-amber",
+        "focus": "play",
+        "playback": "playing",
+        "playCalls": 1,
+        "error": "transient"
+      }
+    },
+    {
+      "name": "outage-recovery-preserves-selection-and-pause",
+      "reason": "Outage recovery keeps the selection and an explicit Pause.",
+      "layout": "compact",
+      "steps": [
+        {"type": "browse"},
+        {"type": "inspect", "id": "album-amber"},
+        {"type": "tick", "advance": 400},
+        {"type": "play"},
+        {"type": "inject-outage"},
+        {"type": "pause"},
+        {"type": "recover"}
+      ],
+      "expected": {
+        "layer": "room",
+        "selectedId": "album-amber",
+        "focus": "pause",
+        "playback": "paused",
+        "playCalls": 1,
+        "error": null,
+        "pauseIntent": true
+      }
+    },
+    {
+      "name": "inspect-missing-edition-does-not-play",
+      "reason": "Inspecting a missing edition stays silent until explicit Play.",
+      "layout": "compact",
+      "steps": [
+        {"type": "browse"},
+        {"type": "inspect", "id": "album-amber-alt"},
+        {"type": "tick", "advance": 400}
+      ],
+      "expected": {
+        "layer": "library",
+        "selectedId": null,
+        "inspectedId": "album-amber-alt",
+        "focus": "inspect-album-amber-alt",
+        "playback": "silent",
+        "playCalls": 0,
+        "provider": "missing-edition",
+        "edition": null
+      }
+    },
+    {
+      "name": "late-provider-discarded-after-album-change",
+      "reason": "A late provider reply cannot replace the later inspected album.",
+      "layout": "compact",
+      "steps": [
+        {"type": "browse"},
+        {"type": "inspect", "id": "album-amber"},
+        {"type": "inspect", "id": "album-amber-alt"},
+        {"type": "tick", "advance": 400}
+      ],
+      "expected": {
+        "inspectedId": "album-amber-alt",
+        "provider": "missing-edition",
+        "edition": null,
+        "playCalls": 0
+      }
+    },
+    {
+      "name": "unavailable-volume-preserves-selection",
+      "reason": "Unavailable volume keeps the current selection and labels the gap.",
+      "layout": "compact",
+      "volumeAvailable": false,
+      "steps": [
+        {"type": "browse"},
+        {"type": "inspect", "id": "album-amber"},
+        {"type": "tick", "advance": 400},
+        {"type": "play"},
+        {"type": "open-volume"}
+      ],
+      "expected": {
+        "layer": "room",
+        "selectedId": "album-amber",
+        "focus": "play",
+        "volume": 0.65,
+        "error": "volume-unavailable",
+        "playCalls": 1
+      }
+    },
+    {
+      "name": "reset-restores-starting-fixture",
+      "reason": "Reset returns the stable starting fixture.",
+      "layout": "compact",
+      "steps": [
+        {"type": "browse"},
+        {"type": "inspect", "id": "album-amber"},
+        {"type": "play"},
+        {"type": "reset"}
+      ],
+      "expected": {
+        "layer": "empty",
+        "selectedId": null,
+        "focus": "browse-records",
+        "playback": "silent",
+        "playCalls": 0,
+        "volume": 0.65
+      }
+    }
+  ]
+}
