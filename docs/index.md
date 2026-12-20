@@ -28,4 +28,5 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
 - [First listen](features/first-listen.md) connects album context to the playing record.
+- [Album card states](features/album-card-states.md): six-card destinations, pin, gallery and fetching matrix.
 - [PR video evidence](features/pr-video-evidence.md) covers targeted browser journeys, capture and review for #51.
