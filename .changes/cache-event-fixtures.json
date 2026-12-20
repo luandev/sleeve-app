@@ -1,0 +1,1 @@
+{"type":"added","summary":"Add synthetic cache revision and lease recovery fixtures with a fake-clock check.","diagram":"docs/features/cache-event-fixtures.md"}
