@@ -1,0 +1,86 @@
+{
+  "album": {
+    "library": {
+      "albumId": "lib-amber-ledger",
+      "title": "Amber Ledger",
+      "artist": "Mira Sol",
+      "year": 2003,
+      "tracks": [
+        {"id": "trk-al-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000}
+      ]
+    },
+    "candidates": [
+      {
+        "releaseId": "rel-amber-ledger-press-a",
+        "title": "Amber Ledger",
+        "year": 2003,
+        "tracks": [
+          {"id": "rec-al-a-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000}
+        ]
+      },
+      {
+        "releaseId": "rel-amber-ledger-press-b",
+        "title": "Amber Ledger",
+        "year": 2003,
+        "tracks": [
+          {"id": "rec-al-b-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000}
+        ]
+      }
+    ],
+    "queue": ["0:trk-al-1:1", "1:trk-al-2:1"]
+  },
+  "cases": [
+    {
+      "name": "inspect-two-pressings",
+      "expected": {
+        "pressingCount": 2,
+        "uncertain": true,
+        "attribution": "Edition unconfirmed",
+        "returnFocus": "inspect-editions"
+      }
+    },
+    {
+      "name": "choose-local-override",
+      "input": {"releaseId": "rel-amber-ledger-press-a"},
+      "expected": {
+        "selectedReleaseId": "rel-amber-ledger-press-a",
+        "correctionActive": true,
+        "plexTitle": "Amber Ledger",
+        "plexArtist": "Mira Sol",
+        "plexYear": 2003,
+        "queue": ["0:trk-al-1:1", "1:trk-al-2:1"]
+      }
+    },
+    {
+      "name": "restart-keeps-correction",
+      "expected": {
+        "selectedReleaseId": "rel-amber-ledger-press-a",
+        "correctionActive": true
+      }
+    },
+    {
+      "name": "late-old-response",
+      "input": {"revision": 1, "releaseId": "rel-amber-ledger-press-b"},
+      "expected": {
+        "ignored": true,
+        "selectedReleaseId": "rel-amber-ledger-press-a"
+      }
+    },
+    {
+      "name": "reset-restores-uncertainty",
+      "expected": {
+        "selectedReleaseId": null,
+        "uncertain": true,
+        "attribution": "Edition unconfirmed",
+        "returnFocus": "inspect-editions"
+      }
+    },
+    {
+      "name": "offline-recovery",
+      "expected": {
+        "selectedReleaseId": "rel-amber-ledger-press-a",
+        "correctionActive": true
+      }
+    }
+  ]
+}

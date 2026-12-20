@@ -38,6 +38,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Edition case fixtures](features/edition-case-fixtures.md): invented identity cases with explicit abstentions.
 - [Edition conflict fixtures](features/edition-conflicts.md): invented contradictory release and recording evidence.
 - [Edition identity](features/edition-identity.md): local release matching, withheld links, correction and undo.
+- [Edition correction](features/edition-correction.md): listener inspect, choose, reset and local overlay persistence.
 - [Provider rights](features/provider-rights.md): permitted use, unknown-rights defaults and withdrawal for each source.
 - [Provider expiry fixtures](features/provider-expiry.md): Retry-After, dedupe, no-match and revoked stale refusal.
 - [Metadata provider layer](features/metadata-provider.md): cached attributed lookups, rate limits and stale refusal.
