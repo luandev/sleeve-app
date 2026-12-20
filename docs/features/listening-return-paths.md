@@ -87,7 +87,7 @@ Large text uses the platform font scale. Labels wrap in the header and transport
 
 Observed: closing the library restores search, filters and view from the listening room. Expanded artist and list offset still reset. Focus is not restored to the opener. If the originating row is gone, there is no missing-row fallback.
 
-Proposed restored focus: Close returns to the control that opened the sheet, either `Library` / `Browse records` or `Explore your albums`. If that opener is gone, the fallback is the header Library action. If a library row disappears, that missing row restores the nearest stable artist or album key and keeps a visible fallback on the list, not a silent jump to Play.
+Proposed restored focus: Close returns to the control that opened the sheet, either `Library` / `Browse records` or `Explore your albums`. If that opener is gone, the fallback is the header Library action. Invented nested Back examples are in [focus return fixtures](focus-return.md). If a library row disappears, that missing row restores the nearest stable artist or album key and keeps a visible fallback on the list, not a silent jump to Play.
 
 ## Limits
 

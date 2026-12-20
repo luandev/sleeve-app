@@ -1,0 +1,108 @@
+{
+  "fallback": "header-library",
+  "openers": ["library-opener", "card-picker", "open-image"],
+  "cases": [
+    {
+      "name": "library-back-returns-opener",
+      "reason": "Back from the library returns focus to the named library opener.",
+      "input": {
+        "layers": ["library"],
+        "opener": "library-opener",
+        "openerPresent": true,
+        "action": "back",
+        "playCalls": 0
+      },
+      "expected": {
+        "layers": [],
+        "focus": "library-opener",
+        "dismissed": "library",
+        "playCalls": 0
+      }
+    },
+    {
+      "name": "card-picker-back-returns-opener",
+      "reason": "Back from the card picker returns focus to the named picker opener.",
+      "input": {
+        "layers": ["card-picker"],
+        "opener": "card-picker",
+        "openerPresent": true,
+        "action": "back",
+        "playCalls": 0
+      },
+      "expected": {
+        "layers": [],
+        "focus": "card-picker",
+        "dismissed": "card-picker",
+        "playCalls": 0
+      }
+    },
+    {
+      "name": "gallery-back-returns-opener",
+      "reason": "Back from the artwork gallery returns focus to the named image opener.",
+      "input": {
+        "layers": ["gallery"],
+        "opener": "open-image",
+        "openerPresent": true,
+        "action": "back",
+        "playCalls": 0
+      },
+      "expected": {
+        "layers": [],
+        "focus": "open-image",
+        "dismissed": "gallery",
+        "playCalls": 0
+      }
+    },
+    {
+      "name": "nested-back-dismisses-top-only",
+      "reason": "Back dismisses only the top gallery layer and keeps the card picker open.",
+      "input": {
+        "layers": ["card-picker", "gallery"],
+        "opener": "open-image",
+        "openerPresent": true,
+        "action": "back",
+        "playCalls": 0
+      },
+      "expected": {
+        "layers": ["card-picker"],
+        "focus": "open-image",
+        "dismissed": "gallery",
+        "playCalls": 0
+      }
+    },
+    {
+      "name": "opener-removed-falls-back-to-library",
+      "reason": "A missing opener selects the documented header Library fallback.",
+      "input": {
+        "layers": ["library"],
+        "opener": "library-opener",
+        "openerPresent": false,
+        "action": "back",
+        "playCalls": 0
+      },
+      "expected": {
+        "layers": [],
+        "focus": "header-library",
+        "dismissed": "library",
+        "playCalls": 0
+      }
+    },
+    {
+      "name": "focus-alone-zero-play",
+      "reason": "Focus alone causes zero play calls.",
+      "input": {
+        "layers": [],
+        "opener": "library-opener",
+        "openerPresent": true,
+        "action": "focus",
+        "playCalls": 0
+      },
+      "expected": {
+        "layers": [],
+        "focus": "library-opener",
+        "dismissed": null,
+        "playCalls": 0
+      }
+    }
+  ]
+}
