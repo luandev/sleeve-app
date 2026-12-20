@@ -1,0 +1,1 @@
+{"type":"added","summary":"Add synthetic byte-range and slow-read fixtures for seeking, ignored ranges, stalled headers and cancellation.","diagram":"docs/features/stream-ranges.md"}
