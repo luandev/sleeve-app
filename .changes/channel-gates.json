@@ -1,0 +1,1 @@
+{"type":"added","summary":"Separate web, native-preview and stable evidence gates so a web pass cannot promote an untested channel.","diagram":"docs/features/channel-gates.md"}

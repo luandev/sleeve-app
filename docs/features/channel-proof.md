@@ -1,6 +1,6 @@
 # Channel proof fixtures
 
-Synthetic channel evidence for [#134](https://github.com/luandev/sleeve-app/issues/134). These fixtures give [#50](https://github.com/luandev/sleeve-app/issues/50) invented digests and channel decisions. They do not sign, push, publish or install a build. Platform holds stay with the [platform matrix](platform-matrix.md).
+Synthetic channel evidence for [#134](https://github.com/luandev/sleeve-app/issues/134). These fixtures give [#50](https://github.com/luandev/sleeve-app/issues/50) invented digests and channel decisions. The gate itself is [channel evidence gates](channel-gates.md). They do not sign, push, publish or install a build. Platform holds stay with the [platform matrix](platform-matrix.md).
 
 ```mermaid
 flowchart TD
