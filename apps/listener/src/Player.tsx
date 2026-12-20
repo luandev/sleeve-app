@@ -9,6 +9,7 @@ import { setAudioModeAsync } from "expo-audio";
 import { Album, Track, api, artwork, endpoint } from "./api";
 import { successorBoundary } from "./trail.mjs";
 import { artworkBudget } from "./artwork-budget.mjs";
+import { boundEntries, createQueueSession } from "./queue-session.mjs";
 import { useTransport } from "./useTransport";
 import { usePreferences } from "./Preferences";
 type Entry = { album: Album; track: Track };
@@ -21,10 +22,18 @@ function useSession() {
   useEffect(() => {
     setVolume(preferences.data.options.volume);
   }, [setVolume, preferences.data.options.volume]);
-  const [entries, setEntries] = useState<Entry[]>([]),
+  const [entries, setEntriesState] = useState<Entry[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
-  const generation = useRef(0);
+  const queue = useRef(createQueueSession());
+  const entriesRef = useRef<Entry[]>([]);
+  const setEntries = (next: Entry[] | ((previous: Entry[]) => Entry[])) => {
+    setEntriesState((previous) => {
+      const value = typeof next === "function" ? next(previous) : next;
+      entriesRef.current = value;
+      return value;
+    });
+  };
   const mode = useRef<Promise<void> | null>(null);
   useEffect(() => {
     mode.current = setAudioModeAsync({
@@ -64,25 +73,26 @@ function useSession() {
       });
   }, [current, playlist]);
   async function load(album: Album, append = false, replaceSuccessor = false) {
-    const request = ++generation.current;
+    const session = queue.current;
+    const request = append ? session.append(album.id) : session.select(album.id);
     setBusy(true);
     setError("");
     try {
       const tracks = await api<Track[]>(`/api/albums/${album.id}/tracks`);
-      if (request !== generation.current) return;
+      if (!session.accept(request)) return;
       if (!tracks.length) throw new Error("This album has no playable tracks.");
       artworkBudget.retainQueue(album.id, tracks);
       artworkBudget.retainMedia(tracks[0].id);
       await mode.current;
-      if (request !== generation.current) return;
+      if (!session.accept(request)) return;
       const next = tracks.map((track) => ({ track, album }));
-      let retained = entries;
+      let retained = entriesRef.current;
       if (append && replaceSuccessor) {
-        const boundary = successorBoundary(entries, playlist.currentIndex);
+        const boundary = successorBoundary(retained, playlist.currentIndex);
         if (boundary >= 0) {
           for (let i = playlist.trackCount - 1; i >= boundary; i--)
             playlist.remove(i);
-          retained = entries.slice(0, boundary);
+          retained = retained.slice(0, boundary);
         }
       }
       const blendNow =
@@ -97,7 +107,20 @@ function useSession() {
       const start = playlist.trackCount;
       for (const track of tracks)
         playlist.add({ uri: endpoint("/api/stream/" + track.id) });
-      setEntries(append || blendNow ? [...retained, ...next] : next);
+      const combined = append || blendNow ? [...retained, ...next] : next;
+      const bounded = boundEntries(
+        combined,
+        append ? playlist.currentIndex : 0,
+      );
+      while (playlist.trackCount > bounded.length)
+        playlist.remove(playlist.trackCount - 1);
+      if (!session.commit(request, bounded)) {
+        playlist.pause();
+        playlist.clear();
+        setEntries([]);
+        return;
+      }
+      setEntries(bounded);
       if (!append) {
         if (blendNow) playlist.skipTo(start);
         playlist.setActiveForLockScreen(true, {
@@ -106,19 +129,17 @@ function useSession() {
           albumTitle: album.title,
           artworkUrl: artwork(album),
         });
-        playlist.play();
+        if (session.snapshot().playIntent) playlist.play();
       }
     } catch (e) {
-      if (request === generation.current)
+      if (session.accept(request))
         setError(e instanceof Error ? e.message : String(e));
     } finally {
-      if (request === generation.current) setBusy(false);
+      if (request === session.generation) setBusy(false);
     }
   }
   async function loadLocal(uri: string, title: string) {
-    generation.current++;
-    playlist.pause();
-    playlist.clear();
+    const session = queue.current;
     const album: Album = {
       id: "local:" + title,
       title,
@@ -126,22 +147,58 @@ function useSession() {
       genres: [],
     };
     const track: Track = { id: album.id, title, duration: 0, index: 1, uri };
+    const request = session.select(album.id);
+    playlist.pause();
+    playlist.clear();
     playlist.add({ uri });
+    session.commit(request, [{ album, track }]);
     setEntries([{ album, track }]);
     playlist.setActiveForLockScreen(true, { title });
-    playlist.play();
+    if (session.snapshot().playIntent) playlist.play();
   }
   const select = (index: number) => {
-    if (index < 0 || index >= entries.length) return;
+    if (index < 0 || index >= entriesRef.current.length) return;
+    if (queue.current.snapshot().state === "stopped") return;
+    queue.current.play();
     playlist.skipTo(index);
     playlist.play();
   };
   const cancelSuccessor = () => {
-    const boundary = successorBoundary(entries, playlist.currentIndex);
-    if (boundary < 0) return;
-    for (let i = playlist.trackCount - 1; i >= boundary; i--)
-      playlist.remove(i);
-    setEntries((previous) => previous.slice(0, boundary));
+    const session = queue.current;
+    session.cancelSuccessor();
+    const boundary = successorBoundary(
+      entriesRef.current,
+      playlist.currentIndex,
+    );
+    if (boundary >= 0) {
+      for (let i = playlist.trackCount - 1; i >= boundary; i--)
+        playlist.remove(i);
+    }
+    setEntries(session.snapshot().entries);
+  };
+  const pause = () => {
+    queue.current.pause();
+    playlist.pause();
+  };
+  const play = () => {
+    const snap = queue.current.play();
+    if (snap.state === "stopped" || !entriesRef.current.length) return;
+    playlist.play();
+  };
+  const stop = () => {
+    queue.current.stop();
+    playlist.pause();
+    playlist.clear();
+    playlist.setActiveForLockScreen(false);
+    setEntries([]);
+    setBusy(false);
+    setError("");
+  };
+  const seek = async (value: number) => {
+    queue.current.seek();
+    await playlist.seekTo(value);
+    if (queue.current.snapshot().playIntent) queue.current.play();
+    else queue.current.pause();
   };
   return {
     playlist,
@@ -155,6 +212,10 @@ function useSession() {
     select,
     crossfadeSupported,
     cancelSuccessor,
+    pause,
+    play,
+    stop,
+    seek,
   };
 }
 type Session = ReturnType<typeof useSession>;
