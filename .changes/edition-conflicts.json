@@ -1,0 +1,1 @@
+{"type":"added","summary":"Add synthetic edition-conflict fixtures that keep the library album when disc order disagrees.","diagram":"docs/features/edition-conflicts.md"}

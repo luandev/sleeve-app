@@ -1,0 +1,107 @@
+{
+  "unit": "ms",
+  "cases": [
+    {
+      "name": "conflicting-disc-order",
+      "reason": "A precise release identifier with a conflicting disc order cannot confirm the copy.",
+      "input": {
+        "library": {
+          "albumId": "lib-amber-ledger-owned",
+          "title": "Amber Ledger",
+          "artist": "Mira Sol",
+          "year": 2003,
+          "releaseId": "rel-amber-ledger-press-a",
+          "tracks": [
+            {"id": "trk-al-owned-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000},
+            {"id": "trk-al-owned-2", "title": "Margin", "disc": 1, "position": 2, "durationMs": 188000}
+          ]
+        },
+        "candidates": [
+          {
+            "releaseId": "rel-amber-ledger-press-a",
+            "title": "Amber Ledger",
+            "year": 2003,
+            "tracks": [
+              {"id": "rec-al-a-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000},
+              {"id": "rec-al-a-2", "title": "Margin", "disc": 2, "position": 1, "durationMs": 188000}
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "decision": "conflict",
+        "confirmedReleaseId": null,
+        "libraryAlbumId": "lib-amber-ledger-owned",
+        "conflictField": "disc"
+      }
+    },
+    {
+      "name": "conflict-removed",
+      "reason": "Removing the disc-order conflict recovers one match for the same library album.",
+      "input": {
+        "library": {
+          "albumId": "lib-amber-ledger-owned",
+          "title": "Amber Ledger",
+          "artist": "Mira Sol",
+          "year": 2003,
+          "releaseId": "rel-amber-ledger-press-a",
+          "tracks": [
+            {"id": "trk-al-owned-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000},
+            {"id": "trk-al-owned-2", "title": "Margin", "disc": 1, "position": 2, "durationMs": 188000}
+          ]
+        },
+        "candidates": [
+          {
+            "releaseId": "rel-amber-ledger-press-a",
+            "title": "Amber Ledger",
+            "year": 2003,
+            "tracks": [
+              {"id": "rec-al-a-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000},
+              {"id": "rec-al-a-2", "title": "Margin", "disc": 1, "position": 2, "durationMs": 188000}
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "decision": "confirm",
+        "confirmedReleaseId": "rel-amber-ledger-press-a",
+        "libraryAlbumId": "lib-amber-ledger-owned",
+        "conflictField": null
+      }
+    },
+    {
+      "name": "track-id-change",
+      "reason": "Changing a track id must not change the album id.",
+      "input": {
+        "library": {
+          "albumId": "lib-amber-ledger-owned",
+          "title": "Amber Ledger",
+          "artist": "Mira Sol",
+          "year": 2003,
+          "releaseId": "rel-amber-ledger-press-a",
+          "tracks": [
+            {"id": "trk-al-owned-1b", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000},
+            {"id": "trk-al-owned-2b", "title": "Margin", "disc": 1, "position": 2, "durationMs": 188000}
+          ]
+        },
+        "candidates": [
+          {
+            "releaseId": "rel-amber-ledger-press-a",
+            "title": "Amber Ledger",
+            "year": 2003,
+            "tracks": [
+              {"id": "rec-al-a-1b", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000},
+              {"id": "rec-al-a-2b", "title": "Margin", "disc": 1, "position": 2, "durationMs": 188000}
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "decision": "confirm",
+        "confirmedReleaseId": "rel-amber-ledger-press-a",
+        "libraryAlbumId": "lib-amber-ledger-owned",
+        "conflictField": null
+      }
+    }
+  ]
+}
