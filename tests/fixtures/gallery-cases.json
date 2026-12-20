@@ -1,0 +1,155 @@
+{
+  "layouts": ["compact", "wide"],
+  "states": ["selected", "busy", "failed", "disabled", "focused"],
+  "examples": [
+    {
+      "id": "action-play-selected-compact",
+      "component": "Action",
+      "layout": "compact",
+      "role": "button",
+      "accessibleName": "Play Amber",
+      "visualState": "selected",
+      "selected": true,
+      "focused": false,
+      "permittedAction": "press"
+    },
+    {
+      "id": "action-play-focused-compact",
+      "component": "Action",
+      "layout": "compact",
+      "role": "button",
+      "accessibleName": "Play Amber",
+      "visualState": "focused",
+      "selected": false,
+      "focused": true,
+      "permittedAction": "press"
+    },
+    {
+      "id": "action-browse-busy-compact",
+      "component": "Action",
+      "layout": "compact",
+      "role": "button",
+      "accessibleName": "Browse records",
+      "visualState": "busy",
+      "selected": false,
+      "focused": false,
+      "permittedAction": "none"
+    },
+    {
+      "id": "action-retry-failed-wide",
+      "component": "Action",
+      "layout": "wide",
+      "role": "button",
+      "accessibleName": "Retry Amber",
+      "visualState": "failed",
+      "selected": false,
+      "focused": false,
+      "permittedAction": "retry"
+    },
+    {
+      "id": "action-play-disabled-wide",
+      "component": "Action",
+      "layout": "wide",
+      "role": "button",
+      "accessibleName": "Play Amber",
+      "visualState": "disabled",
+      "selected": false,
+      "focused": false,
+      "permittedAction": "none"
+    },
+    {
+      "id": "action-play-selected-focused-wide",
+      "component": "Action",
+      "layout": "wide",
+      "role": "button",
+      "accessibleName": "Play Amber",
+      "visualState": "selected",
+      "selected": true,
+      "focused": true,
+      "permittedAction": "press"
+    },
+    {
+      "id": "trackrow-inspect-selected-compact",
+      "component": "TrackRow",
+      "layout": "compact",
+      "role": "button",
+      "accessibleName": "Inspect Shared Light, disc 1",
+      "visualState": "selected",
+      "selected": true,
+      "focused": false,
+      "permittedAction": "inspect"
+    },
+    {
+      "id": "trackrow-play-focused-wide",
+      "component": "TrackRow",
+      "layout": "wide",
+      "role": "button",
+      "accessibleName": "Play Shared Light, disc 2",
+      "visualState": "focused",
+      "selected": false,
+      "focused": true,
+      "permittedAction": "play"
+    },
+    {
+      "id": "trackrow-busy-compact",
+      "component": "TrackRow",
+      "layout": "compact",
+      "role": "button",
+      "accessibleName": "Play Shared Light, disc 1",
+      "visualState": "busy",
+      "selected": false,
+      "focused": false,
+      "permittedAction": "none"
+    },
+    {
+      "id": "trackrow-failed-wide",
+      "component": "TrackRow",
+      "layout": "wide",
+      "role": "button",
+      "accessibleName": "Play Shared Light, disc 1",
+      "visualState": "failed",
+      "selected": true,
+      "focused": false,
+      "permittedAction": "retry"
+    },
+    {
+      "id": "trackrow-disabled-compact",
+      "component": "TrackRow",
+      "layout": "compact",
+      "role": "button",
+      "accessibleName": "Inspect Shared Light, disc 2",
+      "visualState": "disabled",
+      "selected": false,
+      "focused": false,
+      "permittedAction": "none"
+    }
+  ],
+  "cases": [
+    {
+      "name": "unique-named-examples-accepted",
+      "reason": "Each example keeps a unique id, role, accessible name, visual state and permitted action.",
+      "expected": {"accepted": true, "count": 11}
+    },
+    {
+      "name": "missing-name-rejected",
+      "reason": "An example without an accessible name is rejected.",
+      "input": {"accessibleName": ""},
+      "expected": {"accepted": false, "error": "accessible name required"}
+    },
+    {
+      "name": "duplicate-id-rejected",
+      "reason": "A repeated example id is rejected.",
+      "input": {"id": "action-play-selected-compact"},
+      "expected": {"accepted": false, "error": "duplicate or missing id"}
+    },
+    {
+      "name": "selected-and-focused-independent",
+      "reason": "Selected and focused remain independently testable.",
+      "expected": {
+        "selectedOnly": "action-play-selected-compact",
+        "focusedOnly": "action-play-focused-compact",
+        "both": "action-play-selected-focused-wide"
+      }
+    }
+  ]
+}
