@@ -13,6 +13,7 @@ import {atmosphereDefaults} from './defaults.js';
 import {artworkBudget} from './artwork-budget.js';
 import {createQueueSession} from './queue-session.js';
 import {playbackMeasure} from './playback-measure.js';
+import {createPlaybackRecovery} from './playback-recovery.js';
 const $=id=>document.getElementById(id), audio=$('audio');
 const status=message=>$('status').textContent=message;
 let slots={A:factory(),B:{...factory(),intensity:.35,smoothing:.65}},slot='A';
@@ -47,6 +48,19 @@ const playback=new BrowserPlayback(audio,{
 import {bindRecord} from './record-panel.js';
 let tracks=[],trackIndex=-1,localURL,loadVersion=0;
 const queueSession=createQueueSession();
+const recovery=createPlaybackRecovery({
+ onResume:detail=>resumeSamePart(detail),
+ onTerminal:snap=>{if(snap.failure?.class==='transient')status(snap.failure.reason+' Choose Retry or Next.');}
+});
+function resumeSamePart(detail){
+ if(!audio.src||!recovery.snapshot().playIntent)return;
+ const position=detail.seekable?detail.position:0;
+ const src=audio.src;audio.pause();audio.src=src;audio.load();
+ const restore=()=>{if(!recovery.snapshot().playIntent)return;if(detail.seekable){try{audio.currentTime=position;}catch{}}void audio.play().catch(()=>status('Playback could not start. Press Play to try again.'));};
+ if(audio.readyState>=1)restore();else audio.addEventListener('loadedmetadata',restore,{once:true});
+}
+function showRetry(visible){if($('retry'))$('retry').hidden=!visible;}
+recovery.subscribe(snap=>showRetry(snap.state==='failed'));
 function fmt(t){if(!Number.isFinite(t))return '0:00';return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
 let materialSource=null;
 let appearanceVersion=0, appearanceKey='', appearanceTransition=null, recordPalette=[...fallbackPalette], recordGenres=[], genreSource='none', profileKey='neutral';
@@ -100,22 +114,29 @@ function artwork(thumb,genres=[],source='none'){
 
 function queue(){const root=$('queue');root.replaceChildren();$('queueCount').textContent=tracks.length;tracks.forEach((t,i)=>{const b=document.createElement('button');b.setAttribute('aria-current',String(i===trackIndex));if(i===trackIndex)b.classList.add('selected');const name=document.createElement('span');name.textContent=String(i+1).padStart(2,'0')+'  '+t.title;const time=document.createElement('span');time.textContent=fmt(t.duration/1000);b.append(name,time);b.onclick=()=>playTrack(i);root.append(b);});}
 async function playTrack(index){
- if(!tracks[index]||queueSession.snapshot().state==='stopped')return;const version=++loadVersion;queueSession.play();trackIndex=index;curator.follow(index);const t=tracks[index];nextRoom.start(t);audio.pause();playbackMeasure.record({type:'request'});audio.src=t.local||'/api/stream/'+t.id;audio.load();$('title').textContent=t.title;$('artist').textContent=t.artist||'Local audio';$('album').textContent=t.album||'';$('origin').textContent=t.local?'LOCAL FILE':'PLEX LIBRARY';artwork(t.thumb,[...(t.genres||[]),...(t.styles||[])],t.genreSource);resetAnalysis();queue();
- try{playback.declarePlayback();playback.setMetadata({title:t.title,artist:t.artist||'Local audio',album:t.album||''});await audio.play();if(version===loadVersion)status('Playing in this browser');}catch(e){if(version===loadVersion&&e.name!=='AbortError')status('Playback could not start. Try another track or a browser-supported audio file.');}
+ if(!tracks[index]||queueSession.snapshot().state==='stopped')return;const version=++loadVersion;queueSession.play();recovery.skip();trackIndex=index;curator.follow(index);const t=tracks[index];nextRoom.start(t);audio.pause();playbackMeasure.record({type:'request'});audio.src=t.local||'/api/stream/'+t.id;audio.load();$('title').textContent=t.title;$('artist').textContent=t.artist||'Local audio';$('album').textContent=t.album||'';$('origin').textContent=t.local?'LOCAL FILE':'PLEX LIBRARY';artwork(t.thumb,[...(t.genres||[]),...(t.styles||[])],t.genreSource);resetAnalysis();queue();
+ try{playback.declarePlayback();playback.setMetadata({title:t.title,artist:t.artist||'Local audio',album:t.album||''});recovery.play();await audio.play();if(version===loadVersion)status('Playing in this browser');}catch(e){if(version===loadVersion&&e.name!=='AbortError')status('Playback could not start. Try another track or a browser-supported audio file.');}
 }
 function stopPlayback(){
- queueSession.stop();loadVersion=queueSession.generation;audio.pause();audio.removeAttribute('src');audio.load();tracks=[];trackIndex=-1;queue();$('play').textContent='Play';$('title').textContent='Find a record.';$('artist').textContent='Choose an album from Plex, or open an audio file.';$('album').textContent='';status('Stopped. Choose a record to begin.');
+ queueSession.stop();recovery.stop();loadVersion=queueSession.generation;audio.pause();audio.removeAttribute('src');audio.load();tracks=[];trackIndex=-1;queue();$('play').textContent='Play';$('title').textContent='Find a record.';$('artist').textContent='Choose an album from Plex, or open an audio file.';$('album').textContent='';status('Stopped. Choose a record to begin.');
 }
-$('play').onclick=async()=>{if(queueSession.snapshot().state==='stopped'||!audio.src){$('library').showModal();return;}try{playback.declarePlayback();if(audio.paused){queueSession.play();await audio.play();}else{queueSession.pause();audio.pause();}}catch{status('Playback could not start. Choose another track or local file.');}};
+$('play').onclick=async()=>{if(queueSession.snapshot().state==='stopped'||!audio.src){$('library').showModal();return;}try{playback.declarePlayback();if(audio.paused){queueSession.play();if(recovery.snapshot().state==='failed')recovery.explicitRetry();else recovery.play();await audio.play();}else{queueSession.pause();recovery.pause();audio.pause();}}catch{status('Playback could not start. Choose another track or local file.');}};
 $('stop').onclick=()=>stopPlayback();
 $('previous').onclick=()=>audio.currentTime>3?audio.currentTime=0:playTrack(trackIndex-1);
 $('next').onclick=()=>playTrack(trackIndex+1);
+if($('retry'))$('retry').onclick=()=>{if(!audio.src)return;queueSession.play();recovery.explicitRetry();};
 $('queueBtn').onclick=()=>{$('queue').hidden=!$('queue').hidden;};
 audio.onplay=()=>{$('play').textContent='Pause';scheduleOutputGain();};audio.onpause=()=>{scheduleOutputGain();$('play').textContent='Play';if(audio.src)status('Paused · audio signals settling');};audio.onended=()=>{if(!queueSession.accept(queueSession.generation)||!queueSession.snapshot().playIntent)return;const detour=nextRoom.take();if(detour)loadRecord(detour.album,true,detour);else if(queueSession.ended(queueSession.generation,trackIndex+1))playTrack(trackIndex+1);else status('Record finished. Choose what comes next.');};
 
-audio.onerror=()=>status('This audio could not be decoded or streamed. Try another track or a local MP3/FLAC file.');
+audio.onwaiting=()=>recovery.waiting();
+audio.ontimeupdate=()=>{$('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);$('seek').value=audio.duration?audio.currentTime/audio.duration*100:0;if(audio.currentTime>0)recovery.progress(audio.currentTime);};
+audio.onerror=()=>{
+ const code=audio.error?.code;
+ recovery.fail({code:code??2,position:audio.currentTime||0,seekable:Number.isFinite(audio.duration)&&audio.duration>0});
+ if(recovery.snapshot().state==='interrupted')status('The stream was interrupted. Retrying.');
+ else status('This audio could not be decoded or streamed. Try another track or a local MP3/FLAC file.');
+};
 audio.onseeking=resetAnalysis;audio.addEventListener('pause',resetAnalysis);audio.addEventListener('play',resetAnalysis);
-audio.ontimeupdate=()=>{$('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);$('seek').value=audio.duration?audio.currentTime/audio.duration*100:0;};
 $('seek').oninput=()=>{if(!Number.isFinite(audio.duration))return;queueSession.seek();audio.currentTime=Number($('seek').value)/100*audio.duration;if(queueSession.snapshot().playIntent)queueSession.play();else queueSession.pause();};
 // Foreground fades are cosmetic. Hidden playback always retains the chosen volume.
 $('volume').oninput=scheduleOutputGain;
