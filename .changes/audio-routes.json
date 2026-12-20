@@ -1,0 +1,1 @@
+{"type":"added","summary":"Specify invented interruption and route transitions where explicit pause wins and an unknown route stays paused.","diagram":"docs/features/audio-routes.md"}

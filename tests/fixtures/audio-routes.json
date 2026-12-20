@@ -1,0 +1,85 @@
+{
+  "surfaces": ["browser-reference", "expo-web", "android", "ios"],
+  "permittedRoutes": ["headphones"],
+  "unknownRoute": "unknown",
+  "forbiddenOutputs": ["speaker"],
+  "transitions": [
+    {
+      "name": "headphones-disconnect",
+      "previousIntent": "playing",
+      "route": "headphones",
+      "event": "headphones-disconnect",
+      "expectedOutput": "paused",
+      "reason": "route-lost"
+    },
+    {
+      "name": "interruption-end-permitted-resume",
+      "previousIntent": "playing",
+      "route": "headphones",
+      "event": "interruption-end",
+      "expectedOutput": "playing",
+      "reason": "permitted-resume"
+    },
+    {
+      "name": "interruption-end-unknown-route",
+      "previousIntent": "playing",
+      "route": "unknown",
+      "event": "interruption-end",
+      "expectedOutput": "paused",
+      "reason": "unknown-route"
+    },
+    {
+      "name": "explicit-pause-after-interruption",
+      "previousIntent": "playing",
+      "route": "unknown",
+      "event": "pause",
+      "expectedOutput": "paused",
+      "reason": "explicit-pause"
+    },
+    {
+      "name": "explicit-pause-wins-over-resume",
+      "previousIntent": "paused",
+      "route": "headphones",
+      "event": "interruption-end",
+      "expectedOutput": "paused",
+      "reason": "explicit-pause"
+    }
+  ],
+  "scenario": {
+    "name": "disconnect-interruption-pause",
+    "start": {"intent": "playing", "route": "headphones", "output": "playing"},
+    "events": ["headphones-disconnect", "interruption-end", "pause"],
+    "expected": [
+      {"previousIntent": "playing", "route": "headphones", "expectedOutput": "paused", "reason": "route-lost"},
+      {"previousIntent": "playing", "route": "unknown", "expectedOutput": "paused", "reason": "unknown-route"},
+      {"previousIntent": "playing", "route": "unknown", "expectedOutput": "paused", "reason": "explicit-pause"}
+    ]
+  },
+  "cases": [
+    {
+      "name": "permitted-resume",
+      "input": {"previousIntent": "playing", "route": "headphones", "event": "interruption-end"},
+      "expected": {"expectedOutput": "playing", "reason": "permitted-resume"}
+    },
+    {
+      "name": "unknown-route",
+      "input": {"previousIntent": "playing", "route": "unknown", "event": "interruption-end"},
+      "expected": {"expectedOutput": "paused", "reason": "unknown-route"}
+    },
+    {
+      "name": "explicit-pause-wins",
+      "input": {"previousIntent": "paused", "route": "headphones", "event": "interruption-end"},
+      "expected": {"expectedOutput": "paused", "reason": "explicit-pause"}
+    },
+    {
+      "name": "speaker-inference-rejected",
+      "input": {"previousIntent": "playing", "route": "unknown", "event": "headphones-disconnect", "claimedOutput": "speaker"},
+      "expected": {"rejected": true, "reason": "speaker-inference"}
+    },
+    {
+      "name": "device-evidence-rejected",
+      "input": {"previousIntent": "playing", "route": "headphones", "event": "interruption-end", "claimedDeviceEvidence": true},
+      "expected": {"rejected": true, "reason": "device-evidence"}
+    }
+  ]
+}
