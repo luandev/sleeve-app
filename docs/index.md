@@ -52,6 +52,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Credit subject fixtures](features/credit-subject.md): invented album and track credit scopes with a matched guest and a mismatched edition.
 - [Resume case fixtures](features/resume-cases.md): invented paused offsets, invalid positions and missing queue items.
 - [Finite trail fixtures](features/finite-trails.md): invented tiny-library recommendations with missing tags and honest empty results.
+- [Accessible path fixtures](features/accessible-paths.md): invented keyboard and screen-reader cases with pending observed results.
 - [Evidence store](features/evidence-store.md): versioned card evidence, crash recovery and backup refusal.
 - [Channel proof fixtures](features/channel-proof.md): invented digests and channel decisions for web, native preview and stable.
 - [Channel evidence gates](features/channel-gates.md): versioned web, native-preview and stable checks tied to one artifact.
