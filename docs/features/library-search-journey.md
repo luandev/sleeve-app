@@ -2,7 +2,7 @@
 
 Search journey for [#86](https://github.com/luandev/sleeve-app/issues/86). This designs one library search and selection journey across grid, artists and map for [#40](https://github.com/luandev/sleeve-app/issues/40). The inventory inputs are `apps/listener/src/Library.tsx`, `apps/listener/src/useCatalog.ts` and `apps/listener/src/ArtistCard.tsx`. Artist cards from merged [#66](https://github.com/luandev/sleeve-app/issues/66) are current library behavior. Search implementation and the map stay with [#16](https://github.com/luandev/sleeve-app/issues/16), [#27](https://github.com/luandev/sleeve-app/issues/27)–[#29](https://github.com/luandev/sleeve-app/issues/29), [#55](https://github.com/luandev/sleeve-app/issues/55)–[#57](https://github.com/luandev/sleeve-app/issues/57) and [#43](https://github.com/luandev/sleeve-app/issues/43). Navigation and production components stay unchanged.
 
-Observed notes come from that source on `main` at `e577c93`. Proposed notes are the later reversible journey. No browser journey, native compilation or physical-device measurement is claimed here.
+Observed notes come from that source on `main` at `159caab`. Proposed notes are the later reversible journey. No browser journey, native compilation or physical-device measurement is claimed here.
 
 ```mermaid
 flowchart LR

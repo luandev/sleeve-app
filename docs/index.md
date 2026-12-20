@@ -17,6 +17,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Radio Mode proposal](features/radio-mode.md): shared stream, adaptive LLM programme and expressive host inserts.
 - [Infinite Driving proposal](features/infinite-driving.md): P2 background integration discovery and read-only bridge diagram.
 
+- [Semantic role contrast](features/semantic-role-contrast.md): current Action, panel, note and focus pairs with a contrast fixture.
 - [Interface discovery](features/design-discovery.md): established decisions, purposeful component mapping and validation backlog.
 - [Themeable token/motion proposal](features/token-motion-system.md): theme resolution, tunable interaction recipes and panel choreography.
 
