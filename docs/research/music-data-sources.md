@@ -1,6 +1,6 @@
 # Music data sources — discovery register
 
-Reviewed: **18 December 2026**. Status: research and proposed provider selection, not implemented integrations or blanket legal clearance. This is the owning source-access/reuse register for the album research engine. The [delivery plan](../../plan.md) owns product scope; album identity, provider, context, artwork and lyrics stories remain separate implementation work.
+Reviewed: **18 December 2026**. Status: research and proposed provider selection, not implemented integrations or blanket legal clearance. This is the owning source-access/reuse register for the album research engine. The later permitted-use and withdrawal decision is [provider rights](../features/provider-rights.md). The [delivery plan](../../plan.md) owns product scope; album identity, provider, context, artwork and lyrics stories remain separate implementation work.
 
 Scope: every source discussed in the discovery conversation, plus directly relevant free-key candidates. This is a curated register, not an exhaustive inventory of the web. “Free” refers to the stated access tier, not unlimited requests, unrestricted storage, guaranteed coverage or a permanent price commitment. No accounts, keys, subscriptions or integrations were created for this research.
 
