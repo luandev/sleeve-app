@@ -96,6 +96,8 @@ test('extracted sources keep playback on the root and inspection off Play', {ski
   assert.match(row, /onPlay/);
   assert.match(stage, /Explore your albums/);
   assert.match(stage, /Cover unavailable/);
+  assert.match(stage, /Inspecting /);
+  assert.doesNotMatch(stage, /inspectedTitle !== track\.title/);
   assert.match(stage, /RecordNotes/);
 });
 

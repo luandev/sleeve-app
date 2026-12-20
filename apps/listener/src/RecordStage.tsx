@@ -59,7 +59,7 @@ export function RecordStage({
         {album.genres?.length ? " · " + album.genres.slice(0, 2).join(" / ") : ""}
       </Text>
       <Text style={s.trackTitle}>{track.title}</Text>
-      {inspectedTitle && inspectedTitle !== track.title ? (
+      {inspectedTitle ? (
         <Text style={ui.note}>Inspecting {inspectedTitle}</Text>
       ) : null}
       {loading ? <Text style={ui.note}>Loading record</Text> : null}
