@@ -10,6 +10,9 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && matrix.node == 24 && '0' || '1' }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
@@ -26,6 +29,62 @@ jobs:
           SLEEVE_TEST_BROWSER: /usr/bin/google-chrome
         run: npm run test:browser-playback
       - run: npm run app:web
+      - run: node --test e2e/*.test.mjs
+        if: matrix.node == 24
+      - name: Select preview journeys
+        id: preview
+        if: github.event_name == 'pull_request' && matrix.node == 24
+        continue-on-error: true
+        run: node e2e/select.mjs
+      - name: Prepare isolated recorder
+        id: encoder
+        if: steps.preview.outputs.routes != ''
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          npm --prefix e2e ci --ignore-scripts --no-audit --no-fund
+          node e2e/node_modules/playwright-core/cli.js install ffmpeg
+      - name: Record synthetic browser journeys
+        id: video
+        if: steps.encoder.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          ROUTES: ${{ steps.preview.outputs.routes }}
+          PREVIEW_DIR: ${{ runner.temp }}/sleeve-preview
+        run: |
+          read -ra routes <<< "$ROUTES"
+          node e2e/record.mjs "${routes[@]}"
+      - name: Upload browser evidence
+        id: clips
+        if: always() && !cancelled() && steps.encoder.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sleeve-preview-${{ github.run_attempt }}-${{ github.sha }}-${{ steps.video.outcome }}
+          path: |
+            ${{ runner.temp }}/sleeve-preview/*.webm
+            ${{ runner.temp }}/sleeve-preview/*.png
+            ${{ runner.temp }}/sleeve-preview/results.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Summarize browser evidence
+        if: always() && github.event_name == 'pull_request' && matrix.node == 24
+        env:
+          SELECTED: ${{ steps.preview.outcome }}
+          SETUP: ${{ steps.encoder.outcome }}
+          VIDEO: ${{ steps.video.outcome }}
+          UPLOAD: ${{ steps.clips.outcome }}
+          URL: ${{ steps.clips.outputs.artifact-url }}
+        run: |
+          echo "Selection $SELECTED · setup $SETUP · recording run $VIDEO · upload $UPLOAD" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$URL" ]]; then
+            echo "[Download evidence (7 days)]($URL)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ "$SELECTED $SETUP $VIDEO $UPLOAD" == *failure* ]]; then
+            echo "::warning::Advisory browser preview failed. Inspect the job summary."
+          fi
       - name: Validate SDK dependencies
         working-directory: apps/listener
         run: npx expo install --check

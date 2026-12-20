@@ -25,3 +25,5 @@ flowchart LR
 
 Owning documentation: <!-- link -->
 Change record: <!-- link to .changes/*.json -->
+
+<!-- Optional. Add one line such as "Sleeve preview: playback, settings" to request extra coverage. Choices are browse, context, playback, settings and reference. At most two clips per run. -->
