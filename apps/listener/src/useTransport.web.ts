@@ -1,6 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { AudioMetadata, AudioSource } from "expo-audio";
 import { AudioAnalysis } from "./analysis-runtime.mjs";
+import { observeMedia, playbackMeasure } from "./playback-measure.mjs";
+import { createPlaybackRecovery } from "./playback-recovery.mjs";
 type Status = {
   currentIndex: number;
   currentTime: number;
@@ -33,11 +35,24 @@ export class WebQueue {
   private timer: number | null = null;
   private background = false;
   private playGeneration = 0;
+  recovery = createPlaybackRecovery({
+    onResume: (detail) => this.resumeSamePart(detail),
+    onTerminal: (snap) => {
+      if (snap.failure?.class === "transient") {
+        window.dispatchEvent(
+          new CustomEvent("sleeve:audio-error", {
+            detail: snap.failure.reason,
+          }),
+        );
+      }
+    },
+  });
   private get hidden() {
     return this.background || (typeof document !== "undefined" && document.hidden);
   }
   private lifecycle = () => {
     this.background = typeof document !== "undefined" && document.hidden;
+    playbackMeasure.record({ type: "visibility" });
     this.last = performance.now();
     if (this.hidden) { this.finishBlend(); this.stopAnalysis(); }
     else if (this.media && this.playing) void this.analyse(this.media);
@@ -173,8 +188,11 @@ export class WebQueue {
     if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=this.media?(this.playing?'playing':'paused'):'none';if(this.status.duration>0)navigator.mediaSession.setPositionState({duration:this.status.duration,position:Math.min(this.status.duration,this.currentTime),playbackRate:1});}catch{}}
     for (const listener of this.listeners) listener();
   }
+  private observers = new WeakMap<HTMLAudioElement, () => void>();
   private release(media: HTMLAudioElement | null) {
     if (!media) return;
+    this.observers.get(media)?.();
+    this.observers.delete(media);
     media.onended = null;
     media.onerror = null;
     media.onplaying = null;
@@ -190,6 +208,8 @@ export class WebQueue {
     const media = new Audio(source.uri);
     media.preload = "auto";
     media.volume = this.gain;
+    playbackMeasure.record({ type: "request" });
+    this.observers.set(media, observeMedia(media, playbackMeasure));
     media.onplaying = () => {
       if (this.media === media) void this.analyse(media);
     };
@@ -204,17 +224,30 @@ export class WebQueue {
     media.ontimeupdate = () => {
       if (this.media !== media) return;
       if (this.hidden || this.outgoing?.ended) this.finishBlend();
+      if (media.currentTime > 0) this.recovery.progress(media.currentTime);
       this.emit();
     };
     media.onpause = () => {
       if (this.media === media) { this.outgoing?.pause(); this.emit(); }
     };
     media.onerror = () => {
-      window.dispatchEvent(
-        new CustomEvent("sleeve:audio-error", {
-          detail: "This audio file could not be played. Try another track.",
-        }),
-      );
+      if (this.media !== media) {
+        this.emit();
+        return;
+      }
+      const code = media.error?.code;
+      this.recovery.fail({
+        code: code ?? 2,
+        position: media.currentTime || 0,
+        seekable: Number.isFinite(media.duration) && media.duration > 0,
+      });
+      if (this.recovery.snapshot().state === "failed" && this.recovery.snapshot().failure?.class !== "transient") {
+        window.dispatchEvent(
+          new CustomEvent("sleeve:audio-error", {
+            detail: "This audio file could not be played. Try another track.",
+          }),
+        );
+      }
       this.emit();
     };
     media.load();
@@ -290,9 +323,34 @@ export class WebQueue {
       this.blend = { elapsed: 0, duration: this.crossfade };
     } else if (old !== incoming) this.release(old);
     this.levels();
+    this.recovery.skip();
     if (play) this.play();
+    else this.recovery.pause();
     this.prepare();
     this.emit();
+  }
+  private resumeSamePart(detail: {
+    position: number;
+    seekable: boolean;
+  }) {
+    const media = this.media;
+    const source = this.sources[this.currentIndex];
+    if (!media || !source || !this.recovery.snapshot().playIntent) return;
+    const position = detail.seekable ? detail.position : 0;
+    media.pause();
+    media.src = source.uri;
+    media.load();
+    const restore = () => {
+      if (this.media !== media || !this.recovery.snapshot().playIntent) return;
+      if (detail.seekable) {
+        try {
+          media.currentTime = position;
+        } catch {}
+      }
+      this.play();
+    };
+    if (media.readyState >= 1) restore();
+    else media.addEventListener("loadedmetadata", restore, { once: true });
   }
   add(source: AudioSource) {
     const uri =
@@ -303,7 +361,10 @@ export class WebQueue {
           : undefined;
     if (!uri) throw Error("A playable audio URL is required.");
     this.sources.push({ uri });
-    if (!this.media) this.media = this.create(0);
+    if (!this.media) {
+      this.recovery.select();
+      this.media = this.create(0);
+    }
     this.prepare();
     this.emit();
   }
@@ -324,6 +385,7 @@ export class WebQueue {
   }
   clear() {
     this.playGeneration++;
+    this.recovery.stop();
     this.stopAnalysis();
     this.release(this.media);
     this.release(this.ahead);
@@ -337,10 +399,19 @@ export class WebQueue {
   play() {
     if (!this.media) return;
     this.declarePlayback();
+    this.recovery.play();
     const media = this.media;
     const generation = ++this.playGeneration;
-    media.play().catch(() => {
+    media.play().catch((error) => {
       if (this.media !== media || generation !== this.playGeneration) return;
+      if (error?.name === "NotAllowedError") {
+        this.recovery.fail({
+          name: error.name,
+          code: "permission",
+          position: media.currentTime || 0,
+          seekable: true,
+        });
+      }
       window.dispatchEvent(
         new CustomEvent("sleeve:audio-error", {
           detail: "Playback could not start. Press Play to try again.",
@@ -352,9 +423,13 @@ export class WebQueue {
   }
   pause() {
     this.playGeneration++;
+    this.recovery.pause();
     this.media?.pause();
     this.outgoing?.pause();
     this.emit();
+  }
+  retry() {
+    this.recovery.explicitRetry();
   }
   next() {
     this.change(this.currentIndex + 1, this.playing, true);
@@ -447,5 +522,6 @@ export function useTransport(crossfade: number) {
     status,
     crossfadeSupported: true,
     setVolume: playlist.setVolume,
+    recovery: playlist.recovery,
   };
 }

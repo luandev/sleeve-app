@@ -1,0 +1,126 @@
+{
+  "unit": "ms",
+  "cases": [
+    {
+      "name": "current-load",
+      "reason": "A load that completes on the current generation becomes the active item.",
+      "events": [
+        {"t": 0, "type": "select", "id": "A", "successor": "B"},
+        {"t": 120, "type": "loaded", "id": "A", "generation": 1}
+      ],
+      "expected": {
+        "generation": 1,
+        "active": "A",
+        "queue": ["A"],
+        "playIntent": true,
+        "autoplay": true,
+        "successor": "B",
+        "applied": ["A"],
+        "discarded": []
+      }
+    },
+    {
+      "name": "replace-retain-b",
+      "reason": "Replay without Stop retains only B after A completes late.",
+      "events": [
+        {"t": 0, "type": "select", "id": "A", "successor": "B"},
+        {"t": 80, "type": "select", "id": "B", "successor": "C"},
+        {"t": 200, "type": "loaded", "id": "A", "generation": 1},
+        {"t": 260, "type": "loaded", "id": "B", "generation": 2}
+      ],
+      "expected": {
+        "generation": 2,
+        "active": "B",
+        "queue": ["B"],
+        "playIntent": true,
+        "autoplay": true,
+        "successor": "C",
+        "applied": ["B"],
+        "discarded": ["A"]
+      }
+    },
+    {
+      "name": "late-ended-from-a",
+      "reason": "A late ended event from A must not advance B.",
+      "events": [
+        {"t": 0, "type": "select", "id": "A", "successor": "B"},
+        {"t": 50, "type": "loaded", "id": "A", "generation": 1},
+        {"t": 90, "type": "select", "id": "B", "successor": "C"},
+        {"t": 140, "type": "loaded", "id": "B", "generation": 2},
+        {"t": 180, "type": "ended", "id": "A", "generation": 1}
+      ],
+      "expected": {
+        "generation": 2,
+        "active": "B",
+        "queue": ["B"],
+        "playIntent": true,
+        "autoplay": true,
+        "successor": "C",
+        "applied": ["A", "B"],
+        "discarded": ["A"]
+      }
+    },
+    {
+      "name": "stop-a-then-b",
+      "reason": "Stop precedes both callbacks. A then B completion leaves no item, autoplay or successor.",
+      "events": [
+        {"t": 0, "type": "select", "id": "A", "successor": "B"},
+        {"t": 70, "type": "select", "id": "B", "successor": "C"},
+        {"t": 110, "type": "stop"},
+        {"t": 180, "type": "loaded", "id": "A", "generation": 1},
+        {"t": 220, "type": "loaded", "id": "B", "generation": 2}
+      ],
+      "expected": {
+        "generation": 3,
+        "active": null,
+        "queue": [],
+        "playIntent": false,
+        "autoplay": false,
+        "successor": null,
+        "applied": [],
+        "discarded": ["A", "B"]
+      }
+    },
+    {
+      "name": "stop-b-then-a",
+      "reason": "The other completion order after Stop still leaves no item, autoplay or successor.",
+      "events": [
+        {"t": 0, "type": "select", "id": "A", "successor": "B"},
+        {"t": 70, "type": "select", "id": "B", "successor": "C"},
+        {"t": 110, "type": "stop"},
+        {"t": 180, "type": "loaded", "id": "B", "generation": 2},
+        {"t": 220, "type": "loaded", "id": "A", "generation": 1}
+      ],
+      "expected": {
+        "generation": 3,
+        "active": null,
+        "queue": [],
+        "playIntent": false,
+        "autoplay": false,
+        "successor": null,
+        "applied": [],
+        "discarded": ["B", "A"]
+      }
+    },
+    {
+      "name": "stale-generation",
+      "reason": "A callback with a deliberately stale generation is discarded even if the id matches.",
+      "events": [
+        {"t": 0, "type": "select", "id": "A", "successor": "B"},
+        {"t": 40, "type": "select", "id": "B", "successor": "C"},
+        {"t": 90, "type": "loaded", "id": "B", "generation": 1},
+        {"t": 130, "type": "loaded", "id": "B", "generation": 2}
+      ],
+      "expected": {
+        "generation": 2,
+        "active": "B",
+        "queue": ["B"],
+        "playIntent": true,
+        "autoplay": true,
+        "successor": "C",
+        "applied": ["B"],
+        "discarded": ["B"]
+      }
+    }
+  ]
+}

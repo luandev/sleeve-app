@@ -1,0 +1,1 @@
+{"type":"added","summary":"Measure startup, stalls and handoff gaps locally without recording listening identity.","diagram":"docs/features/playback-measure.md"}

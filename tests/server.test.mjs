@@ -28,5 +28,17 @@ test('only the fluid surface permits same-origin framing',async()=>{
  }
 });
 test('stream preserves byte ranges for seeking',async()=>{const r=await fetch(url+'/api/stream/12',{headers:{Range:'bytes=0-3'}});assert.equal(r.status,206);assert.equal(r.headers.get('content-range'),'bytes 0-3/12');assert.equal(await r.text(),'fLaC');});
+test('stream responses carry a monotonic timestamp and ephemeral generation',async()=>{
+ const first=await fetch(url+'/api/stream/12');
+ const second=await fetch(url+'/api/stream/12');
+ const firstGeneration=Number(first.headers.get('x-sleeve-request-generation'));
+ const secondGeneration=Number(second.headers.get('x-sleeve-request-generation'));
+ assert.equal(first.status,206);
+ assert.ok(Number.isInteger(firstGeneration)&&firstGeneration>0);
+ assert.equal(secondGeneration,firstGeneration+1);
+ assert.ok(Number.isInteger(Number(first.headers.get('x-sleeve-mono-ms'))));
+ assert.equal(first.headers.get('x-plex-token'),null);
+ await first.arrayBuffer();await second.arrayBuffer();
+});
 test('missing album genres fall back to artist tags with explicit provenance',async()=>{const r=await fetch(url+'/api/albums/90/look');assert.deepEqual(await r.json(),{genres:['Power Metal'],moods:[],styles:[],source:'artist'});});
 test('proxy and mutation boundaries are closed',async()=>{assert.equal((await fetch(url+'/api/art?path=http://example.com')).status,400);assert.equal((await fetch(url+'/api/albums?section=oops')).status,400);assert.equal((await fetch(url+'/api/sections',{method:'POST'})).status,405);assert.equal((await fetch(url+'/private/config.json')).status,404);const code=await new Promise((resolve,reject)=>{const req=http.get(url+'/api/health',{headers:{Host:'attacker.example'}},res=>{res.resume();resolve(res.statusCode);});req.on('error',reject);});assert.equal(code,403);});

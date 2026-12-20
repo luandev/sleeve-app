@@ -144,6 +144,27 @@ test("released media callbacks cannot advance or analyse a later queue", () => {
   q.destroy();
 });
 
+test("pause during a transient retry keeps the saved position and does not resume", () => {
+  const q = queuePair();
+  q.media.currentTime = 6.5;
+  q.media.error = { code: 2 };
+  q.media.onerror();
+  assert.equal(q.recovery.snapshot().state, "interrupted");
+  assert.equal(q.recovery.snapshot().position, 6.5);
+  q.pause();
+  assert.equal(q.playing, false);
+  assert.equal(q.recovery.snapshot().playIntent, false);
+  assert.equal(q.recovery.snapshot().position, 6.5);
+  q.destroy();
+});
+test("an unsupported format fails without retrying", () => {
+  const q = queuePair();
+  q.media.error = { code: 4 };
+  q.media.onerror();
+  assert.equal(q.recovery.snapshot().state, "failed");
+  assert.deepEqual(q.recovery.snapshot().actions, ["Retry", "Next"]);
+  q.destroy();
+});
 test("a late rejected Play cannot override an explicit pause", async () => {
   const q=queuePair(); let reject; let errors=0;
   const listen=()=>errors++; window.addEventListener("sleeve:audio-error",listen);

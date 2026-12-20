@@ -1,6 +1,11 @@
 import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {resolve} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
+import {secret} from './sanitize.mjs';
+
+export {secret};
+export const faults = {missing: new Set(), timeout: new Set()};
 
 const albums = [
   ['Magnetic Fields', 'Juniper Relay', 2018], ['Magnetic Fields', 'Juniper Relay', 2024],
@@ -28,7 +33,7 @@ function image(index){
     Array.from({length:18},(_,i)=>'<path d="M0 '+(175+i*10)+' q90 -90 180 0 t180 0" fill="none" stroke="#162436" stroke-width="5"/>').join('')+'</svg>';
 }
 
-export function fixture(req,res){
+export async function fixture(req,res){
   const url=new URL(req.url,'http://localhost');
   const [,kind,id,part]=url.pathname.split('/').slice(1);
   const json=data=>res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({MediaContainer:data}));
@@ -38,6 +43,11 @@ export function fixture(req,res){
     return json({Metadata:list.slice(Number(url.searchParams.get('X-Plex-Container-Start'))),totalSize:list.length});
   }
   if(kind==='parts'){
+    if(faults.missing.has(id))return res.writeHead(404,{'content-type':'text/plain'}).end('missing '+secret);
+    if(faults.timeout.has(id)){
+      await delay(2000);
+      return res.writeHead(504,{'content-type':'text/plain'}).end('timeout');
+    }
     const match=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
     const start=match?Number(match[1]):0, end=Math.min(Number(match?.[2]||audio.length-1),audio.length-1);
     if(start>end)return res.writeHead(416,{'content-range':'bytes */'+audio.length}).end();

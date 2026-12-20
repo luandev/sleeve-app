@@ -10,6 +10,7 @@ let config={};
 try { config=JSON.parse(await readFile(process.env.SLEEVE_CONFIG||join(root,'private/config.json'),'utf8')); } catch {}
 const plex=(process.env.PLEX_URL||config.url||'http://127.0.0.1:32400').replace(/\/$/,'');
 const token=process.env.PLEX_TOKEN||config.token||'';
+let streamGeneration=0;
 const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 async function upstream(path,headers={}) {
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
@@ -68,12 +69,13 @@ export const server=http.createServer(async(req,res)=>{
     const stream=url.pathname.match(/^\/api\/stream\/(\d+)$/);
     if(stream){
       if(req.headers.range&&!/^bytes=\d*-\d*$/.test(req.headers.range))return send(res,400,{error:'Invalid byte range'});
+      const generation=++streamGeneration;const monoMs=Math.round(Number(process.hrtime.bigint()/1000000n));
       const data=await json('/library/metadata/'+stream[1]);const track=data.Metadata?.[0];
       if(track?.type!=='track')return send(res,404,{error:'Track unavailable'});
       const part=track.Media?.[0]?.Part?.[0]?.key;
       if(!/^\/library\/parts\/\d+\//.test(part||''))return send(res,404,{error:'Audio file unavailable'});
       const r=await upstream(part,req.headers.range?{Range:req.headers.range}:{});
-      res.writeHead(r.status,Object.fromEntries(['content-type','content-length','content-range','accept-ranges'].map(k=>[k,r.headers.get(k)]).filter(x=>x[1])));
+      res.writeHead(r.status,{...Object.fromEntries(['content-type','content-length','content-range','accept-ranges'].map(k=>[k,r.headers.get(k)]).filter(x=>x[1])),'x-sleeve-request-generation':String(generation),'x-sleeve-mono-ms':String(monoMs)});
       if(req.method==='HEAD'){await r.body?.cancel();return res.end();}
       const body=Readable.fromWeb(r.body);res.on('close',()=>body.destroy());body.on('error',()=>res.destroy());body.pipe(res);return;
     }

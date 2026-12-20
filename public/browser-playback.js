@@ -1,10 +1,13 @@
 import {AudioAnalysis} from './audio-analysis.js';
+import {observeMedia,observeVisibility,playbackMeasure} from './playback-measure.js';
 
 // Audible output never enters Web Audio. Analysis is optional and silent.
 export class BrowserPlayback {
  constructor(audio,{getVolume,onFrame,onStatus,actions={},scope=window,page=document,platform=navigator,createContext=()=>new AudioContext(),createAnalysis=(...args)=>new AudioAnalysis(...args)}={}){
   Object.assign(this,{audio,getVolume,onFrame,onStatus,scope,page,platform,createContext,createAnalysis});
   this.generation=0;this.bindings=[];this.background=false;
+  this.bindings.push(observeMedia(audio,playbackMeasure));
+  this.bindings.push(observeVisibility(page,playbackMeasure));
   const bind=(target,event,handler)=>{target.addEventListener(event,handler);this.bindings.push(()=>target.removeEventListener(event,handler));};
   bind(audio,'playing',()=>{this.declarePlayback();void this.startAnalysis();});
   for(const event of ['play','pause','ended','timeupdate','durationchange'])bind(audio,event,()=>this.syncSession());

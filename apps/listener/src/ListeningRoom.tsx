@@ -13,7 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Action, tokens } from "./design";
 import { ui } from "./controls";
 import { RecordNotes } from "./RecordNotes";
-import { Library } from "./Library";
+import { Library, defaultLibraryFilters, type LibraryFilters } from "./Library";
 import { Settings } from "./Settings";
 import { Transport, clock } from "./Transport";
 import { useCatalog } from "./useCatalog";
@@ -36,6 +36,7 @@ export function ListeningRoom() {
   const [sheet, setSheet] = useState(""),
     [immersive, setImmersive] = useState(false),
     [reduced, setReduced] = useState(true);
+  const [libraryFilters, setLibraryFilters] = useState<LibraryFilters>(defaultLibraryFilters);
   const attempted = useRef("");
   const current = p.current;
   const entries = p.entries;
@@ -309,6 +310,8 @@ export function ListeningRoom() {
           {sheet === "library" ? (
             <Library
               catalog={catalog}
+              filters={libraryFilters}
+              onFilters={setLibraryFilters}
               onChoose={(album) => {
                 setSheet("");
                 void p.load(album);

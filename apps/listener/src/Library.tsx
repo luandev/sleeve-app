@@ -19,21 +19,45 @@ import { filterAlbums, facets,groupAlbumsByArtist } from "./catalog.mjs";
 import { Select, ui } from "./controls";
 import { tokens, Action } from "./design";
 type LibraryItem={key:string;group?:ArtistGroup;album?:Album};
+export type LibraryFilters={
+  filtersOpen:boolean;
+  view:string;
+  query:string;
+  genre:string;
+  mood:string;
+  decade:string;
+  sort:string;
+  smart:string;
+};
+export const defaultLibraryFilters:LibraryFilters={
+  filtersOpen:false,
+  view:"artists",
+  query:"",
+  genre:"",
+  mood:"",
+  decade:"",
+  sort:"artist",
+  smart:"",
+};
 export function Library({
   catalog,
   onChoose,
+  filters,
+  onFilters,
 }: {
   catalog: ReturnType<typeof useCatalog>;
   onChoose: (a: Album) => void;
+  filters?: LibraryFilters;
+  onFilters?: (next: LibraryFilters) => void;
 }) {
-  const [filtersOpen,setFiltersOpen]=useState(false);
-  const [view,setView]=useState("artists");
-  const [query, setQuery] = useState(""),
-    [genre, setGenre] = useState(""),
-    [mood, setMood] = useState(""),
-    [decade, setDecade] = useState(""),
-    [sort, setSort] = useState("artist"),
-    [smart, setSmart] = useState("");
+  const [localFilters,setLocalFilters]=useState(defaultLibraryFilters);
+  const current=filters??localFilters;
+  const update=(patch:Partial<LibraryFilters>)=>{
+    const next={...current,...patch};
+    if(onFilters)onFilters(next);
+    else setLocalFilters(next);
+  };
+  const {filtersOpen,view,query,genre,mood,decade,sort,smart}=current;
   const { width } = useWindowDimensions();
   const columns = width < 520 ? 2 : width < 900 ? 3 : width < 1400 ? 4 : 6;
   const { data } = usePreferences();
@@ -89,14 +113,14 @@ export function Library({
             <TextInput
               accessibilityLabel="Search your music"
               value={query}
-              onChangeText={setQuery}
+              onChangeText={(query)=>update({query})}
               placeholder="Album, artist, genre or mood"
               placeholderTextColor={tokens.color.muted}
               style={s.search}
             />
-            {width<700&&<Action label={filtersOpen?'Hide filters':'Filters'+([genre,mood,decade,smart].filter(Boolean).length?' · '+[genre,mood,decade,smart].filter(Boolean).length:'')} onPress={()=>setFiltersOpen(!filtersOpen)}/>}
+            {width<700&&<Action label={filtersOpen?'Hide filters':'Filters'+([genre,mood,decade,smart].filter(Boolean).length?' · '+[genre,mood,decade,smart].filter(Boolean).length:'')} onPress={()=>update({filtersOpen:!filtersOpen})}/>}
             <View style={s.filters}>
-              <View style={s.filter}><Select label="Library view" value={view} onChange={setView} items={[{label:'Artist cards',value:'artists'},{label:'All albums',value:'albums'}]}/></View>
+              <View style={s.filter}><Select label="Library view" value={view} onChange={(view)=>update({view})} items={[{label:'Artist cards',value:'artists'},{label:'All albums',value:'albums'}]}/></View>
               <View style={[s.filter,width<700&&catalog.sections.length===1&&{display:'none'}]}>
                 <Select
                   label="Music library"
@@ -112,7 +136,7 @@ export function Library({
                 <Select
                   label="Sort albums"
                   value={sort}
-                  onChange={setSort}
+                  onChange={(sort)=>update({sort})}
                   items={[
                     ["artist", "Artist"],
                     ["title", "Album title"],
@@ -127,7 +151,7 @@ export function Library({
                 <Select
                   label="Genre"
                   value={genre}
-                  onChange={setGenre}
+                  onChange={(genre)=>update({genre})}
                   items={list("genres")}
                 />
               </View>
@@ -135,7 +159,7 @@ export function Library({
                 <Select
                   label="Mood"
                   value={mood}
-                  onChange={setMood}
+                  onChange={(mood)=>update({mood})}
                   items={list("moods")}
                 />
               </View>
@@ -143,7 +167,7 @@ export function Library({
                 <Select
                   label="Release decade"
                   value={decade}
-                  onChange={setDecade}
+                  onChange={(decade)=>update({decade})}
                   items={[
                     { label: "All decades", value: "" },
                     ...decades.map((d) => ({
@@ -158,7 +182,7 @@ export function Library({
                 <Select
                   label="Smart filter"
                   value={smart}
-                  onChange={setSmart}
+                  onChange={(smart)=>update({smart})}
                   items={[
                     ["", "All records"],
                     ["unplayed", "Not played in this room"],
@@ -176,13 +200,7 @@ export function Library({
               </Text>
               <Action
                 label="Clear filters"
-                onPress={() => {
-                  setQuery("");
-                  setGenre("");
-                  setMood("");
-                  setDecade("");
-                  setSmart("");
-                }}
+                onPress={() => update({query:"",genre:"",mood:"",decade:"",smart:""})}
               />
             </View>
             {!!catalog.error && (

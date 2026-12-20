@@ -13,7 +13,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 
 - [Library Explorer proposal](features/library-explorer.md): 2D genre graph/cloud, album navigation and interaction diagram; tracked in its own v1.0 milestone.
 
-- [Automated delivery proposal](features/automated-delivery.md): P0 solo/agent lifecycle, test strategy and gated release/image publication diagram.
+- [Automated delivery proposal](features/automated-delivery.md): P0 solo/agent lifecycle, exact-head merge dry run, test strategy and gated release/image publication diagram.
 - [Solo-developer and agent rules](features/solo-agent-rules.md): protected-main merge gate, self-review limits and agent stop conditions.
 - [Radio Mode proposal](features/radio-mode.md): shared stream, adaptive LLM programme and expressive host inserts.
 - [Infinite Driving proposal](features/infinite-driving.md): P2 background integration discovery and read-only bridge diagram.
@@ -26,9 +26,13 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 
 - [Facts-first album context API](features/album-facts-api.md): immediate concise-data scope, contract and implementation boundaries.
 - [Edition case fixtures](features/edition-case-fixtures.md): invented identity cases with explicit abstentions.
+- [Edition conflict fixtures](features/edition-conflicts.md): invented contradictory release and recording evidence.
+- [Edition identity](features/edition-identity.md): local release matching, withheld links, correction and undo.
 - [Cache event fixtures](features/cache-event-fixtures.md): invented lease, revision and restart examples.
 - [Channel proof fixtures](features/channel-proof.md): invented digests and channel decisions for web, native preview and stable.
 - [Channel evidence gates](features/channel-gates.md): versioned web, native-preview and stable checks tied to one artifact.
+- [Browser fault fixtures](features/browser-faults.md): invented timeout, missing-stream and pause-during-retry examples.
+- [Browser listening journeys](features/browser-journeys.md): synthetic double-run journeys, stream recovery and sanitized failure evidence.
 - [Card status fixtures](features/card-status-fixtures.md): invented fetching-status copy for eligible album cards.
 - [Lyrics cue fixtures](features/lyrics-cues-fixtures.md): invented timed syllables for seek and manual follow.
 - [File facts fixtures](features/file-facts-fixtures.md): invented source, delivery and output facts for multi-part tracks.
@@ -36,6 +40,12 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Source discovery register](research/music-data-sources.md) and [three-album pilot](research/pilots/album-biography-pilot-2026-12-18.md): provider/reuse research and measured lookup gaps.
 
 - [Playback event fixtures](features/playback-event-fixtures.md): invented stall timelines for fake-clock accounting checks.
+- [Playback ratio fixtures](features/playback-ratio.md): invented stall duration and ratio from fake time.
+- [Playback measurement](features/playback-measure.md): local startup, stall and handoff diagnostics without listening identity.
+- [Stream range fixtures](features/stream-ranges.md): invented byte-range, stalled-header and cancellation examples.
+- [Queue generation fixtures](features/queue-generations.md): invented late-load, Stop and stale-callback examples.
+- [Queue cancellation](features/queue-cancellation.md): generation identity, Stop and bounded successor retention on both adapters.
+- [Playback recovery](features/playback-recovery.md): bounded retry, pause cancellation and Retry or Next after a stream failure.
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
 - [Listening return paths](features/listening-return-paths.md): first record, room and Back paths across screen sizes.
 - [Volume and recovery wireframes](features/volume-recovery-wireframes.md): compact and wide volume paths plus retry-then-pause.
