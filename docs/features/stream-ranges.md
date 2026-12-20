@@ -30,4 +30,4 @@ The source is the invented ten-byte string `0123456789`. A request from byte fou
 
 The fixture file is `tests/fixtures/stream-ranges.json`. The check is `node --test tests/stream-ranges.test.mjs`. The check validates names, units, explicit input and expected results, then compares the range table with the seeking assertion in `tests/server.test.mjs`. A deliberately mutated expected field must fail, then the original fixture is restored. The check does not change `server.mjs`.
 
-These traces do not prove audible continuity, a slow-read budget, Android install or iOS distribution. Parent #71 still owns continuous delivery under slow reads.
+These traces do not prove audible continuity, a slow-read budget, Android install or iOS distribution. Production delivery lives in [stream delivery](stream-delivery.md). Parent #71 still owns continuous delivery under slow reads.

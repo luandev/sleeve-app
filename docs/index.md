@@ -42,7 +42,9 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Playback event fixtures](features/playback-event-fixtures.md): invented stall timelines for fake-clock accounting checks.
 - [Playback ratio fixtures](features/playback-ratio.md): invented stall duration and ratio from fake time.
 - [Playback measurement](features/playback-measure.md): local startup, stall and handoff diagnostics without listening identity.
+- [Playback budgets](features/playback-budgets.md): matched startup, seek and handoff limits with pending device evidence.
 - [Stream range fixtures](features/stream-ranges.md): invented byte-range, stalled-header and cancellation examples.
+- [Stream delivery](features/stream-delivery.md): audio priority, slow-read timeouts and bounded successor prefetch.
 - [Queue generation fixtures](features/queue-generations.md): invented late-load, Stop and stale-callback examples.
 - [Queue cancellation](features/queue-cancellation.md): generation identity, Stop and bounded successor retention on both adapters.
 - [Playback recovery](features/playback-recovery.md): bounded retry, pause cancellation and Retry or Next after a stream failure.

@@ -1,0 +1,1 @@
+{"type":"changed","summary":"Keep audio streams ahead of artwork, abort stalled or superseded reads, and prefetch a successor only after the current clock can advance.","diagram":"docs/features/stream-delivery.md"}

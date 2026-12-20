@@ -1,0 +1,107 @@
+{
+  "units": {
+    "time": "ms",
+    "count": "sample"
+  },
+  "quantileMethod": "nearest-rank",
+  "minStarts": 30,
+  "minQueueMs": 1800000,
+  "proposedStartupDeltaMs": 100,
+  "cases": [
+    {
+      "name": "insufficient-cold-starts",
+      "reason": "Twelve cold starts are below the thirty-start gate, so the profile stays pending.",
+      "input": {
+        "surface": "reference",
+        "coldStarts": [80, 82, 84, 85, 86, 88, 90, 91, 92, 94, 95, 96],
+        "warmStarts": [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49],
+        "capturedOutput": false,
+        "audibleGap": "clock-only"
+      },
+      "expected": {
+        "status": "pending",
+        "reason": "insufficient sample"
+      }
+    },
+    {
+      "name": "healthy-matched-samples",
+      "reason": "Thirty cold and warm starts within the startup limit accept the measured profile.",
+      "input": {
+        "surface": "reference",
+        "coldStarts": [90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 120],
+        "warmStarts": [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 50],
+        "seekP95Ms": 40,
+        "stallCount": 0,
+        "lostQueuePosition": false,
+        "duplicatePlayback": false,
+        "capturedOutput": false,
+        "audibleGap": "clock-only",
+        "limits": {
+          "startupP95Ms": 200,
+          "seekP95Ms": 80,
+          "stallCount": 0
+        }
+      },
+      "expected": {
+        "status": "accept",
+        "reason": "matched samples within approved limits"
+      }
+    },
+    {
+      "name": "android-missing-device",
+      "reason": "Android stays pending without a physical device measurement.",
+      "input": {
+        "surface": "android",
+        "coldStarts": [],
+        "warmStarts": []
+      },
+      "expected": {
+        "status": "pending",
+        "reason": "missing device measurement"
+      }
+    },
+    {
+      "name": "ios-missing-device",
+      "reason": "iOS stays pending without a physical device measurement.",
+      "input": {
+        "surface": "ios",
+        "coldStarts": [],
+        "warmStarts": []
+      },
+      "expected": {
+        "status": "pending",
+        "reason": "missing device measurement"
+      }
+    },
+    {
+      "name": "failing-startup-trace",
+      "reason": "A healthy profile whose cold p95 exceeds the startup limit is a failing trace and holds.",
+      "input": {
+        "surface": "expo",
+        "coldStarts": [90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 420, 430],
+        "warmStarts": [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 50],
+        "capturedOutput": false,
+        "audibleGap": "clock-only",
+        "limits": {
+          "startupP95Ms": 200,
+          "seekP95Ms": 80,
+          "stallCount": 0
+        }
+      },
+      "expected": {
+        "status": "hold",
+        "reason": "startup p95 exceeds limit"
+      }
+    }
+  ],
+  "startupDelta": {
+    "name": "enrichment-delta-within-100",
+    "reason": "Matched enrichment-on p95 within 100 ms of enrichment-off accepts the proposed delta.",
+    "enrichmentOff": [90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 120],
+    "enrichmentOn": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 130],
+    "expected": {
+      "status": "accept",
+      "deltaMs": 10
+    }
+  }
+}
