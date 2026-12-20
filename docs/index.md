@@ -30,6 +30,8 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 
 - [Playback event fixtures](features/playback-event-fixtures.md): invented stall timelines for fake-clock accounting checks.
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
+- [Listening return paths](features/listening-return-paths.md): first record, room and Back paths across screen sizes.
 - [First listen](features/first-listen.md) connects album context to the playing record.
-- [Library search journey](features/library-search-journey.md): one filtered query across grid, artists and map.
+- [Album card states](features/album-card-states.md): six-card destinations, pin, gallery and fetching matrix.
 - [PR video evidence](features/pr-video-evidence.md) covers targeted browser journeys, capture and review for #51.
+- [Library search journey](features/library-search-journey.md): one filtered query across grid, artists and map.
