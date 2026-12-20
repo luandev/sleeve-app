@@ -1,0 +1,1 @@
+{"type":"added","summary":"Add synthetic queue-generation fixtures for late loads, Stop and stale callbacks.","diagram":"docs/features/queue-generations.md"}
