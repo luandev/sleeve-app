@@ -21,6 +21,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Semantic role contrast](features/semantic-role-contrast.md): current Action, panel, note and focus pairs with a contrast fixture.
 - [Interface discovery](features/design-discovery.md): established decisions, purposeful component mapping and validation backlog.
 - [Themeable token/motion proposal](features/token-motion-system.md): theme resolution, tunable interaction recipes and panel choreography.
+- [Reduced-motion policy fixtures](features/motion-policy.md): invented startup, sheet cancellation and stale callback examples.
 
 - [Manual installation](deployment.md): generic operator guidance, with no deployment targets or machine-specific evidence.
 
