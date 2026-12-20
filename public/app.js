@@ -12,6 +12,7 @@ import {GenreAtlas} from './genre-atlas.js';
 import {atmosphereDefaults} from './defaults.js';
 import {artworkBudget} from './artwork-budget.js';
 import {createQueueSession} from './queue-session.js';
+import {playbackMeasure} from './playback-measure.js';
 const $=id=>document.getElementById(id), audio=$('audio');
 const status=message=>$('status').textContent=message;
 let slots={A:factory(),B:{...factory(),intensity:.35,smoothing:.65}},slot='A';
@@ -37,6 +38,8 @@ function acceptAnalysis(frame){
    engine?.inject({uv:[.5+Math.cos(angle)*.3,.5+Math.sin(angle)*.3],delta:[Math.cos(angle+Math.PI/2)*strength,Math.sin(angle+Math.PI/2)*strength]});}
  }
 }
+function renderDiagnostics(){const snap=playbackMeasure.snapshot();$('diagnosticSummary').textContent=`${snap.events.length} of ${snap.limit} redacted events · stall ${snap.stalledMs} ms · first byte ${snap.unknown.firstByte}`;}
+playbackMeasure.subscribe(renderDiagnostics);renderDiagnostics();$('clearDiagnostics').onclick=()=>playbackMeasure.clear();
 const playback=new BrowserPlayback(audio,{
  getVolume:()=>Number($('volume').value),onFrame:acceptAnalysis,onStatus:message=>{$('analysisMode').textContent=message;},
  actions:{play:()=>{playback.declarePlayback();void audio.play().catch(()=>status('Press Play to resume playback.'));},pause:()=>audio.pause(),previoustrack:()=> $('previous').click(),nexttrack:()=> $('next').click(),seekto:event=>{if(Number.isFinite(event.seekTime))audio.currentTime=event.seekTime;}}
@@ -97,7 +100,7 @@ function artwork(thumb,genres=[],source='none'){
 
 function queue(){const root=$('queue');root.replaceChildren();$('queueCount').textContent=tracks.length;tracks.forEach((t,i)=>{const b=document.createElement('button');b.setAttribute('aria-current',String(i===trackIndex));if(i===trackIndex)b.classList.add('selected');const name=document.createElement('span');name.textContent=String(i+1).padStart(2,'0')+'  '+t.title;const time=document.createElement('span');time.textContent=fmt(t.duration/1000);b.append(name,time);b.onclick=()=>playTrack(i);root.append(b);});}
 async function playTrack(index){
- if(!tracks[index]||queueSession.snapshot().state==='stopped')return;const version=++loadVersion;queueSession.play();trackIndex=index;curator.follow(index);const t=tracks[index];nextRoom.start(t);audio.pause();audio.src=t.local||'/api/stream/'+t.id;audio.load();$('title').textContent=t.title;$('artist').textContent=t.artist||'Local audio';$('album').textContent=t.album||'';$('origin').textContent=t.local?'LOCAL FILE':'PLEX LIBRARY';artwork(t.thumb,[...(t.genres||[]),...(t.styles||[])],t.genreSource);resetAnalysis();queue();
+ if(!tracks[index]||queueSession.snapshot().state==='stopped')return;const version=++loadVersion;queueSession.play();trackIndex=index;curator.follow(index);const t=tracks[index];nextRoom.start(t);audio.pause();playbackMeasure.record({type:'request'});audio.src=t.local||'/api/stream/'+t.id;audio.load();$('title').textContent=t.title;$('artist').textContent=t.artist||'Local audio';$('album').textContent=t.album||'';$('origin').textContent=t.local?'LOCAL FILE':'PLEX LIBRARY';artwork(t.thumb,[...(t.genres||[]),...(t.styles||[])],t.genreSource);resetAnalysis();queue();
  try{playback.declarePlayback();playback.setMetadata({title:t.title,artist:t.artist||'Local audio',album:t.album||''});await audio.play();if(version===loadVersion)status('Playing in this browser');}catch(e){if(version===loadVersion&&e.name!=='AbortError')status('Playback could not start. Try another track or a browser-supported audio file.');}
 }
 function stopPlayback(){

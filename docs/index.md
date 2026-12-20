@@ -41,6 +41,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 
 - [Playback event fixtures](features/playback-event-fixtures.md): invented stall timelines for fake-clock accounting checks.
 - [Playback ratio fixtures](features/playback-ratio.md): invented stall duration and ratio from fake time.
+- [Playback measurement](features/playback-measure.md): local startup, stall and handoff diagnostics without listening identity.
 - [Queue generation fixtures](features/queue-generations.md): invented late-load, Stop and stale-callback examples.
 - [Queue cancellation](features/queue-cancellation.md): generation identity, Stop and bounded successor retention on both adapters.
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.

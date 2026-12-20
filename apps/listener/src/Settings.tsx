@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import {
   View,
   Text,
@@ -18,12 +18,18 @@ import {
   Route,
 } from "./Preferences";
 import { usePlayer } from "./Player";
+import { playbackMeasure } from "./playback-measure.mjs";
 import { AudioMeters } from "./AudioMeters";
 import { Action, tokens } from "./design";
 import { Range, Select, Toggle, ui } from "./controls";
 export function Settings() {
   const prefs = usePreferences();
   const p = usePlayer();
+  const diagnostics = useSyncExternalStore(
+    playbackMeasure.subscribe,
+    playbackMeasure.snapshot,
+    playbackMeasure.snapshot,
+  );
   const { data, preset, report } = prefs;
   const o = data.options;
   const [tab, setTab] = useState("Listening"),
@@ -192,6 +198,14 @@ export function Settings() {
             label="Forget listening history"
             onPress={() => prefs.setData((d) => ({ ...d, history: [] }))}
           />
+          <Text style={ui.heading}>Playback diagnostics</Text>
+          <Text style={ui.note}>
+            Local ring of {diagnostics.events.length} of {diagnostics.limit} redacted
+            events. Stall {diagnostics.stalledMs} ms. First byte{" "}
+            {diagnostics.unknown.firstByte}. Native first byte{" "}
+            {diagnostics.unknown.nativeFirstByte}. Export stays unavailable here.
+          </Text>
+          <Action label="Clear diagnostics" onPress={() => playbackMeasure.clear()} />
         </View>
       )}
       {tab === "Atmosphere" && (
