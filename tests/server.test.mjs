@@ -111,3 +111,10 @@ test('stream responses carry a monotonic timestamp and ephemeral generation',asy
 });
 test('missing album genres fall back to artist tags with explicit provenance',async()=>{const r=await fetch(url+'/api/albums/90/look');assert.deepEqual(await r.json(),{genres:['Power Metal'],moods:[],styles:[],source:'artist'});});
 test('proxy and mutation boundaries are closed',async()=>{assert.equal((await fetch(url+'/api/art?path=http://example.com')).status,400);assert.equal((await fetch(url+'/api/albums?section=oops')).status,400);assert.equal((await fetch(url+'/api/sections',{method:'POST'})).status,405);assert.equal((await fetch(url+'/private/config.json')).status,404);const code=await new Promise((resolve,reject)=>{const req=http.get(url+'/api/health',{headers:{Host:'attacker.example'}},res=>{res.resume();resolve(res.statusCode);});req.on('error',reject);});assert.equal(code,403);});
+test('metadata route stays read-only and does not fetch while lookup is disabled',async()=>{
+ const disabled=await(await fetch(url+'/api/metadata?source=musicbrainz-core&field=local-metadata&release=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee')).json();
+ assert.equal(disabled.status,'unavailable');
+ assert.equal(disabled.reason,'provider-disabled');
+ assert.equal((await fetch(url+'/api/metadata?source=musicbrainz-core&field=local-metadata&release=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',{method:'POST'})).status,405);
+ assert.equal((await fetch(url+'/api/metadata?url=https://example.com')).status,200);
+});
