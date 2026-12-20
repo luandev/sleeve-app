@@ -22,4 +22,4 @@ Web journeys and API contracts are the development baseline. Android compilation
 
 ## Ownership
 
-This document owns build/test/publication policy. [Deployment](../deployment.md) owns generic operator guidance. [The roadmap](../../plan.md) owns milestone scope. Hardware inventory, private hostnames, addresses, filesystem layouts, operational logs and deployment history stay outside this repository. Keep published metadata and retained artifacts subject to the same portability and privacy review.
+This document owns build/test/publication policy. [Solo-developer and agent rules](solo-agent-rules.md) own the protected-main merge gate. [Deployment](../deployment.md) owns generic operator guidance. [The roadmap](../../plan.md) owns milestone scope. Hardware inventory, private hostnames, addresses, filesystem layouts, operational logs and deployment history stay outside this repository. Keep published metadata and retained artifacts subject to the same portability and privacy review.
