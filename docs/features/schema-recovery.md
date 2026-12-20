@@ -15,7 +15,7 @@ flowchart TD
 
 ## Scope
 
-The fixture file is `tests/fixtures/schema-recovery.json`. The check is `node --test tests/schema-recovery.test.mjs`. Snapshots stay in memory. The check hashes the invented inputs before and after each replay and requires those hashes to stay unchanged. Database implementation stays in #72.
+The fixture file is `tests/fixtures/schema-recovery.json`. The check is `node --test tests/schema-recovery.test.mjs`. Snapshots stay in memory. The check hashes the invented inputs before and after each replay and requires those hashes to stay unchanged. Database implementation stays in #72. The production store is the [evidence store](evidence-store.md).
 
 ## Limits
 

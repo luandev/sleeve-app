@@ -1,0 +1,1 @@
+{"type":"added","summary":"Persist versioned card evidence with crash recovery, correction durability and backup refusal.","diagram":"docs/features/evidence-store.md"}
