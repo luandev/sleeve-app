@@ -1,5 +1,7 @@
 # Sleeve documentation
 
+- [Listening room redesign](features/listening-room-redesign.md) maps hardware components, responsive navigation, audio and immersive mode to v1.0.
+
 - [Delivery plan](../plan.md): album-first vision, sequencing and release gates.
 - [Listening room delivery sequence](features/listening-delivery.md) links the milestone audit, album research, playback, design system and UI/UX reviews.
 - [v1.0 release gates and ordered issue queue](v1-release.md) maps direct prerequisites and junior task selection.
