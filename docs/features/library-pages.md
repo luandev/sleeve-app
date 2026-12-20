@@ -37,4 +37,4 @@ Run `node --test tests/library-pages.test.mjs tests/server.test.mjs tests/catalo
 
 ## Limits
 
-Physical-device browsing is unverified. Artist grouping covers loaded library pages. Trail suggestions cover unfiltered loaded pages. Refresh recovery for a changed library stays with [#56](https://github.com/luandev/sleeve-app/issues/56).
+Physical-device browsing is unverified. Artist grouping covers loaded library pages. Trail suggestions cover unfiltered loaded pages. Refresh recovery for a changed library stays with [#56](https://github.com/luandev/sleeve-app/issues/56). Invented missing-row cases are in [missing album fixtures](missing-album.md).
