@@ -19,6 +19,7 @@ flowchart TD
   J[40 journey inventory and 41 prototype evidence] --> Roles[13 visual decisions and 79 role mapping]
   Roles --> Theme[42 typed resolver and platform adapters]
   J --> Fixtures[83 fixture gallery]
+  Fixtures --> Cases[116 gallery case fixtures]
   Theme --> Action[81 accessible Action]
   Fixtures --> Action
   J --> Stage[82 RecordStage and TrackRow]
