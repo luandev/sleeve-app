@@ -58,7 +58,7 @@ A nested swipe trap is not allowed. Outer card changes use named buttons. Thumbn
 | Pause rotation | Pause cards | Pause cards | Automatic card changes stop. Transport Pause remains a separate song action. |
 | Explicit resume | Resume cards | Resume cards | Only this action restarts optional rotation. |
 | Gallery zoom | Open image, then zoom | Enlarged image | The gallery overlay opens. Playback continues. |
-| Keyboard-only gallery exit | Escape, Close gallery, or platform Back | The thumbnail or Open image control that opened the gallery | The gallery closes. Focus returns to the opener. The card stays Artwork. |
+| Keyboard-only gallery exit | Escape, Close gallery, or platform Back | The thumbnail or Open image control that opened the gallery | The gallery closes. Focus returns to the opener. The card stays Artwork. Nested examples: [focus return fixtures](focus-return.md). |
 | New track | Song ends, Next song, or track row | Current card heading, with the new track named | The pinned or current card type refreshes its subject. |
 | Album change | Choose another album | Album heading, or the pinned card heading with the new album named | Loading starts for the new subject. |
 | Unavailable destination | Open a missing or restricted card | That card heading | Access stays. The heading remains. The gap is explained. Play is not started. |
