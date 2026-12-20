@@ -111,6 +111,28 @@ test('stream responses carry a monotonic timestamp and ephemeral generation',asy
 });
 test('missing album genres fall back to artist tags with explicit provenance',async()=>{const r=await fetch(url+'/api/albums/90/look');assert.deepEqual(await r.json(),{genres:['Power Metal'],moods:[],styles:[],source:'artist'});});
 test('proxy and mutation boundaries are closed',async()=>{assert.equal((await fetch(url+'/api/art?path=http://example.com')).status,400);assert.equal((await fetch(url+'/api/albums?section=oops')).status,400);assert.equal((await fetch(url+'/api/sections',{method:'POST'})).status,405);assert.equal((await fetch(url+'/private/config.json')).status,404);const code=await new Promise((resolve,reject)=>{const req=http.get(url+'/api/health',{headers:{Host:'attacker.example'}},res=>{res.resume();resolve(res.statusCode);});req.on('error',reject);});assert.equal(code,403);});
+test('card status stays read-only, returns ETag and answers 304',async()=>{
+  const first=await fetch(url+'/api/card-status?album=95');
+  assert.equal(first.status,200);
+  const body=await first.json();
+  assert.equal(body.albumId,'95');
+  assert.equal(body.schemaVersion,1);
+  assert.equal(body.eligible,5);
+  assert.ok(body.etag);
+  assert.equal(first.headers.get('etag'),body.etag);
+  const cached=await fetch(url+'/api/card-status?album=95',{headers:{'If-None-Match':body.etag}});
+  assert.equal(cached.status,304);
+  assert.equal((await fetch(url+'/api/card-status?album=95&version=2')).status,409);
+  assert.equal((await fetch(url+'/api/card-status?album=95&url=https://example.com')).status,400);
+  assert.equal((await fetch(url+'/api/card-status?album=95',{method:'POST'})).status,405);
+  assert.equal(body.identity.libraryAlbumId,'95');
+  assert.equal(body.identity.decision,'abstain');
+  const track=await fetch(url+'/api/card-status?album=95&track=12');
+  assert.equal(track.status,200);
+  const trackBody=await track.json();
+  assert.equal(trackBody.trackId,'12');
+  assert.equal((await fetch(url+'/api/card-status?album=95&track=bad id')).status,400);
+});
 test('metadata route stays read-only and does not fetch while lookup is disabled',async()=>{
  const disabled=await(await fetch(url+'/api/metadata?source=musicbrainz-core&field=local-metadata&release=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee')).json();
  assert.equal(disabled.status,'unavailable');

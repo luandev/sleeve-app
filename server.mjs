@@ -2,6 +2,7 @@ import {loadContextStore,contextResponse} from './context/store.mjs';
 import {openEvidenceStoreSafe} from './context/evidence-store.mjs';
 import {createLibraryStore,clampPageSize,normalizeQuery} from './context/library-pages.mjs';
 import {createProviderLayer} from './context/metadata-provider.mjs';
+import {createCardStatusStore, SCHEMA_VERSION as CARD_STATUS_VERSION} from './context/card-status.mjs';
 import {attachIdleTimeout,createStreamDelivery} from './stream-delivery.mjs';
 import http from 'node:http';
 import {readFile,mkdir,writeFile,rename} from 'node:fs/promises';
@@ -32,6 +33,8 @@ const genreCache=new Map();
 const contextStore=await loadContextStore(process.env.SLEEVE_FACTS_FILE);
 const libraryStore=createLibraryStore();
 const providers=createProviderLayer({allowLive:process.env.SLEEVE_PROVIDER_LOOKUP==='enabled',optOut:process.env.SLEEVE_PROVIDER_OPTOUT==='1'});
+const cardStatus=createCardStatusStore();
+export {cardStatus};
 const host=process.env.HOST||'127.0.0.1';
 const allowedHosts=new Set(['127.0.0.1','localhost','[::1]',...(process.env.ALLOWED_HOSTS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)]);
 const dataDir=process.env.DATA_DIR;
@@ -117,6 +120,32 @@ export const server=http.createServer(async(req,res)=>{
         body.on('end',finish);body.on('close',finish);body.on('error',()=>{finish();res.destroy();});
         body.pipe(res);return;
       }catch(error){streamDelivery.release(reader);throw error;}
+    }
+    if(url.pathname==='/api/card-status') {
+      const allowed=new Set(['album','track','version']);
+      if([...url.searchParams.keys()].some(key=>!allowed.has(key)))return send(res,400,{error:'Invalid status request'});
+      const album=url.searchParams.get('album')||'';
+      const track=url.searchParams.get('track');
+      const version=url.searchParams.get('version');
+      if(version!=null && Number(version)!==CARD_STATUS_VERSION)return send(res,409,{error:'Wrong status version'});
+      let snapshot;
+      try{
+        const evidenceRows=evidenceStore.available&&typeof evidenceStore.listBySubjectId==='function'?evidenceStore.listBySubjectId(album):[];
+        snapshot=cardStatus.get(album,track,{
+          artworkReady:false,
+          providersDisabled:process.env.SLEEVE_PROVIDER_LOOKUP!=='enabled'||process.env.SLEEVE_PROVIDER_OPTOUT==='1',
+          evidenceRows,
+          identity:{decision:'abstain',mappingRevision:1}
+        });
+      }catch{
+        return send(res,400,{error:'Invalid status request'});
+      }
+      const etag=snapshot.etag;
+      res.setHeader('ETag',etag);
+      res.setHeader('Cache-Control','private, max-age=0, must-revalidate');
+      if(req.headers['if-none-match']===etag){res.writeHead(304);return res.end();}
+      res.writeHead(200,{'Content-Type':'application/json'});
+      return res.end(req.method==='HEAD'?undefined:JSON.stringify(snapshot));
     }
     if(url.pathname==='/api/metadata') {
       const source=url.searchParams.get('source')||'';

@@ -4,10 +4,14 @@ import {
   createEditionCorrection,
   libraryFromAlbum
 } from './edition-correction.js';
+import {createStatusSession} from './card-status.js';
 
 const button = document.getElementById('notesButton');
 const panel = document.getElementById('recordNotes');
 let generation = 0;
+let statusSession = null;
+let statusTimer = null;
+let statusPoll = null;
 
 function add(tag,text) {
   const el = document.createElement(tag);
@@ -15,8 +19,27 @@ function add(tag,text) {
   panel.append(el);
   return el;
 }
+function stopStatus() {
+  if (statusSession) statusSession.dispose();
+  statusSession = null;
+  statusPoll = null;
+  if (statusTimer) clearTimeout(statusTimer);
+  statusTimer = null;
+}
+document.addEventListener('visibilitychange', () => {
+  if (!statusSession || !statusPoll) return;
+  if (document.hidden) {
+    statusSession.setVisible(false);
+    if (statusTimer) clearTimeout(statusTimer);
+    statusTimer = null;
+  } else {
+    statusSession.setVisible(true);
+    void statusPoll();
+  }
+});
 function close() {
   generation++;
+  stopStatus();
   panel.hidden = true;
   panel.replaceChildren();
   button.textContent = 'Open sleeve';
@@ -100,6 +123,43 @@ export function bindRecord(album,tracks) {
       };
     }
     add('p', 'Keyboard return · Inspect editions');
+    const cardStatus = add('p', 'Checking card status…');
+    cardStatus.setAttribute('aria-live', 'polite');
+    stopStatus();
+    const session = createStatusSession();
+    statusSession = session;
+    session.select(album.id);
+    let statusEtag = null;
+    const pollStatus = async () => {
+      if (version !== generation) return;
+      if (document.hidden) {
+        session.setVisible(false);
+        return;
+      }
+      session.setVisible(true);
+      try {
+        const headers = statusEtag ? {'If-None-Match': statusEtag} : {};
+        const res = await fetch('/api/card-status?album=' + encodeURIComponent(album.id), {
+          headers,
+          signal: AbortSignal.timeout(10000)
+        });
+        if (version !== generation) return;
+        if (res.status === 304) session.acceptNotModified();
+        else if (!res.ok) throw Error();
+        else {
+          statusEtag = res.headers.get('ETag') || statusEtag;
+          const body = await res.json();
+          const accepted = session.accept({...body, generation: session.generation()});
+          if (accepted.accepted && accepted.announce && accepted.spoken) cardStatus.textContent = accepted.spoken;
+        }
+        const delay = session.nextPollMs();
+        if (delay != null) statusTimer = setTimeout(() => void pollStatus(), delay);
+      } catch {
+        if (version === generation) cardStatus.textContent = 'Card status unavailable';
+      }
+    };
+    statusPoll = pollStatus;
+    void pollStatus();
     if (dismissed) {
       add('button','Show suggested credits').onclick=()=>{dismissed=false;close();button.click()};
       return;
