@@ -1,0 +1,73 @@
+{
+  "revision": "gallery-1",
+  "cases": [
+    {
+      "name": "seed-accepted",
+      "reason": "A fixed synthetic seed is accepted without a live service.",
+      "expected": {
+        "accepted": true,
+        "network": false,
+        "clockMs": 0,
+        "theme": "dark",
+        "viewport": "compact"
+      }
+    },
+    {
+      "name": "theme-and-viewport-change",
+      "reason": "The same seed can switch theme and viewport.",
+      "input": {
+        "theme": "light",
+        "viewport": "wide"
+      },
+      "expected": {
+        "theme": "light",
+        "viewport": "wide"
+      }
+    },
+    {
+      "name": "reset-restores-start",
+      "reason": "Reset returns the starting theme, viewport and motion flag.",
+      "expected": {
+        "theme": "dark",
+        "viewport": "compact",
+        "reducedMotion": false,
+        "focus": "gallery-reset"
+      }
+    },
+    {
+      "name": "live-dependency-rejected",
+      "reason": "A live library URL is rejected before motion work starts.",
+      "input": {
+        "thumb": "https://example.invalid/cover.jpg"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "name": "missing-case-rejected",
+      "reason": "Removing the empty case is rejected.",
+      "input": {
+        "caseName": "empty"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "name": "named-examples-keep-labels-and-focus",
+      "reason": "Named examples keep roles, labels, focus order and no clipping.",
+      "expected": {
+        "focusOrder": [
+          "Reset gallery",
+          "Play Amber",
+          "Browse records",
+          "Inspect Shared Light, disc 1",
+          "Play Shared Light, disc 2",
+          "Retry Amber"
+        ],
+        "clip": false
+      }
+    }
+  ]
+}
