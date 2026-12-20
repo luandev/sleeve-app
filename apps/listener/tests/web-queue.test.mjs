@@ -80,6 +80,18 @@ test("buffering incoming audio does not fade away the outgoing record", () => {
   assert.equal(queue.blend.elapsed, previous);
   queue.destroy();
 });
+test("successor prefetch waits until the current clock can advance", () => {
+  const queue = new WebQueue();
+  queue.add("slow-current");
+  queue.media.readyState = 1;
+  const created = AudioStub.created.length;
+  queue.add("slow-next");
+  assert.equal(AudioStub.created.length, created);
+  queue.media.readyState = 3;
+  queue.tick();
+  assert.equal(AudioStub.created.length, created + 1);
+  queue.destroy();
+});
 test("a buffered successor starts its overlap near the outgoing track end", () => {
   const queue = new WebQueue();
   queue.add("g");

@@ -29,4 +29,4 @@ Replay `tests/fixtures/playback-events.json` and compare incident counts and dur
 
 ## Limits
 
-These measurements do not prove audible continuity, a healthy-stream threshold or physical-device readiness. Budget decisions stay in [playback budgets](playback-budgets.md). The synthetic cold and warm replay is the recorded local baseline. Native first-byte and live library timings remain unknown. Byte-range and slow-read contract cases stay in [stream range fixtures](stream-ranges.md). Parent #69 stays open.
+These measurements do not prove audible continuity, a healthy-stream threshold or physical-device readiness. Budget decisions stay in [playback budgets](playback-budgets.md). The synthetic cold and warm replay is the recorded local baseline. Native first-byte and live library timings remain unknown. Byte-range and slow-read contract cases stay in [stream range fixtures](stream-ranges.md). Production delivery lives in [stream delivery](stream-delivery.md). Parent #69 stays open.

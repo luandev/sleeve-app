@@ -1,6 +1,6 @@
 # Playback budgets
 
-Decision record for [#112](https://github.com/luandev/sleeve-app/issues/112). Measurement stays in [playback measurement](playback-measure.md). The album plan in [album cards](album-cards.md) owns the proposed healthy-profile tolerance that this baseline decides. Parent [#71](https://github.com/luandev/sleeve-app/issues/71) stays open.
+Decision record for [#112](https://github.com/luandev/sleeve-app/issues/112). Measurement stays in [playback measurement](playback-measure.md). The album plan in [album cards](album-cards.md) owns the proposed healthy-profile tolerance that this baseline decides. Parent [#71](https://github.com/luandev/sleeve-app/issues/71) stays open. Delivery tuning lives in [stream delivery](stream-delivery.md).
 
 ```mermaid
 flowchart TD
