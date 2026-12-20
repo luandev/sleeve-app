@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useRef } from "react";
-import { AccessibilityInfo, AppState, StyleSheet, View } from "react-native";
+import { AppState, StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { Album } from "../api";
 import { fluidHTML } from "./generated";
 import { usePreferences } from "../Preferences";
+import { useMotionPolicy } from "../MotionPolicy";
 import { useLook } from "./useLook";
 export type AtmosphereProps = {
   active: boolean;
@@ -14,22 +15,16 @@ export function Atmosphere({ active, album, trackId }: AtmosphereProps) {
   const ref = useRef<WebView<object>>(null);
   const payload = useLook(album, trackId);
   const { setReport } = usePreferences();
+  const { reduced } = useMotionPolicy();
   useEffect(() => {
     ref.current?.postMessage(payload);
   }, [payload]);
-  const [visible, setVisible] = useState(AppState.currentState === "active"),
-    [reduced, setReduced] = useState(true);
+  const [visible, setVisible] = useState(AppState.currentState === "active");
   useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
-    const motion = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReduced,
-    );
     const state = AppState.addEventListener("change", (s) =>
       setVisible(s === "active"),
     );
     return () => {
-      motion.remove();
       state.remove();
     };
   }, []);
