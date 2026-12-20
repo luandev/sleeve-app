@@ -29,7 +29,7 @@ The listening room has no six-card carousel, named card picker, card pin, Lyrics
 | Artwork | album | Release cover, back, inserts and booklet for the current album | Zooming art does not change the song. |
 | Info | album or selected track | Album facts, or one inspected track's credits | Inspecting another track does not play it. |
 | Lyrics | playing track | Current recording and nearby permitted lines | Manual reading does not seek. Seek stays on the transport. |
-| Files | stream | Original file, delivered stream and known device output for the current track | File facts never claim bit-perfect output or start playback. |
+| Files | stream | Original file, delivered stream and known device output for the current track | File facts never claim bit-perfect output or start playback. Synthetic examples: [file facts fixtures](file-facts-fixtures.md). |
 | Summary | album, playing track or artist at release | One attributed item tied to this album, song or artist | Summary rotation does not change the queue. |
 
 Album opens first. A pin remembers the card type, not an old record. When the playing track or album changes, the pinned type stays and the subject refreshes.

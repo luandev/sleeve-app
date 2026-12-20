@@ -28,6 +28,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Cache event fixtures](features/cache-event-fixtures.md): invented lease, revision and restart examples.
 - [Card status fixtures](features/card-status-fixtures.md): invented fetching-status copy for eligible album cards.
 - [Lyrics cue fixtures](features/lyrics-cues-fixtures.md): invented timed syllables for seek and manual follow.
+- [File facts fixtures](features/file-facts-fixtures.md): invented source, delivery and output facts for multi-part tracks.
 - [Album biography vision](features/album-biography.md): long-term human-history direction, deferred while facts provide the design basis.
 - [Source discovery register](research/music-data-sources.md) and [three-album pilot](research/pilots/album-biography-pilot-2026-12-18.md): provider/reuse research and measured lookup gaps.
 

@@ -1,0 +1,393 @@
+{
+  "units": {
+    "duration": "ms",
+    "sampleRate": "Hz",
+    "bitDepth": "bit",
+    "bitrate": "kbps",
+    "channels": "count",
+    "size": "byte"
+  },
+  "cases": [
+    {
+      "name": "select-part-b",
+      "reason": "Selecting part B returns only B facts and clears part A.",
+      "input": {
+        "track": "trk-amber-1",
+        "previousPart": "part-a",
+        "selectedPart": "part-b",
+        "selectedStream": "stream-b1",
+        "parts": [
+          {
+            "id": "part-a",
+            "container": "flac",
+            "codec": "flac",
+            "durationMs": 180000,
+            "sampleRateHz": 44100,
+            "bitDepth": 16,
+            "bitrateKbps": 900,
+            "bitrateType": "cbr",
+            "channels": 2,
+            "sizeBytes": 20000000,
+            "streams": [{"id": "stream-a1", "codec": "flac"}]
+          },
+          {
+            "id": "part-b",
+            "container": "mp4",
+            "codec": "aac",
+            "durationMs": 181000,
+            "sampleRateHz": 48000,
+            "bitDepth": null,
+            "bitrateKbps": 256,
+            "bitrateType": "cbr",
+            "channels": 2,
+            "sizeBytes": 5800000,
+            "streams": [{"id": "stream-b1", "codec": "aac"}]
+          }
+        ],
+        "delivery": {"codec": null, "mime": null, "route": null},
+        "output": {"route": null, "capability": null}
+      },
+      "expected": {
+        "part": "part-b",
+        "source": {
+          "container": "mp4",
+          "codec": "aac",
+          "durationMs": 181000,
+          "sampleRateHz": 48000,
+          "bitDepth": null,
+          "bitrateKbps": 256,
+          "bitrateType": "cbr",
+          "channels": 2,
+          "sizeBytes": 5800000
+        },
+        "delivery": {"codec": null, "mime": null, "route": null},
+        "output": {"route": null, "capability": null, "bitPerfect": null},
+        "previousCleared": true
+      }
+    },
+    {
+      "name": "two-audio-streams",
+      "reason": "The selected audio stream supplies the codec, not the first unrelated stream.",
+      "input": {
+        "track": "trk-amber-1",
+        "previousPart": null,
+        "selectedPart": "part-a",
+        "selectedStream": "stream-a2",
+        "parts": [
+          {
+            "id": "part-a",
+            "container": "mkv",
+            "codec": "aac",
+            "durationMs": 180000,
+            "sampleRateHz": 48000,
+            "bitDepth": null,
+            "bitrateKbps": 192,
+            "bitrateType": "cbr",
+            "channels": 2,
+            "sizeBytes": 4300000,
+            "streams": [
+              {"id": "stream-a1", "codec": "mp3"},
+              {"id": "stream-a2", "codec": "aac"}
+            ]
+          }
+        ],
+        "delivery": {"codec": "aac", "mime": "audio/mp4", "route": null},
+        "output": {"route": null, "capability": null}
+      },
+      "expected": {
+        "part": "part-a",
+        "source": {
+          "container": "mkv",
+          "codec": "aac",
+          "durationMs": 180000,
+          "sampleRateHz": 48000,
+          "bitDepth": null,
+          "bitrateKbps": 192,
+          "bitrateType": "cbr",
+          "channels": 2,
+          "sizeBytes": 4300000
+        },
+        "delivery": {"codec": "aac", "mime": "audio/mp4", "route": null},
+        "output": {"route": null, "capability": null, "bitPerfect": null},
+        "previousCleared": false
+      }
+    },
+    {
+      "name": "missing-bit-depth",
+      "reason": "A missing source bit depth stays empty and is not invented.",
+      "input": {
+        "track": "trk-amber-1",
+        "previousPart": null,
+        "selectedPart": "part-a",
+        "selectedStream": "stream-a1",
+        "parts": [
+          {
+            "id": "part-a",
+            "container": "flac",
+            "codec": "flac",
+            "durationMs": 180000,
+            "sampleRateHz": 96000,
+            "bitDepth": null,
+            "bitrateKbps": 2100,
+            "bitrateType": "vbr",
+            "channels": 2,
+            "sizeBytes": 47000000,
+            "streams": [{"id": "stream-a1", "codec": "flac"}]
+          }
+        ],
+        "delivery": {"codec": null, "mime": null, "route": null},
+        "output": {"route": null, "capability": null}
+      },
+      "expected": {
+        "part": "part-a",
+        "source": {
+          "container": "flac",
+          "codec": "flac",
+          "durationMs": 180000,
+          "sampleRateHz": 96000,
+          "bitDepth": null,
+          "bitrateKbps": 2100,
+          "bitrateType": "vbr",
+          "channels": 2,
+          "sizeBytes": 47000000
+        },
+        "delivery": {"codec": null, "mime": null, "route": null},
+        "output": {"route": null, "capability": null, "bitPerfect": null},
+        "previousCleared": false
+      }
+    },
+    {
+      "name": "variable-bitrate",
+      "reason": "Variable bitrate keeps the kbps unit and the vbr type.",
+      "input": {
+        "track": "trk-amber-1",
+        "previousPart": null,
+        "selectedPart": "part-a",
+        "selectedStream": "stream-a1",
+        "parts": [
+          {
+            "id": "part-a",
+            "container": "mp3",
+            "codec": "mp3",
+            "durationMs": 180000,
+            "sampleRateHz": 44100,
+            "bitDepth": null,
+            "bitrateKbps": 245,
+            "bitrateType": "vbr",
+            "channels": 2,
+            "sizeBytes": 5500000,
+            "streams": [{"id": "stream-a1", "codec": "mp3"}]
+          }
+        ],
+        "delivery": {"codec": "mp3", "mime": "audio/mpeg", "route": "direct"},
+        "output": {"route": null, "capability": null}
+      },
+      "expected": {
+        "part": "part-a",
+        "source": {
+          "container": "mp3",
+          "codec": "mp3",
+          "durationMs": 180000,
+          "sampleRateHz": 44100,
+          "bitDepth": null,
+          "bitrateKbps": 245,
+          "bitrateType": "vbr",
+          "channels": 2,
+          "sizeBytes": 5500000
+        },
+        "delivery": {"codec": "mp3", "mime": "audio/mpeg", "route": "direct"},
+        "output": {"route": null, "capability": null, "bitPerfect": null},
+        "previousCleared": false
+      }
+    },
+    {
+      "name": "unknown-playback-route",
+      "reason": "An unknown playback route stays empty and does not inherit the source codec.",
+      "input": {
+        "track": "trk-amber-1",
+        "previousPart": null,
+        "selectedPart": "part-a",
+        "selectedStream": "stream-a1",
+        "parts": [
+          {
+            "id": "part-a",
+            "container": "flac",
+            "codec": "flac",
+            "durationMs": 180000,
+            "sampleRateHz": 44100,
+            "bitDepth": 16,
+            "bitrateKbps": 900,
+            "bitrateType": "cbr",
+            "channels": 2,
+            "sizeBytes": 20000000,
+            "streams": [{"id": "stream-a1", "codec": "flac"}]
+          }
+        ],
+        "delivery": {"codec": "flac", "mime": "audio/flac", "route": null},
+        "output": {"route": null, "capability": null}
+      },
+      "expected": {
+        "part": "part-a",
+        "source": {
+          "container": "flac",
+          "codec": "flac",
+          "durationMs": 180000,
+          "sampleRateHz": 44100,
+          "bitDepth": 16,
+          "bitrateKbps": 900,
+          "bitrateType": "cbr",
+          "channels": 2,
+          "sizeBytes": 20000000
+        },
+        "delivery": {"codec": "flac", "mime": "audio/flac", "route": null},
+        "output": {"route": null, "capability": null, "bitPerfect": null},
+        "previousCleared": false
+      }
+    },
+    {
+      "name": "distinct-codecs",
+      "reason": "Source FLAC and delivered AAC stay separate, with explicit units.",
+      "input": {
+        "track": "trk-amber-1",
+        "previousPart": null,
+        "selectedPart": "part-a",
+        "selectedStream": "stream-a1",
+        "parts": [
+          {
+            "id": "part-a",
+            "container": "flac",
+            "codec": "flac",
+            "durationMs": 180000,
+            "sampleRateHz": 44100,
+            "bitDepth": 16,
+            "bitrateKbps": 900,
+            "bitrateType": "cbr",
+            "channels": 2,
+            "sizeBytes": 20000000,
+            "streams": [{"id": "stream-a1", "codec": "flac"}]
+          }
+        ],
+        "delivery": {"codec": "aac", "mime": "audio/mp4", "route": "transcode"},
+        "output": {"route": null, "capability": null}
+      },
+      "expected": {
+        "part": "part-a",
+        "source": {
+          "container": "flac",
+          "codec": "flac",
+          "durationMs": 180000,
+          "sampleRateHz": 44100,
+          "bitDepth": 16,
+          "bitrateKbps": 900,
+          "bitrateType": "cbr",
+          "channels": 2,
+          "sizeBytes": 20000000
+        },
+        "delivery": {"codec": "aac", "mime": "audio/mp4", "route": "transcode"},
+        "output": {"route": null, "capability": null, "bitPerfect": null},
+        "previousCleared": false
+      }
+    },
+    {
+      "name": "flac-not-bit-perfect",
+      "reason": "FLAC at the source never implies a known bit-perfect output.",
+      "input": {
+        "track": "trk-amber-1",
+        "previousPart": null,
+        "selectedPart": "part-a",
+        "selectedStream": "stream-a1",
+        "parts": [
+          {
+            "id": "part-a",
+            "container": "flac",
+            "codec": "flac",
+            "durationMs": 180000,
+            "sampleRateHz": 44100,
+            "bitDepth": 24,
+            "bitrateKbps": 1400,
+            "bitrateType": "cbr",
+            "channels": 2,
+            "sizeBytes": 31000000,
+            "streams": [{"id": "stream-a1", "codec": "flac"}]
+          }
+        ],
+        "delivery": {"codec": "flac", "mime": "audio/flac", "route": "direct"},
+        "output": {"route": null, "capability": null}
+      },
+      "expected": {
+        "part": "part-a",
+        "source": {
+          "container": "flac",
+          "codec": "flac",
+          "durationMs": 180000,
+          "sampleRateHz": 44100,
+          "bitDepth": 24,
+          "bitrateKbps": 1400,
+          "bitrateType": "cbr",
+          "channels": 2,
+          "sizeBytes": 31000000
+        },
+        "delivery": {"codec": "flac", "mime": "audio/flac", "route": "direct"},
+        "output": {"route": null, "capability": null, "bitPerfect": null},
+        "previousCleared": false
+      }
+    },
+    {
+      "name": "unknown-delivery-empty",
+      "reason": "Unknown delivery values stay empty and do not copy the source codec.",
+      "input": {
+        "track": "trk-amber-1",
+        "previousPart": "part-a",
+        "selectedPart": "part-b",
+        "selectedStream": "stream-b1",
+        "parts": [
+          {
+            "id": "part-a",
+            "container": "flac",
+            "codec": "flac",
+            "durationMs": 180000,
+            "sampleRateHz": 44100,
+            "bitDepth": 16,
+            "bitrateKbps": 900,
+            "bitrateType": "cbr",
+            "channels": 2,
+            "sizeBytes": 20000000,
+            "streams": [{"id": "stream-a1", "codec": "flac"}]
+          },
+          {
+            "id": "part-b",
+            "container": "mp4",
+            "codec": "aac",
+            "durationMs": 181000,
+            "sampleRateHz": 48000,
+            "bitDepth": null,
+            "bitrateKbps": 256,
+            "bitrateType": "cbr",
+            "channels": 2,
+            "sizeBytes": 5800000,
+            "streams": [{"id": "stream-b1", "codec": "aac"}]
+          }
+        ],
+        "delivery": {"codec": null, "mime": null, "route": null},
+        "output": {"route": null, "capability": null}
+      },
+      "expected": {
+        "part": "part-b",
+        "source": {
+          "container": "mp4",
+          "codec": "aac",
+          "durationMs": 181000,
+          "sampleRateHz": 48000,
+          "bitDepth": null,
+          "bitrateKbps": 256,
+          "bitrateType": "cbr",
+          "channels": 2,
+          "sizeBytes": 5800000
+        },
+        "delivery": {"codec": null, "mime": null, "route": null},
+        "output": {"route": null, "capability": null, "bitPerfect": null},
+        "previousCleared": true
+      }
+    }
+  ]
+}
