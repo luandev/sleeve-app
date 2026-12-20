@@ -29,6 +29,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Gallery case fixtures](features/gallery-cases.md): invented Action and TrackRow states for the later fixture gallery.
 - [Fixture gallery](features/fixture-gallery.md): opt-in synthetic gallery for Action, RecordStage, TrackRow and status examples.
 - [Visual scene fixtures](features/visual-scenes.md): deterministic compact and wide screenshot scenes and timestamp masks.
+- [Visual regression checks](features/visual-regression.md): reviewed compact and wide gallery frames with clipped-label and focus diffs.
 - [Themeable token/motion proposal](features/token-motion-system.md): theme resolution, tunable interaction recipes and panel choreography.
 - [Reduced-motion policy fixtures](features/motion-policy.md): invented startup, sheet cancellation and stale callback examples.
 - [Live reduced-motion policy](features/live-motion-policy.md): shared still startup, live cancel and readable content.

@@ -38,15 +38,19 @@ export function Action({
   selected?: boolean;
 }) {
   const { reduced } = useMotionPolicy();
+  const [focused, setFocused] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled, selected }}
       disabled={disabled}
       onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         styles.button,
         primary && styles.primary,
+        focused && styles.focused,
         {
           opacity: disabled ? 0.4 : pressed ? 0.72 : 1,
           transform: [{ scale: pressed && !reduced ? 0.98 : 1 }],
@@ -104,5 +108,9 @@ const styles = StyleSheet.create({
   primary: {
     backgroundColor: tokens.color.accent,
     borderColor: tokens.color.accent,
+  },
+  focused: {
+    borderColor: tokens.color.focus,
+    borderWidth: 2,
   },
 });
