@@ -7,7 +7,6 @@ import {
   Modal,
   StyleSheet,
   useWindowDimensions,
-  AccessibilityInfo,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Action, tokens } from "./design";
@@ -24,6 +23,7 @@ import { BudgetedImage } from "./BudgetedImage";
 import { artworkBudget } from "./artwork-budget.mjs";
 import { albumPicks } from "./trail.mjs";
 import { Atmosphere } from "./visual/Atmosphere";
+import { useMotionPolicy } from "./MotionPolicy";
 function tracksSafe(entries: { track: { id: string } }[]) {
   return entries.map((entry) => ({ id: entry.track.id }));
 }
@@ -31,11 +31,11 @@ export function ListeningRoom() {
   const p = usePlayer();
   const prefs = usePreferences();
   const catalog = useCatalog();
+  const { reduced } = useMotionPolicy();
   const { width } = useWindowDimensions();
   const wide = width >= 1000;
   const [sheet, setSheet] = useState(""),
-    [immersive, setImmersive] = useState(false),
-    [reduced, setReduced] = useState(true);
+    [immersive, setImmersive] = useState(false);
   const [libraryFilters, setLibraryFilters] = useState<LibraryFilters>(defaultLibraryFilters);
   const attempted = useRef("");
   const current = p.current;
@@ -48,14 +48,6 @@ export function ListeningRoom() {
       artworkBudget.retainQueue(current.album.id, tracksSafe(entries));
     }
   }, [current, entries]);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
-    const sub = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReduced,
-    );
-    return () => sub.remove();
-  }, []);
   const picks = albumPicks(catalog.albums, p.entries, p.current?.album);
   const next = p.entries
     .slice(p.status.currentIndex + 1)

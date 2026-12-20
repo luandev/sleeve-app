@@ -19,7 +19,7 @@ flowchart LR
 
 The listening room has no six-card carousel, named card picker, card pin, Lyrics destination or nested artwork gallery. After a record loads, the room shows the cover, album, artist, year, track count and current track. For a library record, `Open sleeve` expands local library notes and suggested album credits. `Close sleeve` collapses that panel. Local records skip `Open sleeve`. Transport `‹ Previous` and `Next ›` change the song. Pressing a track row plays that track. Choosing another album loads a new queue.
 
-`RecordNotes` remounts when the album id changes. A late credit response for the previous album is ignored because the effect cleanup sets `active` to false. Player `load` also drops a stale album response when a newer generation starts. Sheet motion uses `animationType` `none` when reduced motion is on. The room starts with reduced motion assumed until the platform preference resolves.
+`RecordNotes` remounts when the album id changes. A late credit response for the previous album is ignored because the effect cleanup sets `active` to false. Player `load` also drops a stale album response when a newer generation starts. Sheet motion uses `animationType` `none` when reduced motion is on. The room starts with reduced motion assumed until the shared live policy resolves.
 
 ## Destinations and subjects
 

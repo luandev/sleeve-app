@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, StyleSheet, View } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { StyleSheet, View } from "react-native";
 import type { AtmosphereProps } from "./Atmosphere";
 import { usePreferences } from "../Preferences";
+import { useMotionPolicy } from "../MotionPolicy";
 import { usePlayer } from "../Player";
 import { useLook } from "./useLook";
 export function Atmosphere({ active, album, trackId }: AtmosphereProps) {
-  const [reduced, setReduced] = useState(true);
+  const { reduced } = useMotionPolicy();
   const ref = useRef<HTMLIFrameElement>(null);
   const payload = useLook(album, trackId);
   const { setReport } = usePreferences();
@@ -49,14 +50,6 @@ export function Atmosphere({ active, album, trackId }: AtmosphereProps) {
   const send = () =>
     ref.current?.contentWindow?.postMessage(payload, window.location.origin);
   useEffect(send, [payload]);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
-    const sub = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReduced,
-    );
-    return () => sub.remove();
-  }, []);
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {active && !reduced && (
