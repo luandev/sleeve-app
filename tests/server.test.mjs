@@ -1,6 +1,7 @@
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+let libraryDown=false;
 const catalog=[
  {type:'album',ratingKey:'95',title:'Record',year:1999,originallyAvailableAt:'1999-09-13'},
  {type:'album',ratingKey:'205',title:'Amber Ledger',grandparentTitle:'North Relay'},
@@ -13,6 +14,7 @@ const mock=http.createServer((req,res)=>{
  assert.equal(req.headers['x-plex-token'],'test-secret');
  if(req.url==='/library/parts/42/file.flac'){res.writeHead(206,{'Content-Type':'audio/flac','Content-Range':'bytes 0-3/12','Accept-Ranges':'bytes'});res.end('fLaC');return;}
  res.setHeader('Content-Type','application/json');
+ if(libraryDown){res.writeHead(503);res.end('{}');return;}
  if(req.url.startsWith('/library/sections/3/all?')){
   const url=new URL(req.url,'http://plex');
   const start=Number(url.searchParams.get('X-Plex-Container-Start')||0);
@@ -51,6 +53,30 @@ test('library pages stay bounded and recover repeated titles without duplicates'
  const filtered=await(await fetch(url+'/api/albums?section=3&q=amber&size=2')).json();
  assert.equal(filtered.total,5);
  assert.deepEqual(filtered.items.map(album=>album.id),['201','202']);
+});
+test('refresh recovers a same-timestamp deletion and addition without duplicate pages',async()=>{
+ const first=await(await fetch(url+'/api/albums?section=3&q=amber&size=2')).json();
+ const removed=catalog.findIndex(album=>album.ratingKey==='202');
+ const [gone]=catalog.splice(removed,1);
+ catalog.push({type:'album',ratingKey:'206',title:'Amber Ledger',grandparentTitle:'West Relay'});
+ const stale=await fetch(url+'/api/albums?section=3&q=amber&size=2&cursor='+encodeURIComponent(first.nextCursor));
+ assert.equal(stale.status,409);
+ const refreshed=await(await fetch(url+'/api/albums?section=3&q=amber&size=2&refresh=1')).json();
+ const second=await(await fetch(url+'/api/albums?section=3&q=amber&size=2&cursor='+encodeURIComponent(refreshed.nextCursor))).json();
+ const third=await(await fetch(url+'/api/albums?section=3&q=amber&size=2&cursor='+encodeURIComponent(second.nextCursor))).json();
+ const ids=[...refreshed.items,...second.items,...third.items].map(album=>album.id);
+ assert.equal(ids.includes('202'),false);
+ assert.equal(ids.includes('206'),true);
+ assert.equal(new Set(ids).size,ids.length);
+ catalog.splice(catalog.findIndex(album=>album.ratingKey==='206'),1);
+ catalog.splice(removed,0,gone);
+});
+test('library unavailable keeps the read-only albums route closed to writes',async()=>{
+ libraryDown=true;
+ const failed=await fetch(url+'/api/albums?section=3&refresh=1');
+ libraryDown=false;
+ assert.equal(failed.status,502);
+ assert.equal((await fetch(url+'/api/albums?section=3',{method:'POST'})).status,405);
 });
 test('stale or invalid library cursors require restart and return no page',async()=>{
  const first=await(await fetch(url+'/api/albums?section=3&size=2')).json();

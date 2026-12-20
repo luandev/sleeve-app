@@ -148,6 +148,7 @@ test('listener loads one page at a time and can cancel the previous query', {ski
   assert.match(catalog, /trailAlbums/);
   assert.doesNotMatch(catalog, /while \(active\)/);
   assert.match(library, /Load more records/);
+  assert.match(library, /Refresh library/);
   assert.match(library, /Gathering your records/);
   assert.match(library, /No records match these filters/);
   assert.match(room, /albumPicks\(catalog\.trailAlbums/);

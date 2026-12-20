@@ -62,12 +62,13 @@ export const server=http.createServer(async(req,res)=>{
       const q=normalizeQuery(url.searchParams.get('q')||'');
       const cursor=url.searchParams.get('cursor');
       const pageSize=clampPageSize(url.searchParams.get('size')||36);
+      const refresh=url.searchParams.get('refresh')==='1';
       const abort=new AbortController();
       const onClose=()=>{if(!res.writableEnded)abort.abort();};
       req.on('close',onClose);
       try{
         const page=await libraryStore.page({
-          section:id,query:q,cursor,start,pageSize,signal:abort.signal,
+          section:id,query:q,cursor,start,pageSize,signal:abort.signal,refresh,
           fetchPage:async(plexStart,size,signal)=>{
             const p=new URLSearchParams({type:'9',sort:'artist.titleSort:asc,album.titleSort:asc','X-Plex-Container-Start':String(plexStart),'X-Plex-Container-Size':String(size)});
             if(q)p.set('title',q);
@@ -76,8 +77,8 @@ export const server=http.createServer(async(req,res)=>{
           }
         });
         if(page.cancelled||abort.signal.aborted){if(!res.writableEnded&&!res.destroyed)return send(res,499,{error:'Library query cancelled'});return;}
-        if(page.restartRequired)return send(res,409,{error:'Library cursor expired',restartRequired:true,items:[],total:page.total,nextCursor:null,snapshot:null});
-        return send(res,200,{items:page.items,total:page.total,pageSize:page.pageSize,loaded:page.loaded,partial:page.partial,nextCursor:page.nextCursor,snapshot:page.snapshot,restartRequired:false});
+        if(page.restartRequired)return send(res,409,{error:'Library cursor expired',restartRequired:true,items:[],total:page.total,nextCursor:null,snapshot:null,generation:page.generation});
+        return send(res,200,{items:page.items,total:page.total,pageSize:page.pageSize,loaded:page.loaded,partial:page.partial,nextCursor:page.nextCursor,snapshot:page.snapshot,restartRequired:false,generation:page.generation});
       }catch(error){if(abort.signal.aborted){if(!res.writableEnded&&!res.destroyed)return send(res,499,{error:'Library query cancelled'});return;}throw error;}
       finally{req.off('close',onClose);}
     }
