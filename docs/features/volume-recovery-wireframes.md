@@ -120,6 +120,6 @@ Observed: compact transport has no Volume in the tab order. Volume is reached th
 
 ## Limits
 
-This spike does not implement transport, volume, mute, EQ or recovery. Compact layout, physical remote, device-level mixing, interruption and codec measurement remain unverified. Parent [#62](https://github.com/luandev/sleeve-app/issues/62) stays open. Handoff is to [#46](https://github.com/luandev/sleeve-app/issues/46) and [#47](https://github.com/luandev/sleeve-app/issues/47).
+This spike does not implement transport, volume, mute, EQ or recovery. Compact layout, physical remote, device-level mixing, interruption and codec measurement remain unverified. The resettable level walkthrough is the [listening prototype](listening-prototype.md). Handoff is to [#46](https://github.com/luandev/sleeve-app/issues/46) and [#47](https://github.com/luandev/sleeve-app/issues/47).
 
 The local check is `node --test tests/volume-recovery-wireframes.test.mjs`. A full checkout reads this document plus `Transport.tsx`, `Settings.tsx`, `controls.tsx` and `SliderControl.web.tsx`. The browser-image verify stage omits `docs/` and listener TSX, so that reduced tree skips those source checks.
