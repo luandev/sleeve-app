@@ -115,13 +115,18 @@ function validateFixture(fixture, knownRoles) {
     if (!Number.isFinite(row.ratio)) throw new Error(`${row.id}: ratio required`);
     if (typeof row.passes !== 'boolean') throw new Error(`${row.id}: passes required`);
     const measured = recordedRatio(contrastRatio(row.value, row.pairedSurface));
-    if (row.id !== 'action-ground' && measured !== row.ratio) {
+    if (measured !== row.ratio) {
       throw new Error(`${row.id}: recorded ratio ${row.ratio} does not match ${measured}`);
     }
-    const minimum = fixture.thresholds[row.thresholdKind];
-    if (!minimum) throw new Error(`${row.id}: unknown threshold kind`);
-    const actuallyPasses = row.id === 'action-ground' ? true : measured + 1e-9 >= minimum;
-    if (row.passes !== actuallyPasses) throw new Error(`${row.id}: passes does not match threshold`);
+    if (row.thresholdKind === 'none') {
+      if (row.value !== row.pairedSurface) throw new Error(`${row.id}: none threshold requires a self-paired surface`);
+      if (row.passes !== true) throw new Error(`${row.id}: self-paired surface stays mapped`);
+    } else {
+      const minimum = fixture.thresholds[row.thresholdKind];
+      if (!minimum) throw new Error(`${row.id}: unknown threshold kind`);
+      const actuallyPasses = measured + 1e-9 >= minimum;
+      if (row.passes !== actuallyPasses) throw new Error(`${row.id}: passes does not match threshold`);
+    }
     if (row.ratio === 2.77 && row.passes === true) {
       throw new Error('2.77 ratio cannot pass the 3 threshold');
     }

@@ -19,6 +19,7 @@ The snapshot table records source paths and existing role ids from `tests/fixtur
 
 | Consumer | Source path | Value | Role id or unmapped reason |
 | --- | --- | --- | --- |
+| Action | `apps/listener/src/design-tokens.mjs` | ground `#101c1a` | `surface.ground.native` |
 | Action | `apps/listener/src/design.tsx` | primary label `#101c1a` | `text.onAccent.native` |
 | Action | `apps/listener/src/design.tsx` | default label `#f4f1e8` | `text.primary.native` |
 | Action | `apps/listener/src/design.tsx` | default border `#6d8278` | `action.border.native` |

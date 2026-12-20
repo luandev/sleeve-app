@@ -27,10 +27,10 @@
       "pairedSurface": "#101c1a",
       "roleId": "surface.ground.native",
       "status": "mapped",
-      "thresholdKind": "control-boundary",
+      "thresholdKind": "none",
       "ratio": 1,
       "passes": true,
-      "reason": "ground is the paired surface"
+      "reason": "ground is the paired surface, not a contrast pair"
     },
     {
       "id": "action-primary-label",
