@@ -51,6 +51,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Browser fault fixtures](features/browser-faults.md): invented timeout, missing-stream and pause-during-retry examples.
 - [Browser listening journeys](features/browser-journeys.md): synthetic double-run journeys, stream recovery and sanitized failure evidence.
 - [Card status fixtures](features/card-status-fixtures.md): invented fetching-status copy for eligible album cards.
+- [Card status](features/card-status.md): per-card availability, fetching status and late-reply refusal.
 - [Lyrics cue fixtures](features/lyrics-cues-fixtures.md): invented timed syllables for seek and manual follow.
 - [File facts fixtures](features/file-facts-fixtures.md): invented source, delivery and output facts for multi-part tracks.
 - [Album biography vision](features/album-biography.md): long-term human-history direction, deferred while facts provide the design basis.

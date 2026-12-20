@@ -5,6 +5,7 @@ import {ui} from "./controls";
 import {api, Album, Track} from "./api";
 import {Credit, creditHeading, listeningNotes, recordNotes} from "./record-notes.mjs";
 import {EditionCorrection} from "./EditionCorrection";
+import {CardStatus} from "./CardStatus";
 
 export function RecordNotes({album,tracks}:{album:Album;tracks:Track[]}) {
   const [open,setOpen] = useState(false);
@@ -30,6 +31,7 @@ export function RecordNotes({album,tracks}:{album:Album;tracks:Track[]}) {
     {open && <View style={ui.panel}>
       <Text style={ui.heading}>In your library</Text>
       {listeningNotes(tracks).map(line=><Text key={line} style={ui.note}>{line}</Text>)}
+      <CardStatus albumId={album.id} />
       <EditionCorrection album={album} tracks={tracks} />
       {!hidden && <Text accessibilityLiveRegion="polite" style={ui.note}>{message}</Text>}
       {!hidden && credits.map((c,i)=><View key={i}>
