@@ -11,7 +11,7 @@
       "consumer": "Action primary label",
       "pairedSurface": "action.primary.fill.native",
       "fallback": "#101c1a",
-      "source": "apps/listener/src/design.tsx"
+      "source": "apps/listener/src/design-tokens.mjs"
     },
     {
       "id": "action.primary.fill.native",
@@ -23,7 +23,7 @@
       "consumer": "Action primary fill",
       "pairedSurface": "surface.ground.native",
       "fallback": "#deebbd",
-      "source": "apps/listener/src/design.tsx"
+      "source": "apps/listener/src/design-tokens.mjs"
     },
     {
       "id": "text.primary.native",
@@ -35,7 +35,7 @@
       "consumer": "Action default label and listening title",
       "pairedSurface": "surface.ground.native",
       "fallback": "#f4f1e8",
-      "source": "apps/listener/src/design.tsx"
+      "source": "apps/listener/src/design-tokens.mjs"
     },
     {
       "id": "text.note.native",
@@ -47,7 +47,7 @@
       "consumer": "ui.note",
       "pairedSurface": "surface.panel.native",
       "fallback": "#bec8c0",
-      "source": "apps/listener/src/design.tsx"
+      "source": "apps/listener/src/design-tokens.mjs"
     },
     {
       "id": "surface.ground.native",
@@ -59,7 +59,7 @@
       "consumer": "ListeningRoom root",
       "pairedSurface": "surface.ground.native",
       "fallback": "#101c1a",
-      "source": "apps/listener/src/design.tsx"
+      "source": "apps/listener/src/design-tokens.mjs"
     },
     {
       "id": "surface.panel.native",
@@ -79,11 +79,11 @@
       "alias": "action.border",
       "platform": "native",
       "light": null,
-      "dark": "#52645b",
+      "dark": "#6d8278",
       "consumer": "Action default border",
       "pairedSurface": "surface.ground.native",
-      "fallback": "#52645b",
-      "source": "apps/listener/src/design.tsx"
+      "fallback": "#6d8278",
+      "source": "apps/listener/src/design-tokens.mjs"
     },
     {
       "id": "focus.ring.native",
@@ -95,7 +95,7 @@
       "consumer": "Action focus outline",
       "pairedSurface": "surface.ground.native",
       "fallback": "unavailable",
-      "source": "apps/listener/src/design.tsx"
+      "source": "apps/listener/src/design-tokens.mjs"
     },
     {
       "id": "action.selected.native",
@@ -107,7 +107,7 @@
       "consumer": "Action selected accessibility state",
       "pairedSurface": "surface.ground.native",
       "fallback": "unavailable",
-      "source": "apps/listener/src/design.tsx"
+      "source": "apps/listener/src/design-tokens.mjs"
     },
     {
       "id": "text.onAccent.web",
@@ -228,8 +228,8 @@
     {
       "id": "native-action-border",
       "pair": "action.border.native on surface.ground.native",
-      "ratio": 2.77,
-      "note": "The current Action border is below 3:1. Production styles stay unchanged until review."
+      "ratio": 4.25,
+      "note": "The earlier Action border #52645b was 2.77:1. The tested replacement #6d8278 is adopted."
     },
     {
       "id": "native-focus-unavailable",
