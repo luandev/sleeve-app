@@ -33,4 +33,6 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Listening return paths](features/listening-return-paths.md): first record, room and Back paths across screen sizes.
 - [Volume and recovery wireframes](features/volume-recovery-wireframes.md): compact and wide volume paths plus retry-then-pause.
 - [First listen](features/first-listen.md) connects album context to the playing record.
+- [Album card states](features/album-card-states.md): six-card destinations, pin, gallery and fetching matrix.
 - [PR video evidence](features/pr-video-evidence.md) covers targeted browser journeys, capture and review for #51.
+- [Library search journey](features/library-search-journey.md): one filtered query across grid, artists and map.

@@ -2,7 +2,7 @@
 
 Wireframes for [#87](https://github.com/luandev/sleeve-app/issues/87). This prototypes quick volume, precise listening controls and interruption recovery for [#62](https://github.com/luandev/sleeve-app/issues/62). The inventory inputs are `apps/listener/src/Transport.tsx`, `apps/listener/src/Settings.tsx`, `apps/listener/src/controls.tsx` and `apps/listener/src/SliderControl.web.tsx`. Capability truth stays with [#46](https://github.com/luandev/sleeve-app/issues/46). The production panel stays with [#47](https://github.com/luandev/sleeve-app/issues/47). Recovery measurement stays with [#52](https://github.com/luandev/sleeve-app/issues/52) and [#70](https://github.com/luandev/sleeve-app/issues/70). Transport and volume stay unchanged.
 
-Observed notes come from that source on `main` at `e6e3b8d`. Proposed notes are the later compact and wide paths. No browser journey, native compilation or physical-device measurement is claimed here.
+Observed notes come from that source on `main` at `8c76915`. Proposed notes are the later compact and wide paths. No browser journey, native compilation or physical-device measurement is claimed here.
 
 ```mermaid
 flowchart LR

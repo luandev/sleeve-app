@@ -2,7 +2,7 @@
 
 **Discovery in progress · 19 December 2026 · [#69](https://github.com/luandev/sleeve-app/issues/69)**
 
-Target the actual listening room and selected library record. On main at 0458057, the context API serves a small curated corpus. PR [#68](https://github.com/luandev/sleeve-app/issues/68) adds an on-demand preview. The following design supersedes the button when ready. It does not assume the PR has merged, that a production provider exists or that buffering has a known cause.
+Target the actual listening room and selected library record. On main at 0458057, the context API serves a small curated corpus. PR [#68](https://github.com/luandev/sleeve-app/issues/68) adds an on-demand preview. The following design supersedes the button when ready. It does not assume the PR has merged, that a production provider exists or that buffering has a known cause. The junior interaction matrix for destinations, pin, gallery and fetching is [album card states](album-card-states.md).
 
 ## Listener experience
 
