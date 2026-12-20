@@ -1,0 +1,110 @@
+{
+  "pageSize": 2,
+  "sortKey": "title",
+  "albums": [
+    {"id": "album-amber-c", "title": "Amber Ledger", "artist": "Copper Ensemble"},
+    {"id": "album-amber-a", "title": "Amber Ledger", "artist": "Copper Ensemble"},
+    {"id": "album-amber-e", "title": "Amber Ledger", "artist": "North Relay"},
+    {"id": "album-amber-b", "title": "Amber Ledger", "artist": "Copper Ensemble"},
+    {"id": "album-amber-d", "title": "Amber Ledger", "artist": "North Relay"}
+  ],
+  "cases": [
+    {
+      "name": "three-pages-recover-five-once",
+      "reason": "Equal titles sort by stable id and three pages recover all five exactly once.",
+      "input": {
+        "snapshot": "snap-1",
+        "requests": [
+          {"cursor": null},
+          {"cursor": "snap-1:album-amber-b"},
+          {"cursor": "snap-1:album-amber-d"}
+        ]
+      },
+      "expected": {
+        "pages": [
+          ["album-amber-a", "album-amber-b"],
+          ["album-amber-c", "album-amber-d"],
+          ["album-amber-e"]
+        ],
+        "recovered": ["album-amber-a", "album-amber-b", "album-amber-c", "album-amber-d", "album-amber-e"],
+        "restartRequired": false
+      }
+    },
+    {
+      "name": "insert-expires-cursor",
+      "reason": "Insert one row between requests and expire the cursor. Require an explicit restart with no silent loss.",
+      "input": {
+        "snapshot": "snap-1",
+        "requests": [
+          {"cursor": null},
+          {"insert": {"id": "album-amber-aa", "title": "Amber Ledger", "artist": "Copper Ensemble"}},
+          {"cursor": "snap-1:album-amber-b"}
+        ]
+      },
+      "expected": {
+        "pages": [
+          ["album-amber-a", "album-amber-b"]
+        ],
+        "recovered": ["album-amber-a", "album-amber-b"],
+        "restartRequired": true,
+        "expiredCursor": "snap-1:album-amber-b"
+      }
+    },
+    {
+      "name": "stable-snapshot-after-insert",
+      "reason": "A stable snapshot keeps the original five after an insert and loses none of them.",
+      "input": {
+        "snapshot": "snap-1",
+        "stableSnapshot": true,
+        "requests": [
+          {"cursor": null},
+          {"insert": {"id": "album-amber-aa", "title": "Amber Ledger", "artist": "Copper Ensemble"}},
+          {"cursor": "snap-1:album-amber-b"},
+          {"cursor": "snap-1:album-amber-d"}
+        ]
+      },
+      "expected": {
+        "pages": [
+          ["album-amber-a", "album-amber-b"],
+          ["album-amber-c", "album-amber-d"],
+          ["album-amber-e"]
+        ],
+        "recovered": ["album-amber-a", "album-amber-b", "album-amber-c", "album-amber-d", "album-amber-e"],
+        "restartRequired": false
+      }
+    },
+    {
+      "name": "invalid-cursor",
+      "reason": "An invalid cursor requires an explicit restart and returns no page.",
+      "input": {
+        "snapshot": "snap-1",
+        "requests": [
+          {"cursor": "snap-1:missing-album"}
+        ]
+      },
+      "expected": {
+        "pages": [],
+        "recovered": [],
+        "restartRequired": true,
+        "expiredCursor": "snap-1:missing-album"
+      }
+    },
+    {
+      "name": "cancelled-query",
+      "reason": "A cancelled query returns no page and does not invent albums.",
+      "input": {
+        "snapshot": "snap-1",
+        "cancelled": true,
+        "requests": [
+          {"cursor": null}
+        ]
+      },
+      "expected": {
+        "pages": [],
+        "recovered": [],
+        "restartRequired": false,
+        "cancelled": true
+      }
+    }
+  ]
+}
