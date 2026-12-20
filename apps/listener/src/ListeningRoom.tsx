@@ -30,13 +30,13 @@ function tracksSafe(entries: { track: { id: string } }[]) {
 export function ListeningRoom() {
   const p = usePlayer();
   const prefs = usePreferences();
-  const catalog = useCatalog();
   const { reduced } = useMotionPolicy();
   const { width } = useWindowDimensions();
   const wide = width >= 1000;
   const [sheet, setSheet] = useState(""),
     [immersive, setImmersive] = useState(false);
   const [libraryFilters, setLibraryFilters] = useState<LibraryFilters>(defaultLibraryFilters);
+  const catalog = useCatalog(libraryFilters.query);
   const attempted = useRef("");
   const current = p.current;
   const entries = p.entries;
@@ -48,7 +48,7 @@ export function ListeningRoom() {
       artworkBudget.retainQueue(current.album.id, tracksSafe(entries));
     }
   }, [current, entries]);
-  const picks = albumPicks(catalog.albums, p.entries, p.current?.album);
+  const picks = albumPicks(catalog.trailAlbums, p.entries, p.current?.album);
   const next = p.entries
     .slice(p.status.currentIndex + 1)
     .find((e) => e.album.id !== p.current?.album.id)?.album;

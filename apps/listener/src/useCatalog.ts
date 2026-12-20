@@ -1,19 +1,137 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Album, api } from "./api";
-export function useCatalog() {
+import { mergeAlbumPages } from "./catalog.mjs";
+
+type AlbumPage = {
+  items: Album[];
+  total: number;
+  nextCursor?: string | null;
+  restartRequired?: boolean;
+  partial?: boolean;
+};
+
+type PageState = {
+  albums: Album[];
+  total: number;
+  nextCursor: string | null;
+};
+
+const emptyPage = (): PageState => ({ albums: [], total: 0, nextCursor: null });
+
+export function useCatalog(query = "") {
   const [sections, setSections] = useState<{ id: string; title: string }[]>([]),
     [section, setSection] = useState(""),
-    [albums, setAlbums] = useState<Album[]>([]),
-    [total, setTotal] = useState(0),
+    [browse, setBrowse] = useState<PageState>(emptyPage),
+    [search, setSearch] = useState<PageState>(emptyPage),
     [loading, setLoading] = useState(false),
+    [searchLoading, setSearchLoading] = useState(false),
     [error, setError] = useState("");
+  const request = useRef({ browse: 0, search: 0 });
+  const abort = useRef<{
+    browse: AbortController | null;
+    search: AbortController | null;
+  }>({ browse: null, search: null });
+  const searching = Boolean(query.trim());
   const changeSection = useCallback((id: string) => {
     setLoading(true);
     setError("");
-    setAlbums([]);
-    setTotal(0);
+    setBrowse(emptyPage());
+    setSearch(emptyPage());
     setSection(id);
   }, []);
+  const loadPage = useCallback(
+    async (
+      kind: "browse" | "search",
+      q: string,
+      cursor: string | null,
+      replace: boolean,
+    ) => {
+      if (!section) return;
+      abort.current[kind]?.abort();
+      const controller = new AbortController();
+      abort.current[kind] = controller;
+      const token = ++request.current[kind];
+      const setPage = kind === "browse" ? setBrowse : setSearch;
+      const setKindLoading =
+        kind === "browse" ? setLoading : setSearchLoading;
+      await Promise.resolve();
+      if (token !== request.current[kind] || controller.signal.aborted) return;
+      setKindLoading(true);
+      setError("");
+      if (replace) setPage(emptyPage());
+      const read = async (next: string | null) => {
+        const params = new URLSearchParams({ section, q });
+        if (next) params.set("cursor", next);
+        return api<AlbumPage>("/api/albums?" + params.toString(), {
+          signal: controller.signal,
+        });
+      };
+      try {
+        let page = await read(cursor);
+        if (token !== request.current[kind]) return;
+        let replacePage = replace;
+        if (page.restartRequired || (cursor && !page.items.length && page.total === 0)) {
+          page = await read(null);
+          replacePage = true;
+        }
+        if (token !== request.current[kind]) return;
+        setPage((current) => ({
+          albums: replacePage
+            ? page.items
+            : mergeAlbumPages(current.albums, page.items),
+          total: page.total,
+          nextCursor: page.nextCursor || null,
+        }));
+      } catch (e) {
+        if (controller.signal.aborted || token !== request.current[kind]) return;
+        if (String(e).includes("409") && cursor) {
+          try {
+            const page = await read(null);
+            if (token !== request.current[kind]) return;
+            setPage({
+              albums: page.items,
+              total: page.total,
+              nextCursor: page.nextCursor || null,
+            });
+            return;
+          } catch (restartError) {
+            if (controller.signal.aborted || token !== request.current[kind])
+              return;
+            setError(String(restartError));
+            return;
+          }
+        }
+        setError(String(e));
+      } finally {
+        if (token === request.current[kind]) setKindLoading(false);
+      }
+    },
+    [section],
+  );
+  const loadBrowse = useCallback(
+    (cursor: string | null, replace: boolean) =>
+      loadPage("browse", "", cursor, replace),
+    [loadPage],
+  );
+  const loadSearch = useCallback(
+    (cursor: string | null, replace: boolean) =>
+      loadPage("search", query, cursor, replace),
+    [loadPage, query],
+  );
+  const loadMore = useCallback(() => {
+    const cursor = searching ? search.nextCursor : browse.nextCursor;
+    const busy = searching ? searchLoading : loading;
+    if (!cursor || busy) return;
+    void loadPage(searching ? "search" : "browse", searching ? query : "", cursor, false);
+  }, [
+    loadPage,
+    query,
+    searching,
+    search.nextCursor,
+    browse.nextCursor,
+    searchLoading,
+    loading,
+  ]);
   useEffect(() => {
     let active = true;
     api<{ id: string; title: string }[]>("/api/sections")
@@ -33,39 +151,48 @@ export function useCatalog() {
   }, [changeSection]);
   useEffect(() => {
     if (!section) return;
-    let active = true;
-    (async () => {
-      let start = 0;
-      const collected = new Map<string, Album>();
-      try {
-        while (active) {
-          const page = await api<{ items: Album[]; total: number }>(
-            `/api/albums?section=${section}&start=${start}`,
-          );
-          if (!active) return;
-          for (const album of page.items) collected.set(album.id, album);
-          setAlbums([...collected.values()]);
-          setTotal(page.total);
-          start += page.items.length;
-          if (!page.items.length || start >= page.total) break;
-        }
-      } catch (e) {
-        if (active) setError(String(e));
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
+    const timer = setTimeout(() => {
+      void loadBrowse(null, true);
+    }, 0);
+    const pending = abort.current;
     return () => {
-      active = false;
+      clearTimeout(timer);
+      pending.browse?.abort();
     };
-  }, [section]);
+  }, [section, loadBrowse]);
+  useEffect(() => {
+    if (!section) return;
+    if (!searching) {
+      const timer = setTimeout(() => {
+        abort.current.search?.abort();
+        setSearch(emptyPage());
+        setSearchLoading(false);
+      }, 0);
+      return () => {
+        clearTimeout(timer);
+      };
+    }
+    const timer = setTimeout(() => {
+      void loadSearch(null, true);
+    }, 0);
+    const pending = abort.current;
+    return () => {
+      clearTimeout(timer);
+      pending.search?.abort();
+    };
+  }, [section, query, searching, loadSearch]);
+  const active = searching ? search : browse;
   return {
     sections,
     section,
     setSection: changeSection,
-    albums,
-    total,
-    loading,
+    albums: active.albums,
+    trailAlbums: browse.albums,
+    total: active.total,
+    loading: loading || (searching && searchLoading),
     error,
+    nextCursor: active.nextCursor,
+    hasMore: Boolean(active.nextCursor),
+    loadMore,
   };
 }
