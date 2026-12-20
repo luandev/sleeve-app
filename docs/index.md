@@ -27,6 +27,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Facts-first album context API](features/album-facts-api.md): immediate concise-data scope, contract and implementation boundaries.
 - [Edition case fixtures](features/edition-case-fixtures.md): invented identity cases with explicit abstentions.
 - [Cache event fixtures](features/cache-event-fixtures.md): invented lease, revision and restart examples.
+- [Channel proof fixtures](features/channel-proof.md): invented digests and channel decisions for web, native preview and stable.
 - [Card status fixtures](features/card-status-fixtures.md): invented fetching-status copy for eligible album cards.
 - [Lyrics cue fixtures](features/lyrics-cues-fixtures.md): invented timed syllables for seek and manual follow.
 - [File facts fixtures](features/file-facts-fixtures.md): invented source, delivery and output facts for multi-part tracks.

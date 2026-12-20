@@ -1,0 +1,199 @@
+{
+  "artifact": {
+    "channel": "web",
+    "sourceRevision": "rev-amber-1",
+    "digest": "sha256:amber-web-1",
+    "buildId": "build-amber-1"
+  },
+  "cases": [
+    {
+      "name": "web-success-native-stable-pending",
+      "reason": "Web checks can pass while native install and stable physical evidence remain pending.",
+      "input": {
+        "channel": "web",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "buildId": "build-amber-1",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "evidenceBuildId": "build-amber-1",
+        "stale": false,
+        "checks": {
+          "web": "pass",
+          "compile": "pass",
+          "install": "missing",
+          "playback": "missing",
+          "physicalAndroid": "missing"
+        }
+      },
+      "expected": {
+        "web": "pass",
+        "nativePreview": "hold",
+        "stable": "hold",
+        "reason": "web-pass-native-stable-pending"
+      }
+    },
+    {
+      "name": "android-compile-without-install",
+      "reason": "An Android compile without install or playback cannot pass native preview.",
+      "input": {
+        "channel": "native-preview",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "buildId": "build-amber-1",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "evidenceBuildId": "build-amber-1",
+        "stale": false,
+        "checks": {
+          "web": "pass",
+          "compile": "pass",
+          "install": "missing",
+          "playback": "missing",
+          "physicalAndroid": "missing"
+        }
+      },
+      "expected": {
+        "web": "pass",
+        "nativePreview": "hold",
+        "stable": "hold",
+        "reason": "compile-is-not-install"
+      }
+    },
+    {
+      "name": "new-digest-rejects-old-evidence",
+      "reason": "A new digest cannot reuse evidence recorded for an earlier artifact.",
+      "input": {
+        "channel": "web",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-2",
+        "buildId": "build-amber-1",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "evidenceBuildId": "build-amber-1",
+        "stale": false,
+        "checks": {
+          "web": "pass",
+          "compile": "pass",
+          "install": "pass",
+          "playback": "pass",
+          "physicalAndroid": "pass"
+        }
+      },
+      "expected": {
+        "web": "hold",
+        "nativePreview": "hold",
+        "stable": "hold",
+        "reason": "digest-mismatch"
+      }
+    },
+    {
+      "name": "missing-check-holds",
+      "reason": "A missing required web check holds the web channel.",
+      "input": {
+        "channel": "web",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "buildId": "build-amber-1",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "evidenceBuildId": "build-amber-1",
+        "stale": false,
+        "checks": {
+          "web": "missing",
+          "compile": "pass",
+          "install": "missing",
+          "playback": "missing",
+          "physicalAndroid": "missing"
+        }
+      },
+      "expected": {
+        "web": "hold",
+        "nativePreview": "hold",
+        "stable": "hold",
+        "reason": "missing-check"
+      }
+    },
+    {
+      "name": "cancelled-job-holds",
+      "reason": "A cancelled web job holds the web channel.",
+      "input": {
+        "channel": "web",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "buildId": "build-amber-1",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "evidenceBuildId": "build-amber-1",
+        "stale": false,
+        "checks": {
+          "web": "cancelled",
+          "compile": "pass",
+          "install": "missing",
+          "playback": "missing",
+          "physicalAndroid": "missing"
+        }
+      },
+      "expected": {
+        "web": "hold",
+        "nativePreview": "hold",
+        "stable": "hold",
+        "reason": "cancelled-job"
+      }
+    },
+    {
+      "name": "stale-evidence-holds",
+      "reason": "Stale evidence cannot promote any channel.",
+      "input": {
+        "channel": "web",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "buildId": "build-amber-1",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "evidenceBuildId": "build-amber-1",
+        "stale": true,
+        "checks": {
+          "web": "pass",
+          "compile": "pass",
+          "install": "pass",
+          "playback": "pass",
+          "physicalAndroid": "pass"
+        }
+      },
+      "expected": {
+        "web": "hold",
+        "nativePreview": "hold",
+        "stable": "hold",
+        "reason": "stale-evidence"
+      }
+    },
+    {
+      "name": "retry-cannot-borrow-earlier-artifact",
+      "reason": "A retry with a new build id cannot borrow the earlier artifact evidence.",
+      "input": {
+        "channel": "web",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "buildId": "build-amber-2",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "evidenceBuildId": "build-amber-1",
+        "stale": false,
+        "checks": {
+          "web": "pass",
+          "compile": "pass",
+          "install": "pass",
+          "playback": "pass",
+          "physicalAndroid": "pass"
+        }
+      },
+      "expected": {
+        "web": "hold",
+        "nativePreview": "hold",
+        "stable": "hold",
+        "reason": "retry-build-mismatch"
+      }
+    }
+  ]
+}
