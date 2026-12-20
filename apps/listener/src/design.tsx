@@ -7,18 +7,22 @@ import {
   ViewStyle,
 } from "react-native";
 import { useMotionPolicy } from "./MotionPolicy";
+import { resolveTheme } from "./design-tokens.mjs";
+const resolved = resolveTheme({ theme: "dark", contrastEvidence: true });
 export const tokens = {
   color: {
-    ink: "#f4f1e8",
-    muted: "#bec8c0",
-    ground: "#101c1a",
-    panel: "#20312e",
-    accent: "#deebbd",
+    ink: resolved.color.ink,
+    muted: resolved.color.muted,
+    ground: resolved.color.ground,
+    panel: resolved.color.panel,
+    accent: resolved.color.accent,
+    border: resolved.color.border,
+    focus: resolved.color.focus,
   },
-  space: { small: 8, medium: 16, large: 24, room: 40 },
-  radius: 16,
-  motion: { feedback: 120, orientation: 220, atmosphere: 1400 },
-  target: 48,
+  space: resolved.space,
+  radius: resolved.radius,
+  motion: resolved.motion,
+  target: resolved.target,
 };
 export function Action({
   label,
@@ -92,7 +96,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 13,
     borderRadius: tokens.radius,
-    borderColor: "#52645b",
+    borderColor: tokens.color.border,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",

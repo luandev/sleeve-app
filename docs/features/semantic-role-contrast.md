@@ -1,6 +1,6 @@
 # Semantic role contrast
 
-Mapping for [#79](https://github.com/luandev/sleeve-app/issues/79). This records the current Action, panel, note and focus colors on the first listening screen. It is a design reference and a contrast fixture for [#13](https://github.com/luandev/sleeve-app/issues/13). Production styles stay unchanged. Runtime theme switching, icon redesign, private-cover screenshots and fluid pigment changes are out of scope.
+Mapping for [#79](https://github.com/luandev/sleeve-app/issues/79). This records the current Action, panel, note and focus colors on the first listening screen. It is a design reference and a contrast fixture for [#13](https://github.com/luandev/sleeve-app/issues/13). Versioned tokens and the adopted Action border replacement are recorded in [versioned design tokens](design-tokens.md). Runtime theme switching, icon redesign, private-cover screenshots and fluid pigment changes are out of scope.
 
 The current appearance is dark. Light values are unavailable, so each role falls back to the measured dark value. Alias, missing-value and cycle examples are recorded in [semantic alias and fallback fixtures](role-fallback.md). Focus and selected stay independent. Translucent panels are composited over extreme synthetic artwork before contrast is measured.
 
@@ -51,6 +51,6 @@ Checks use 4.5:1 for normal text, 3:1 for large text and 3:1 for essential contr
 
 ## Limits
 
-The native Action border `#52645b` on `#101c1a` is 2.77:1, below the 3:1 control-boundary check. Native Action has no focus outline color, and selected state has no distinct fill. The web focus outline is offset onto the adjacent surface; it is not paired with the primary fill. These findings stay recorded. Production CSS and listener styles are not restyled in this slice.
+The earlier native Action border `#52645b` on `#101c1a` was 2.77:1, below the 3:1 control-boundary check. The tested replacement `#6d8278` is recorded in [versioned design tokens](design-tokens.md). Native Action has no focus outline color, and selected state has no distinct fill. The web focus outline is offset onto the adjacent surface; it is not paired with the primary fill. These findings stay recorded.
 
 The mapping fixture is `tests/fixtures/semantic-roles.json`. The check is `node --test tests/semantic-role-contrast.test.mjs`. On a full checkout it reads `apps/listener/src/design.tsx`, `apps/listener/src/controls.tsx` and `public/style.css` to confirm the mapped dark values are still present. The browser-image verify stage copies `public/` and omits listener TSX, so that reduced tree still checks the web values and the contrast fixture. It does not import listener runtime code, switch themes, or load private artwork. Browser journeys, native compilation and physical-device focus proof are separate.

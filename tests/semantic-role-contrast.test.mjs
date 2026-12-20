@@ -206,9 +206,7 @@ test('production sources keep the mapped dark values and a deliberately unreadab
     background: 'surface.ground.native',
     kind: 'control-boundary'
   };
-  assert.throws(
-    () => assertReadable(borderPair, fixture, roles),
-    /action\.border\.native on surface\.ground\.native/
-  );
-  assert.ok(observed.ratio < 3);
+  assertReadable(borderPair, fixture, roles);
+  assert.equal(roles['action.border.native'].dark, '#6d8278');
+  assert.ok(observed.ratio >= 3);
 });
