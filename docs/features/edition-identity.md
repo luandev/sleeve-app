@@ -35,7 +35,7 @@ Confirm only when exactly one candidate carries the library release identifier a
 
 ## Confidence and withheld links
 
-Release confidence is `confirmed`, `withheld` or `conflict`. Recording confidence is reported separately for each library track. When the release is not confirmed, withhold release photos, timed lyrics and edition credits. Playback keeps the local copy.
+Release confidence is `confirmed`, `withheld` or `conflict`. Recording confidence is reported separately for each library track. When the release is not confirmed, withhold release photos, timed lyrics and edition credits. Playback keeps the local copy. Invented album and track credit scopes stay in [credit subject fixtures](credit-subject.md).
 
 ## Correction and undo
 
