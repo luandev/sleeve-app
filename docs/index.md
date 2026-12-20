@@ -26,6 +26,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 
 - [Facts-first album context API](features/album-facts-api.md): immediate concise-data scope, contract and implementation boundaries.
 - [Edition case fixtures](features/edition-case-fixtures.md): invented identity cases with explicit abstentions.
+- [Edition conflict fixtures](features/edition-conflicts.md): invented contradictory release and recording evidence.
 - [Cache event fixtures](features/cache-event-fixtures.md): invented lease, revision and restart examples.
 - [Channel proof fixtures](features/channel-proof.md): invented digests and channel decisions for web, native preview and stable.
 - [Channel evidence gates](features/channel-gates.md): versioned web, native-preview and stable checks tied to one artifact.
