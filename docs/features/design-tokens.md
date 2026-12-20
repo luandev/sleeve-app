@@ -1,6 +1,6 @@
 # Versioned design tokens
 
-Decision and implementation record for [#13](https://github.com/luandev/sleeve-app/issues/13). Current dark role mapping stays in [semantic role contrast](semantic-role-contrast.md). Alias refusal stays in [semantic alias and fallback fixtures](role-fallback.md). Runtime theme switching stays with [#42](https://github.com/luandev/sleeve-app/issues/42). Parent accessibility sign-off stays with [#15](https://github.com/luandev/sleeve-app/issues/15).
+Decision and implementation record for [#13](https://github.com/luandev/sleeve-app/issues/13). Current dark role mapping stays in [semantic role contrast](semantic-role-contrast.md). Alias refusal stays in [semantic alias and fallback fixtures](role-fallback.md). Static alias resolution stays in [static token resolution](token-resolution.md). Runtime theme switching stays with [#42](https://github.com/luandev/sleeve-app/issues/42). Parent accessibility sign-off stays with [#15](https://github.com/luandev/sleeve-app/issues/15).
 
 One versioned source names surfaces, typography, spacing, contrast and focus for the approved dark theme and a second readable light theme. Role resolution, focus and text scaling are shown in a small example. Approved atmosphere defaults stay unchanged. A theme without contrast evidence is rejected. The native Action border shortfall is recorded, and a tested replacement is adopted only after that check.
 
