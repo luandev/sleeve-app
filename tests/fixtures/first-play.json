@@ -1,0 +1,171 @@
+{
+  "profile": "fresh-amber",
+  "selectedAlbum": null,
+  "cases": [
+    {
+      "name": "loading",
+      "reason": "Delayed discovery keeps playback silent and focuses the loading state.",
+      "input": {
+        "state": "loading",
+        "catalog": null,
+        "selected": null
+      },
+      "expected": {
+        "primaryAction": "Close",
+        "focusTarget": "library-loading",
+        "playCount": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "connected",
+      "reason": "A connected catalog still waits for the #84 entry control before any play.",
+      "input": {
+        "state": "connected",
+        "catalog": [
+          {
+            "id": "album-amber",
+            "title": "Album Amber"
+          }
+        ],
+        "selected": null
+      },
+      "expected": {
+        "primaryAction": "Explore your albums",
+        "focusTarget": "explore-albums",
+        "playCount": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "empty",
+      "reason": "An empty library offers Clear filters and invents no record.",
+      "input": {
+        "state": "empty",
+        "catalog": [],
+        "selected": null
+      },
+      "expected": {
+        "primaryAction": "Clear filters",
+        "focusTarget": "clear-filters",
+        "playCount": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "denied",
+      "reason": "A denied connection offers Close and starts no playback.",
+      "input": {
+        "state": "denied",
+        "catalog": null,
+        "selected": null
+      },
+      "expected": {
+        "primaryAction": "Close",
+        "focusTarget": "connection-denied",
+        "playCount": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "offline",
+      "reason": "An offline connection offers Retry and starts no playback.",
+      "input": {
+        "state": "offline",
+        "catalog": null,
+        "selected": null
+      },
+      "expected": {
+        "primaryAction": "Retry",
+        "focusTarget": "connection-offline",
+        "playCount": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "retry",
+      "reason": "Retry remains the primary action and does not autoplay.",
+      "input": {
+        "state": "retry",
+        "catalog": null,
+        "selected": null,
+        "attempt": 1
+      },
+      "expected": {
+        "primaryAction": "Retry",
+        "focusTarget": "retry",
+        "playCount": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "name": "retry-twice-stale-reply-last",
+      "reason": "Two retries deliver the first reply last. The stale catalog is rejected and playback stays silent until explicit selection.",
+      "input": {
+        "state": "retry",
+        "selected": null,
+        "events": [
+          {
+            "type": "retry",
+            "requestId": 1
+          },
+          {
+            "type": "retry",
+            "requestId": 2
+          },
+          {
+            "type": "reply",
+            "requestId": 2,
+            "catalog": [
+              {
+                "id": "album-amber",
+                "title": "Album Amber"
+              }
+            ]
+          },
+          {
+            "type": "reply",
+            "requestId": 1,
+            "catalog": [
+              {
+                "id": "album-stale",
+                "title": "Album Stale"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "primaryAction": "Explore your albums",
+        "focusTarget": "explore-albums",
+        "playCount": 0,
+        "autoplay": false,
+        "acceptedRequestId": 2,
+        "rejectedRequestId": 1,
+        "catalogId": "album-amber",
+        "silentUntilSelection": true
+      }
+    },
+    {
+      "name": "explicit-selection-plays-once",
+      "reason": "Choosing Album Amber after a valid catalog plays that record once.",
+      "input": {
+        "state": "connected",
+        "catalog": [
+          {
+            "id": "album-amber",
+            "title": "Album Amber"
+          }
+        ],
+        "selected": "album-amber"
+      },
+      "expected": {
+        "primaryAction": "Play",
+        "focusTarget": "play",
+        "playCount": 1,
+        "autoplay": false,
+        "catalogId": "album-amber"
+      }
+    }
+  ]
+}
