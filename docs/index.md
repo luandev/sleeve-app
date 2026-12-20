@@ -30,6 +30,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Edition identity](features/edition-identity.md): local release matching, withheld links, correction and undo.
 - [Provider rights](features/provider-rights.md): permitted use, unknown-rights defaults and withdrawal for each source.
 - [Cache event fixtures](features/cache-event-fixtures.md): invented lease, revision and restart examples.
+- [Schema recovery fixtures](features/schema-recovery.md): invented interrupted copy, replay and backup examples.
 - [Channel proof fixtures](features/channel-proof.md): invented digests and channel decisions for web, native preview and stable.
 - [Channel evidence gates](features/channel-gates.md): versioned web, native-preview and stable checks tied to one artifact.
 - [Browser fault fixtures](features/browser-faults.md): invented timeout, missing-stream and pause-during-retry examples.

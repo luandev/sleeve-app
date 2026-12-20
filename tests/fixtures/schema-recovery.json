@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {"id": "rec-amber-1", "title": "Amber Ledger", "revision": 1},
+    {"id": "rec-amber-2", "title": "Night Signal", "revision": 1}
+  ],
+  "correction": {
+    "id": "rec-amber-1",
+    "title": "Amber Ledger remaster",
+    "revision": 2
+  },
+  "cases": [
+    {
+      "name": "interrupted-copy-restores-last-complete",
+      "reason": "An interrupted copy leaves the last complete revision visible.",
+      "events": [
+        {"type": "open", "schemaVersion": 1},
+        {"type": "begin-copy"},
+        {"type": "interrupt"}
+      ],
+      "expected": {
+        "visibleRevision": 1,
+        "visibleTitle": "Amber Ledger",
+        "corrections": 0,
+        "restored": true,
+        "refused": false
+      }
+    },
+    {
+      "name": "replay-twice-keeps-one-correction",
+      "reason": "Replaying the same correction twice keeps one corrected record.",
+      "events": [
+        {"type": "open", "schemaVersion": 1},
+        {"type": "correct"},
+        {"type": "replay"},
+        {"type": "replay"}
+      ],
+      "expected": {
+        "visibleRevision": 2,
+        "visibleTitle": "Amber Ledger remaster",
+        "corrections": 1,
+        "restored": false,
+        "refused": false
+      }
+    },
+    {
+      "name": "unknown-newer-version-refused",
+      "reason": "An unknown newer schema version is refused and the current copy stays unchanged.",
+      "events": [
+        {"type": "open", "schemaVersion": 1},
+        {"type": "open", "schemaVersion": 2}
+      ],
+      "expected": {
+        "visibleRevision": 1,
+        "visibleTitle": "Amber Ledger",
+        "corrections": 0,
+        "restored": false,
+        "refused": true
+      }
+    },
+    {
+      "name": "corrupt-backup-keeps-valid-copy",
+      "reason": "A corrupt backup cannot replace the valid copy.",
+      "events": [
+        {"type": "open", "schemaVersion": 1},
+        {"type": "correct"},
+        {"type": "restore-backup", "corrupt": true}
+      ],
+      "expected": {
+        "visibleRevision": 2,
+        "visibleTitle": "Amber Ledger remaster",
+        "corrections": 1,
+        "restored": false,
+        "refused": true
+      }
+    }
+  ]
+}

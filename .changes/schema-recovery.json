@@ -1,0 +1,1 @@
+{"type":"added","summary":"Add synthetic interrupted schema-upgrade fixtures with replay and backup refusal.","diagram":"docs/features/schema-recovery.md"}
