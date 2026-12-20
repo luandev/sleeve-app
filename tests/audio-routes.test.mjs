@@ -14,7 +14,8 @@ const requiredCases = [
   'permitted-resume',
   'unknown-route',
   'explicit-pause-wins',
-  'speaker-inference-rejected'
+  'speaker-inference-rejected',
+  'device-evidence-rejected'
 ];
 
 function loadFixture() {
@@ -76,9 +77,12 @@ function validateFixture(fixture) {
   return fixture;
 }
 
-function applyEvent(state, event, claimedOutput) {
+function applyEvent(state, event, claimedOutput, claimedDeviceEvidence) {
   if (claimedOutput === 'speaker') {
     return {rejected: true, reason: 'speaker-inference', output: state.output, intent: state.intent, route: state.route};
+  }
+  if (claimedDeviceEvidence) {
+    return {rejected: true, reason: 'device-evidence', output: state.output, intent: state.intent, route: state.route};
   }
   if (event === 'pause') {
     return {output: 'paused', intent: 'paused', route: state.route, reason: 'explicit-pause'};
@@ -127,7 +131,8 @@ test('permitted resume, unknown route and explicit pause stay distinct', () => {
         output: entry.input.previousIntent === 'playing' ? 'playing' : 'paused'
       },
       entry.input.event,
-      entry.input.claimedOutput
+      entry.input.claimedOutput,
+      entry.input.claimedDeviceEvidence
     );
     if (entry.expected.rejected) {
       assert.equal(result.rejected, true, entry.name);

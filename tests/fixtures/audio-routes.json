@@ -75,6 +75,11 @@
       "name": "speaker-inference-rejected",
       "input": {"previousIntent": "playing", "route": "unknown", "event": "headphones-disconnect", "claimedOutput": "speaker"},
       "expected": {"rejected": true, "reason": "speaker-inference"}
+    },
+    {
+      "name": "device-evidence-rejected",
+      "input": {"previousIntent": "playing", "route": "headphones", "event": "interruption-end", "claimedDeviceEvidence": true},
+      "expected": {"rejected": true, "reason": "device-evidence"}
     }
   ]
 }
