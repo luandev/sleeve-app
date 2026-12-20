@@ -1,6 +1,6 @@
 # Fixture gallery
 
-Proposed fixture gallery for [#83](https://github.com/luandev/sleeve-app/issues/83). It seeds the [#40](https://github.com/luandev/sleeve-app/issues/40) inventory with the [#116](https://github.com/luandev/sleeve-app/issues/116) Action and TrackRow cases after the [#118](https://github.com/luandev/sleeve-app/issues/118) token split. The gallery is an opt-in development entry. Production listening stays unchanged. Final gallery tuning stays with [#45](https://github.com/luandev/sleeve-app/issues/45). Visual comparison stays with [#139](https://github.com/luandev/sleeve-app/issues/139).
+Proposed fixture gallery for [#83](https://github.com/luandev/sleeve-app/issues/83). It seeds the [#40](https://github.com/luandev/sleeve-app/issues/40) inventory with the [#116](https://github.com/luandev/sleeve-app/issues/116) Action and TrackRow cases after the [#118](https://github.com/luandev/sleeve-app/issues/118) token split. The gallery is an opt-in development entry. Production listening stays unchanged. Final gallery tuning stays with [#45](https://github.com/luandev/sleeve-app/issues/45). Visual comparison stays with [#139](https://github.com/luandev/sleeve-app/issues/139). Scene names and masks stay in the [visual scene fixtures](visual-scenes.md).
 
 A fixed gallery seed changes theme and viewport. Deterministic examples keep accessible labels for busy, empty, disabled, selected, error and focus. Live dependencies and missing cases are rejected before motion work starts.
 
