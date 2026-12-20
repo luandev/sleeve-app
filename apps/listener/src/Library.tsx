@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -21,6 +21,7 @@ import { Select, ui } from "./controls";
 import { tokens, Action } from "./design";
 type LibraryItem={key:string;group?:ArtistGroup;album?:Album};
 export type LibraryFilters={
+  expandedArtist?:string;
   filtersOpen:boolean;
   view:string;
   query:string;
@@ -45,16 +46,29 @@ export function Library({
   onChoose,
   filters,
   onFilters,
+  readOffset,
+  onOffset,
 }: {
   catalog: ReturnType<typeof useCatalog>;
   onChoose: (a: Album) => void;
   filters?: LibraryFilters;
   onFilters?: (next: LibraryFilters) => void;
+  readOffset?: () => number;
+  onOffset?: (value: number) => void;
 }) {
+  const listRef = useRef<FlatList<LibraryItem>>(null);
+  const [initialOffset] = useState(() => readOffset?.() ?? 0);
+  const restore = useRef(initialOffset);
   const [localFilters,setLocalFilters]=useState(defaultLibraryFilters);
   const current=filters??localFilters;
   const update=(patch:Partial<LibraryFilters>)=>{
-    const next={...current,...patch};
+    const changesResults = Object.keys(patch).some(key => key !== "expandedArtist" && key !== "filtersOpen");
+    if (changesResults) {
+      restore.current = 0;
+      onOffset?.(0);
+      listRef.current?.scrollToOffset({offset:0,animated:false});
+    }
+    const next={...current,...(changesResults ? {expandedArtist:undefined} : {}),...patch};
     if(onFilters)onFilters(next);
     else setLocalFilters(next);
   };
@@ -142,6 +156,19 @@ export function Library({
   return (
     <View style={{ flex: 1 }}>
       <FlatList
+        ref={listRef}
+        scrollEventThrottle={32}
+        onScroll={event=>{
+          // React Native Web delivers a trailing scroll after the modal
+          // detaches. The detached element reports zero for every dimension.
+          if (!restore.current && event.nativeEvent.layoutMeasurement.height > 0)
+            onOffset?.(Math.max(0,event.nativeEvent.contentOffset.y));
+        }}
+        onContentSizeChange={(_,height)=>{
+          if (!restore.current || !items.length || height <= restore.current) return;
+          listRef.current?.scrollToOffset({offset:restore.current,animated:false});
+          restore.current = 0;
+        }}
         key={view+columns}
         numColumns={columns}
         data={items}
@@ -172,7 +199,7 @@ export function Library({
                     label: x.title,
                     value: x.id,
                   }))}
-                  onChange={catalog.setSection}
+                  onChange={value=>{update({expandedArtist:undefined,query:""});catalog.setSection(value);}}
                 />
               </View>
               <View style={s.filter}>
@@ -288,7 +315,11 @@ export function Library({
           </Text>
         }
         renderItem={({item})=>{
-          if(item.group)return <View style={{flex:1,maxWidth:`${100/columns}%`,alignSelf:'flex-start'}}><ArtistCard group={item.group} onChoose={onChoose} compact={width<700}/></View>;
+          if(item.group)return <View style={{flex:1,maxWidth:`${100/columns}%`,alignSelf:'flex-start'}}>
+            <ArtistCard group={item.group} onChoose={onChoose} compact={width<700}
+              expanded={current.expandedArtist===item.group.key}
+              onExpand={open=>update({expandedArtist:open ? item.group?.key : undefined})}/>
+          </View>;
           const album=item.album!;
           return (
           <Pressable

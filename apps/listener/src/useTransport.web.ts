@@ -355,6 +355,14 @@ export class WebQueue {
     if (media.readyState >= 1) restore();
     else media.addEventListener("loadedmetadata", restore, { once: true });
   }
+  // Only the fading audio element survives a manual replacement. Discard
+  // its old queue and preloaded successor before switching media.
+  replacePlaying = (uris: string[]) => {
+    this.release(this.ahead);
+    this.ahead = null;
+    this.sources = uris.map(uri => ({uri}));
+    this.change(0, true, true);
+  };
   add(source: AudioSource) {
     const uri =
       typeof source === "string"
@@ -376,8 +384,14 @@ export class WebQueue {
     else throw Error("Insert is only supported at queue end.");
   }
   remove(index: number) {
+    if (index >= 0 && index < this.currentIndex) {
+      this.sources.splice(index, 1);
+      this.currentIndex--;
+      this.emit();
+      return;
+    }
     if (index <= this.currentIndex)
-      throw Error("Cannot remove the active or previous source.");
+      throw Error("Cannot remove the active source.");
     if (index === this.currentIndex + 1) {
       this.release(this.ahead);
       this.ahead = null;
@@ -438,7 +452,7 @@ export class WebQueue {
     this.change(this.currentIndex + 1, this.playing, true);
   }
   previous() {
-    if (this.currentTime > 3) void this.seekTo(0);
+    if (this.currentIndex === 0) void this.seekTo(0);
     else this.change(Math.max(0, this.currentIndex - 1), this.playing, true);
   }
   skipTo(index: number) {
@@ -524,6 +538,7 @@ export function useTransport(crossfade: number) {
     playlist,
     status,
     crossfadeSupported: true,
+    replacePlaying: playlist.replacePlaying,
     setVolume: playlist.setVolume,
     recovery: playlist.recovery,
   };

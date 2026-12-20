@@ -1,3 +1,4 @@
+import { appLog } from "../appLog";
 import React, { useEffect, useState, useRef } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
@@ -38,7 +39,7 @@ export function Atmosphere({ active, album, trackId }: AtmosphereProps) {
               const data = JSON.parse(event.nativeEvent.data);
               if (data.type === "sleeve:visual-report" && data.palette)
                 setReport(data);
-            } catch {}
+            } catch (error) { appLog.record("visual", {error}); }
           }}
           onLoadEnd={() => ref.current?.postMessage(payload)}
           source={{ html: fluidHTML }}

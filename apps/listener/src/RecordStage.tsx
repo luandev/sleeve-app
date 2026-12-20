@@ -43,6 +43,7 @@ export function RecordStage({
       <Text style={s.eyebrow}>NOW SPINNING · THE RECORD</Text>
       {cover ? (
         <BudgetedImage
+          key={cover}
           uri={cover}
           consumer="sleeve"
           essential
