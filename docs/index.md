@@ -19,6 +19,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Infinite Driving proposal](features/infinite-driving.md): P2 background integration discovery and read-only bridge diagram.
 
 - [Semantic role contrast](features/semantic-role-contrast.md): current Action, panel, note and focus pairs with a contrast fixture.
+- [Semantic alias and fallback fixtures](features/role-fallback.md): invented alias, missing-value and cycle examples.
 - [Interface discovery](features/design-discovery.md): established decisions, purposeful component mapping and validation backlog.
 - [Themeable token/motion proposal](features/token-motion-system.md): theme resolution, tunable interaction recipes and panel choreography.
 - [Reduced-motion policy fixtures](features/motion-policy.md): invented startup, sheet cancellation and stale callback examples.

@@ -2,7 +2,7 @@
 
 Mapping for [#79](https://github.com/luandev/sleeve-app/issues/79). This records the current Action, panel, note and focus colors on the first listening screen. It is a design reference and a contrast fixture for [#13](https://github.com/luandev/sleeve-app/issues/13). Production styles stay unchanged. Runtime theme switching, icon redesign, private-cover screenshots and fluid pigment changes are out of scope.
 
-The current appearance is dark. Light values are unavailable, so each role falls back to the measured dark value. Focus and selected stay independent. Translucent panels are composited over extreme synthetic artwork before contrast is measured.
+The current appearance is dark. Light values are unavailable, so each role falls back to the measured dark value. Alias, missing-value and cycle examples are recorded in [semantic alias and fallback fixtures](role-fallback.md). Focus and selected stay independent. Translucent panels are composited over extreme synthetic artwork before contrast is measured.
 
 ```mermaid
 flowchart LR
