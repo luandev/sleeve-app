@@ -1,6 +1,6 @@
 # Library Explorer — proposed v1.0 feature
 
-Status: planned, not implemented. A dedicated Library Explorer milestone owns this work. This 2D direction supersedes the earlier 3D/orbit genre-space proposal; the player and music-reactive fluid remain independent.
+Status: planned, not implemented. A dedicated Library Explorer milestone owns this work. This 2D direction supersedes the earlier 3D/orbit genre-space proposal; the player and music-reactive fluid remain independent. The junior search and selection journey is [library search journey](library-search-journey.md).
 
 ## Experience
 
