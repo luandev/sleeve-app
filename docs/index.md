@@ -60,6 +60,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Playback recovery](features/playback-recovery.md): bounded retry, pause cancellation and Retry or Next after a stream failure.
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
 - [Listening return paths](features/listening-return-paths.md): first record, room and Back paths across screen sizes.
+- [First intentional Play fixtures](features/first-play.md): invented connection states and silence until explicit selection.
 - [Volume and recovery wireframes](features/volume-recovery-wireframes.md): compact and wide volume paths plus retry-then-pause.
 - [First listen](features/first-listen.md) connects album context to the playing record.
 - [Album card states](features/album-card-states.md): six-card destinations, pin, gallery and fetching matrix.
