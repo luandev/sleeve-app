@@ -1,6 +1,6 @@
 # Library pages
 
-Bounded library paging for [#55](https://github.com/luandev/sleeve-app/issues/55). Invented equal-title cursors from [#128](https://github.com/luandev/sleeve-app/issues/128) stay in [cursor page fixtures](cursor-pages.md). Search and selection stay in [library search journey](library-search-journey.md). Parent [#19](https://github.com/luandev/sleeve-app/issues/19) stays open.
+Bounded library paging for [#55](https://github.com/luandev/sleeve-app/issues/55). Invented equal-title cursors from [#128](https://github.com/luandev/sleeve-app/issues/128) stay in [cursor page fixtures](cursor-pages.md). Search and selection stay in [library search journey](library-search-journey.md). Invented tiny-library recommendation traces stay in [finite trail fixtures](finite-trails.md). Parent [#19](https://github.com/luandev/sleeve-app/issues/19) stays open.
 
 The listener asks for one bounded page. The server returns that page with a stable artist, title and id order, a filtered total and a cursor. A later page continues from that cursor. A stale or invalid cursor requires an explicit restart. A cancelled query returns no page. The first usable page arrives before the rest of the library is transferred.
 
