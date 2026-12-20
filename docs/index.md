@@ -28,6 +28,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Edition case fixtures](features/edition-case-fixtures.md): invented identity cases with explicit abstentions.
 - [Edition conflict fixtures](features/edition-conflicts.md): invented contradictory release and recording evidence.
 - [Edition identity](features/edition-identity.md): local release matching, withheld links, correction and undo.
+- [Provider rights](features/provider-rights.md): permitted use, unknown-rights defaults and withdrawal for each source.
 - [Cache event fixtures](features/cache-event-fixtures.md): invented lease, revision and restart examples.
 - [Channel proof fixtures](features/channel-proof.md): invented digests and channel decisions for web, native preview and stable.
 - [Channel evidence gates](features/channel-gates.md): versioned web, native-preview and stable checks tied to one artifact.
