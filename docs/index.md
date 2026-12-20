@@ -27,5 +27,6 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Source discovery register](research/music-data-sources.md) and [three-album pilot](research/pilots/album-biography-pilot-2026-12-18.md): provider/reuse research and measured lookup gaps.
 
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
-- [First listen](features/first-listen.md) connects album context to the playing record.
 - [Listening return paths](features/listening-return-paths.md): first record, room and Back paths across screen sizes.
+- [First listen](features/first-listen.md) connects album context to the playing record.
+- [PR video evidence](features/pr-video-evidence.md) covers targeted browser journeys, capture and review for #51.
