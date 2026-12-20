@@ -62,4 +62,4 @@ Reproduction: `node --test tests/solo-agent-rules.test.mjs`. Duplicate names, a 
 
 ## Limits
 
-These fixtures do not merge pull requests, publish images, or install a running service. A live rejected-merge rehearsal against the hosting API was not run. Native compilation and physical-device results are out of scope. Follow-on automation stays with [#36](https://github.com/luandev/sleeve-app/issues/36) and [#37](https://github.com/luandev/sleeve-app/issues/37).
+These fixtures do not merge pull requests, publish images, or install a running service. A live rejected-merge rehearsal against the hosting API was not run. Native compilation and physical-device results are out of scope. The exact-head dry run lives in [automated delivery](automated-delivery.md). Release automation stays with [#37](https://github.com/luandev/sleeve-app/issues/37).

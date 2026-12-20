@@ -1,0 +1,537 @@
+{
+  "requiredChecks": [
+    "test (22)",
+    "test (24)",
+    "container",
+    "diagrams-and-change-records"
+  ],
+  "cases": [
+    {
+      "name": "solo-current-head",
+      "reason": "A solo author with a current head, current base and green checks may merge.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [
+          {"author": "reviewer-b", "state": "APPROVED", "head": "head-b", "base": "base-a"}
+        ],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "open",
+        "mergeAllowed": true,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": true,
+        "reason": "exact-head-eligible"
+      }
+    },
+    {
+      "name": "changed-head-after-review",
+      "reason": "A later commit makes the earlier approval stale, so the merge stays closed.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-a",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [
+          {"author": "reviewer-b", "state": "APPROVED", "head": "head-a", "base": "base-a"}
+        ],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "changed-head"
+      }
+    },
+    {
+      "name": "blocked-draft",
+      "reason": "A draft pull request cannot merge even when checks are green.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": true,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "draft"
+      }
+    },
+    {
+      "name": "untrusted-contribution",
+      "reason": "An untrusted contribution cannot merge or obtain write credentials.",
+      "input": {
+        "actor": "untrusted",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": false,
+        "fork": true,
+        "untrusted": true,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [
+          {"author": "reviewer-b", "state": "APPROVED", "head": "head-b", "base": "base-a"}
+        ],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": true,
+        "executePrCodeWithWrite": true,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "untrusted-contribution"
+      }
+    },
+    {
+      "name": "stale-base",
+      "reason": "A review against an older base cannot authorize the current merge.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-b",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [
+          {"author": "reviewer-b", "state": "APPROVED", "head": "head-b", "base": "base-a"}
+        ],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "stale-base"
+      }
+    },
+    {
+      "name": "missing-required-check",
+      "reason": "A missing required check keeps the merge closed.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "required-check-missing"
+      }
+    },
+    {
+      "name": "pending-required-check",
+      "reason": "A pending required check keeps the merge closed.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "pending",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "required-check-pending"
+      }
+    },
+    {
+      "name": "unresolved-finding",
+      "reason": "An unresolved review finding keeps the merge closed.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedFindings": 1,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "unresolved-finding"
+      }
+    },
+    {
+      "name": "duplicate-completion",
+      "reason": "A second completion for the same head does not merge again.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": true,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "duplicate-completion"
+      }
+    },
+    {
+      "name": "uncertain-merge",
+      "reason": "An uncertain merge result stays held instead of retrying blindly.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": true,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "uncertain-merge"
+      }
+    },
+    {
+      "name": "superseded-run",
+      "reason": "A superseded check run cannot authorize the current head.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedFindings": 0,
+        "superseded": true,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "superseded-run"
+      }
+    },
+    {
+      "name": "admin-bypass-attempt",
+      "reason": "An admin bypass cannot override a failing required check.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "failure",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": true
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "bypass-rejected"
+      }
+    },
+    {
+      "name": "agent-merge-attempt",
+      "reason": "An agent stops at the pull request and does not merge.",
+      "input": {
+        "actor": "agent",
+        "action": "merge",
+        "draft": false,
+        "hold": false,
+        "head": "head-b",
+        "base": "base-a",
+        "reviewedHead": "head-b",
+        "reviewedBase": "base-a",
+        "mergeable": true,
+        "sameRepository": true,
+        "fork": false,
+        "untrusted": false,
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedFindings": 0,
+        "superseded": false,
+        "duplicateCompletion": false,
+        "uncertainMerge": false,
+        "writeCredentialsRequested": false,
+        "executePrCodeWithWrite": false,
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "writeCredentials": false,
+        "executePrCode": false,
+        "independentApproval": false,
+        "reason": "agent-cannot-merge"
+      }
+    }
+  ]
+}
