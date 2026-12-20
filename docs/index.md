@@ -44,6 +44,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Playback measurement](features/playback-measure.md): local startup, stall and handoff diagnostics without listening identity.
 - [Queue generation fixtures](features/queue-generations.md): invented late-load, Stop and stale-callback examples.
 - [Queue cancellation](features/queue-cancellation.md): generation identity, Stop and bounded successor retention on both adapters.
+- [Playback recovery](features/playback-recovery.md): bounded retry, pause cancellation and Retry or Next after a stream failure.
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
 - [Listening return paths](features/listening-return-paths.md): first record, room and Back paths across screen sizes.
 - [Volume and recovery wireframes](features/volume-recovery-wireframes.md): compact and wide volume paths plus retry-then-pause.

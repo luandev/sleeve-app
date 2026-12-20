@@ -1,0 +1,1 @@
+{"type":"fixed","summary":"Recover transient stream failures without restarting after pause, skip or stop.","diagram":"docs/features/playback-recovery.md"}

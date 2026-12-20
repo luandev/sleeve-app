@@ -16,9 +16,11 @@ type Entry = { album: Album; track: Track };
 function useSession() {
   const preferences = usePreferences();
   const { setData } = preferences;
-  const { playlist, status, crossfadeSupported, setVolume } = useTransport(
+  const { playlist, status, crossfadeSupported, setVolume, recovery } = useTransport(
     preferences.data.options.crossfade,
   );
+  const [recoveryState, setRecoveryState] = useState(() => recovery.snapshot());
+  useEffect(() => recovery.subscribe(setRecoveryState), [recovery]);
   useEffect(() => {
     setVolume(preferences.data.options.volume);
   }, [setVolume, preferences.data.options.volume]);
@@ -104,6 +106,7 @@ function useSession() {
         playlist.pause();
         playlist.clear();
       }
+      if (!append) recovery.select();
       const start = playlist.trackCount;
       for (const track of tracks)
         playlist.add({ uri: endpoint("/api/stream/" + track.id) });
@@ -160,6 +163,7 @@ function useSession() {
     if (index < 0 || index >= entriesRef.current.length) return;
     if (queue.current.snapshot().state === "stopped") return;
     queue.current.play();
+    recovery.skip();
     playlist.skipTo(index);
     playlist.play();
   };
@@ -178,15 +182,33 @@ function useSession() {
   };
   const pause = () => {
     queue.current.pause();
+    recovery.pause();
     playlist.pause();
   };
   const play = () => {
     const snap = queue.current.play();
     if (snap.state === "stopped" || !entriesRef.current.length) return;
+    if (recovery.snapshot().state === "failed") recovery.explicitRetry();
+    else recovery.play();
     playlist.play();
+  };
+  const retry = () => {
+    if (!entriesRef.current.length) return;
+    queue.current.play();
+    recovery.explicitRetry();
+    playlist.play();
+  };
+  const next = () => {
+    recovery.skip();
+    playlist.next();
+  };
+  const previous = () => {
+    recovery.skip();
+    playlist.previous();
   };
   const stop = () => {
     queue.current.stop();
+    recovery.stop();
     playlist.pause();
     playlist.clear();
     playlist.setActiveForLockScreen(false);
@@ -214,6 +236,10 @@ function useSession() {
     cancelSuccessor,
     pause,
     play,
+    retry,
+    next,
+    previous,
+    recovery: recoveryState,
     stop,
     seek,
   };

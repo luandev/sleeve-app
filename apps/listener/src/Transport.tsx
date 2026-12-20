@@ -35,7 +35,7 @@ export function Transport() {
           <Action
             label="‹ Previous"
             disabled={!p.current}
-            onPress={() => p.playlist.previous()}
+            onPress={() => p.previous()}
           />
           <Action
             primary
@@ -51,8 +51,15 @@ export function Transport() {
           <Action
             label="Next ›"
             disabled={!p.current}
-            onPress={() => p.playlist.next()}
+            onPress={() => p.next()}
           />
+          {p.recovery.state === "failed" && (
+            <Action
+              label="Retry"
+              disabled={!p.current}
+              onPress={() => p.retry()}
+            />
+          )}
         </View>
         {width >= 850 && (
           <View style={{ width: 180 }}>
