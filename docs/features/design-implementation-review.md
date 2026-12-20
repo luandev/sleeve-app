@@ -53,7 +53,7 @@ Keep 120 ms feedback and 220 ms orientation as initial values. The existing 1400
 | [#45](https://github.com/luandev/sleeve-app/issues/45) | Sheet and panel choreography | Escape and Back dismiss the topmost layer. Restore focus and scroll. Handle open → close → open without stale completion. |
 | [#15](https://github.com/luandev/sleeve-app/issues/15) | Cross-cutting access | No focus traps, obscured controls, color-only state or audio interruption. Test keyboard, TalkBack, VoiceOver where supported and remote separately. |
 
-Run repository checks, listener transport tests, deterministic gallery checks and a synthetic playback journey. Record platform, build, width, text scale, theme and motion mode. Keep hardware results separate from simulated layouts. Roll back per consumer and preserve stored theme values.
+Run repository checks, listener transport tests, deterministic gallery checks and a synthetic playback journey. The opt-in seed is the [fixture gallery](fixture-gallery.md). Record platform, build, width, text scale, theme and motion mode. Keep hardware results separate from simulated layouts. Roll back per consumer and preserve stored theme values.
 
 ### Research behind the recommendations
 
