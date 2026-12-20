@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  AccessibilityInfo,
   Animated,
   Pressable,
   StyleSheet,
   Text,
   ViewStyle,
 } from "react-native";
+import { useMotionPolicy } from "./MotionPolicy";
 export const tokens = {
   color: {
     ink: "#f4f1e8",
@@ -33,6 +33,7 @@ export function Action({
   disabled?: boolean;
   selected?: boolean;
 }) {
+  const { reduced } = useMotionPolicy();
   return (
     <Pressable
       accessibilityRole="button"
@@ -44,7 +45,7 @@ export function Action({
         primary && styles.primary,
         {
           opacity: disabled ? 0.4 : pressed ? 0.72 : 1,
-          transform: [{ scale: pressed ? 0.98 : 1 }],
+          transform: [{ scale: pressed && !reduced ? 0.98 : 1 }],
         },
       ]}
     >
@@ -67,21 +68,21 @@ export function Reveal({
   children: React.ReactNode;
   style?: ViewStyle;
 }) {
-  const opacity = useState(() => new Animated.Value(0))[0];
+  const { reduced } = useMotionPolicy();
+  const opacity = useState(() => new Animated.Value(1))[0];
+  const animation = useRef<Animated.CompositeAnimation | null>(null);
   useEffect(() => {
-    let active = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
-      if (active)
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: reduced ? 0 : tokens.motion.orientation,
-          useNativeDriver: true,
-        }).start();
-    });
+    opacity.setValue(1);
+    if (reduced) {
+      animation.current?.stop();
+      animation.current = null;
+      return;
+    }
     return () => {
-      active = false;
+      animation.current?.stop();
+      animation.current = null;
     };
-  }, [opacity]);
+  }, [opacity, reduced]);
   return <Animated.View style={[style, { opacity }]}>{children}</Animated.View>;
 }
 const styles = StyleSheet.create({
