@@ -1,0 +1,92 @@
+{
+  "secret": "amber-fixture-secret",
+  "journeys": ["browse", "playback", "settings", "context", "reference"],
+  "cases": [
+    {
+      "name": "retryable-timeout",
+      "reason": "A timeout may retry once while play intent stays active.",
+      "input": {
+        "journey": "playback",
+        "fault": "timeout",
+        "playIntent": true,
+        "pauseDuringRetry": false,
+        "lateSuccess": false,
+        "retrySucceeds": true,
+        "failureText": "Stream timed out for token amber-fixture-secret"
+      },
+      "expected": {
+        "visibleError": "The stream timed out. Retrying.",
+        "retryEligible": true,
+        "requestCount": 2,
+        "playIntent": true,
+        "resumed": true,
+        "redactedFailure": "Stream timed out for token [redacted]"
+      }
+    },
+    {
+      "name": "permanent-404",
+      "reason": "A missing stream is terminal and stays stopped after one request.",
+      "input": {
+        "journey": "playback",
+        "fault": "404",
+        "playIntent": true,
+        "pauseDuringRetry": false,
+        "lateSuccess": false,
+        "retrySucceeds": false,
+        "failureText": "Missing stream for token amber-fixture-secret"
+      },
+      "expected": {
+        "visibleError": "This stream is missing.",
+        "retryEligible": false,
+        "requestCount": 1,
+        "playIntent": false,
+        "resumed": false,
+        "redactedFailure": "Missing stream for token [redacted]"
+      }
+    },
+    {
+      "name": "pause-during-retry",
+      "reason": "Pause during retry cancels play intent and ignores a later success.",
+      "input": {
+        "journey": "playback",
+        "fault": "timeout",
+        "playIntent": true,
+        "pauseDuringRetry": true,
+        "lateSuccess": true,
+        "retrySucceeds": true,
+        "requestCount": 2,
+        "failureText": "Retry paused for token amber-fixture-secret"
+      },
+      "expected": {
+        "visibleError": "Playback paused.",
+        "retryEligible": false,
+        "requestCount": 2,
+        "playIntent": false,
+        "resumed": false,
+        "redactedFailure": "Retry paused for token [redacted]"
+      }
+    },
+    {
+      "name": "late-success-after-pause",
+      "reason": "A late success after Pause must not resume playback.",
+      "input": {
+        "journey": "playback",
+        "fault": "timeout",
+        "playIntent": false,
+        "pauseDuringRetry": true,
+        "lateSuccess": true,
+        "retrySucceeds": true,
+        "requestCount": 2,
+        "failureText": "Late success after pause for token amber-fixture-secret"
+      },
+      "expected": {
+        "visibleError": "Playback paused.",
+        "retryEligible": false,
+        "requestCount": 2,
+        "playIntent": false,
+        "resumed": false,
+        "redactedFailure": "Late success after pause for token [redacted]"
+      }
+    }
+  ]
+}
