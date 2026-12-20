@@ -1,0 +1,66 @@
+{
+  "surfaces": [
+    {
+      "name": "browser-reference",
+      "status": "supported",
+      "rationale": "The public browser room is the current verified listening surface until parity gates pass.",
+      "testerRole": "web tester",
+      "minimumEvidence": "synthetic browser journey and container smoke"
+    },
+    {
+      "name": "expo-web",
+      "status": "supported",
+      "rationale": "The exported Expo web build is a same-origin preview served by Sleeve. It is not native evidence.",
+      "testerRole": "web tester",
+      "minimumEvidence": "exported web check against a synthetic API"
+    },
+    {
+      "name": "android",
+      "status": "experimental",
+      "rationale": "Android is the mobile evaluation target. Compilation and export stay distinct from install and playback.",
+      "testerRole": "Android tester",
+      "minimumEvidence": "install and playback on a physical device"
+    },
+    {
+      "name": "ios",
+      "status": "experimental",
+      "rationale": "iOS remains an architecture experiment. Distribution stays deferred until #1 records the result.",
+      "testerRole": "iOS tester",
+      "minimumEvidence": "recorded experiment in #1; no distribution claim",
+      "distribution": "deferred",
+      "experimentOwner": "#1"
+    }
+  ],
+  "cases": [
+    {
+      "name": "web-channel-browser-evidence",
+      "reason": "A web channel may pass from synthetic browser evidence without unfinished native work.",
+      "input": {"surface": "browser-reference", "evidence": "synthetic-web", "channel": "web"},
+      "expected": {"installGate": "not-applicable", "playbackGate": "pass", "channel": "pass", "reason": "web-evidence-sufficient"}
+    },
+    {
+      "name": "android-export-only",
+      "reason": "An Android JavaScript export cannot pass an install or playback gate.",
+      "input": {"surface": "android", "evidence": "export", "channel": "native-preview"},
+      "expected": {"installGate": "fail", "playbackGate": "fail", "channel": "hold", "reason": "export-is-not-device-evidence"}
+    },
+    {
+      "name": "android-install-without-playback",
+      "reason": "An install without playback still holds the native channel.",
+      "input": {"surface": "android", "evidence": "install", "playback": "missing", "channel": "native-preview"},
+      "expected": {"installGate": "pass", "playbackGate": "fail", "channel": "hold", "reason": "install-without-playback"}
+    },
+    {
+      "name": "ios-experiment-distribution-deferred",
+      "reason": "The iOS experiment is recorded in #1 even while distribution stays deferred.",
+      "input": {"surface": "ios", "distribution": "deferred", "channel": "stable"},
+      "expected": {"installGate": "hold", "playbackGate": "hold", "channel": "hold", "reason": "ios-experiment-recorded", "experimentOwner": "#1"}
+    },
+    {
+      "name": "stable-missing-physical-android",
+      "reason": "Stable stays held when physical Android evidence is missing.",
+      "input": {"surface": "android", "channel": "stable", "physicalAndroid": "missing"},
+      "expected": {"installGate": "hold", "playbackGate": "hold", "channel": "hold", "reason": "stable-needs-physical-android"}
+    }
+  ]
+}
