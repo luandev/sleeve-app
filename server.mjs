@@ -1,4 +1,5 @@
 import {loadContextStore,contextResponse} from './context/store.mjs';
+import {openEvidenceStoreSafe} from './context/evidence-store.mjs';
 import {attachIdleTimeout,createStreamDelivery} from './stream-delivery.mjs';
 import http from 'node:http';
 import {readFile,mkdir,writeFile,rename} from 'node:fs/promises';
@@ -31,6 +32,7 @@ const host=process.env.HOST||'127.0.0.1';
 const allowedHosts=new Set(['127.0.0.1','localhost','[::1]',...(process.env.ALLOWED_HOSTS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)]);
 const dataDir=process.env.DATA_DIR;
 if(dataDir){try{const entries=JSON.parse(await readFile(join(dataDir,'look-cache.json'),'utf8'));if(Array.isArray(entries))for(const [key,value] of entries.slice(-100))if(/^\d+$/.test(key)&&value&&typeof value.time==='number')genreCache.set(key,value);}catch{}}
+export const evidenceStore=dataDir?openEvidenceStoreSafe(join(dataDir,'evidence.sqlite')):{available:false,reason:'no-data-dir'};
 let cacheWrite;
 function persistCache(){if(!dataDir)return;clearTimeout(cacheWrite);cacheWrite=setTimeout(async()=>{try{await mkdir(dataDir,{recursive:true});const file=join(dataDir,'look-cache.json');await writeFile(file+'.tmp',JSON.stringify([...genreCache]));await rename(file+'.tmp',file);}catch{}},1000);cacheWrite.unref();}
 
