@@ -1,0 +1,230 @@
+{
+  "now": "2026-12-20T03:00:00Z",
+  "cases": [
+    {
+      "name": "web-only-success",
+      "reason": "Web checks can pass while native install and physical evidence are missing.",
+      "input": {
+        "version": "1.0.0",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "channel": "web",
+        "testProfile": "web-prerelease",
+        "expiresAt": "2026-12-21T03:00:00Z",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "checks": {
+          "domain": "pass",
+          "api": "pass",
+          "browser": "pass",
+          "container": "pass",
+          "compile": "missing",
+          "install": "missing",
+          "smoke": "missing",
+          "physicalAndroid": "missing"
+        }
+      },
+      "expected": {"web": "pass", "nativePreview": "hold", "stable": "hold"}
+    },
+    {
+      "name": "failed-android-export",
+      "reason": "A failed Android export cannot pass native preview or stable.",
+      "input": {
+        "version": "1.0.0",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "channel": "native-preview",
+        "testProfile": "android-export",
+        "expiresAt": "2026-12-21T03:00:00Z",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "checks": {
+          "domain": "pass",
+          "api": "pass",
+          "browser": "pass",
+          "container": "pass",
+          "compile": "fail",
+          "install": "missing",
+          "smoke": "missing",
+          "physicalAndroid": "missing"
+        }
+      },
+      "expected": {"web": "pass", "nativePreview": "hold", "stable": "hold"}
+    },
+    {
+      "name": "native-preview-missing-physical",
+      "reason": "Native preview can pass after install and smoke while stable still needs physical Android evidence.",
+      "input": {
+        "version": "1.0.0",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-native-1",
+        "channel": "native-preview",
+        "testProfile": "android-preview",
+        "expiresAt": "2026-12-21T03:00:00Z",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-native-1",
+        "checks": {
+          "domain": "pass",
+          "api": "pass",
+          "browser": "pass",
+          "container": "pass",
+          "compile": "pass",
+          "install": "pass",
+          "smoke": "pass",
+          "physicalAndroid": "missing"
+        }
+      },
+      "expected": {"web": "pass", "nativePreview": "pass", "stable": "hold"}
+    },
+    {
+      "name": "stable-complete",
+      "reason": "Stable passes only when physical Android evidence is present on the same artifact.",
+      "input": {
+        "version": "1.0.0",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-stable-1",
+        "channel": "stable",
+        "testProfile": "stable-device",
+        "expiresAt": "2026-12-21T03:00:00Z",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-stable-1",
+        "checks": {
+          "domain": "pass",
+          "api": "pass",
+          "browser": "pass",
+          "container": "pass",
+          "compile": "pass",
+          "install": "pass",
+          "smoke": "pass",
+          "physicalAndroid": "pass"
+        }
+      },
+      "expected": {"web": "pass", "nativePreview": "pass", "stable": "pass"}
+    },
+    {
+      "name": "missing-web-check",
+      "reason": "A missing browser check holds every channel.",
+      "input": {
+        "version": "1.0.0",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "channel": "web",
+        "testProfile": "web-prerelease",
+        "expiresAt": "2026-12-21T03:00:00Z",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "checks": {
+          "domain": "pass",
+          "api": "pass",
+          "browser": "missing",
+          "container": "pass",
+          "compile": "missing",
+          "install": "missing",
+          "smoke": "missing",
+          "physicalAndroid": "missing"
+        }
+      },
+      "expected": {"web": "hold", "nativePreview": "hold", "stable": "hold"}
+    },
+    {
+      "name": "skipped-required-check",
+      "reason": "A skipped required web check holds the web channel.",
+      "input": {
+        "version": "1.0.0",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "channel": "web",
+        "testProfile": "web-prerelease",
+        "expiresAt": "2026-12-21T03:00:00Z",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "checks": {
+          "domain": "pass",
+          "api": "pass",
+          "browser": "skip",
+          "container": "pass",
+          "compile": "skip",
+          "install": "skip",
+          "smoke": "skip",
+          "physicalAndroid": "skip"
+        }
+      },
+      "expected": {"web": "hold", "nativePreview": "hold", "stable": "hold"}
+    },
+    {
+      "name": "cancelled-container-check",
+      "reason": "A cancelled container check holds every channel.",
+      "input": {
+        "version": "1.0.0",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "channel": "web",
+        "testProfile": "web-prerelease",
+        "expiresAt": "2026-12-21T03:00:00Z",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "checks": {
+          "domain": "pass",
+          "api": "pass",
+          "browser": "pass",
+          "container": "cancelled",
+          "compile": "missing",
+          "install": "missing",
+          "smoke": "missing",
+          "physicalAndroid": "missing"
+        }
+      },
+      "expected": {"web": "hold", "nativePreview": "hold", "stable": "hold"}
+    },
+    {
+      "name": "stale-manifest",
+      "reason": "An expired manifest holds every channel.",
+      "input": {
+        "version": "1.0.0",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-1",
+        "channel": "web",
+        "testProfile": "web-prerelease",
+        "expiresAt": "2026-12-19T03:00:00Z",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "checks": {
+          "domain": "pass",
+          "api": "pass",
+          "browser": "pass",
+          "container": "pass",
+          "compile": "pass",
+          "install": "pass",
+          "smoke": "pass",
+          "physicalAndroid": "pass"
+        }
+      },
+      "expected": {"web": "hold", "nativePreview": "hold", "stable": "hold"}
+    },
+    {
+      "name": "newer-artifact-inherits-earlier-pass",
+      "reason": "A newer digest cannot inherit an earlier artifact pass.",
+      "input": {
+        "version": "1.0.0",
+        "sourceRevision": "rev-amber-1",
+        "digest": "sha256:amber-web-2",
+        "channel": "web",
+        "testProfile": "web-prerelease",
+        "expiresAt": "2026-12-21T03:00:00Z",
+        "evidenceRevision": "rev-amber-1",
+        "evidenceDigest": "sha256:amber-web-1",
+        "checks": {
+          "domain": "pass",
+          "api": "pass",
+          "browser": "pass",
+          "container": "pass",
+          "compile": "pass",
+          "install": "pass",
+          "smoke": "pass",
+          "physicalAndroid": "pass"
+        }
+      },
+      "expected": {"web": "hold", "nativePreview": "hold", "stable": "hold"}
+    }
+  ]
+}
