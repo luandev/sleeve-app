@@ -13,6 +13,8 @@ Discovery decisions established in this conversation are recorded below as compl
 
 Inventory actual journeys and decide which components deserve to exist before building a generic kit. Candidate families are RecordStage/Transport/TrackRow; ArtistCard/AlbumGrid/GenreMap/FilterBar; ConnectionCard/ContextSheet; and Studio controls. Confirm their responsibilities, frequency, hierarchy, state transitions and responsive composition. Decide which interactions reduce effort versus merely add spectacle. Produce annotated screen flows, state matrices and component contracts, with actual usability evidence distinguished from design judgement.
 
+The consolidated inventory is [component and state inventory](component-inventory.md). Journey maps stay in [listening return paths](listening-return-paths.md), [album card states](album-card-states.md), [library search journey](library-search-journey.md), [volume and recovery wireframes](volume-recovery-wireframes.md) and [first intentional Play fixtures](first-play.md). Prototype findings stay with #62 and #41.
+
 ```mermaid
 flowchart LR
   V[Established listening vision] --> J[Inventory real listener journeys]
@@ -23,4 +25,4 @@ flowchart LR
   E --> D[Token and motion implementation backlog]
 ```
 
-Exit: a traceable component inventory linked to listener jobs, diagrams for core journeys, a state/input matrix, and measured prototype findings. Existing discussion is discovery input, not a substitute for usability testing. [Design-system authority](../design-system.md) owns implementation standards.
+Exit: a traceable component inventory linked to listener jobs, diagrams for core journeys, a state/input matrix, and measured prototype findings. The inventory and state/input matrix are recorded. Measured prototype findings remain later work. Existing discussion is discovery input, not a substitute for usability testing. [Design-system authority](../design-system.md) owns implementation standards.
