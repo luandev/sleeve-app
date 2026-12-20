@@ -38,6 +38,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Source discovery register](research/music-data-sources.md) and [three-album pilot](research/pilots/album-biography-pilot-2026-12-18.md): provider/reuse research and measured lookup gaps.
 
 - [Playback event fixtures](features/playback-event-fixtures.md): invented stall timelines for fake-clock accounting checks.
+- [Queue generation fixtures](features/queue-generations.md): invented late-load, Stop and stale-callback examples.
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
 - [Listening return paths](features/listening-return-paths.md): first record, room and Back paths across screen sizes.
 - [Volume and recovery wireframes](features/volume-recovery-wireframes.md): compact and wide volume paths plus retry-then-pause.
