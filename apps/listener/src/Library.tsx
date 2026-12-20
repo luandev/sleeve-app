@@ -3,13 +3,13 @@ import {
   View,
   Text,
   TextInput,
-  Image,
   FlatList,
   Pressable,
   useWindowDimensions,
   StyleSheet,
 } from "react-native";
 import { Album, artwork } from "./api";
+import { BudgetedImage } from "./BudgetedImage";
 import { useCatalog } from "./useCatalog";
 import { usePreferences } from "./Preferences";
 import { usePlayer } from "./Player";
@@ -219,7 +219,7 @@ export function Library({
             ]}
           >
             {artwork(album) ? (
-              <Image source={{ uri: artwork(album) }} style={s.art} />
+              <BudgetedImage uri={artwork(album)} consumer="grid" style={s.art} />
             ) : (
               <View style={[s.art, s.placeholder]}>
                 <Text style={ui.heading}>S</Text>

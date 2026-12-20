@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
-  Image,
   Pressable,
   ScrollView,
   Modal,
@@ -21,8 +20,13 @@ import { useCatalog } from "./useCatalog";
 import { usePlayer } from "./Player";
 import { usePreferences } from "./Preferences";
 import { artwork } from "./api";
+import { BudgetedImage } from "./BudgetedImage";
+import { artworkBudget } from "./artwork-budget.mjs";
 import { albumPicks } from "./trail.mjs";
 import { Atmosphere } from "./visual/Atmosphere";
+function tracksSafe(entries: { track: { id: string } }[]) {
+  return entries.map((entry) => ({ id: entry.track.id }));
+}
 export function ListeningRoom() {
   const p = usePlayer();
   const prefs = usePreferences();
@@ -33,6 +37,14 @@ export function ListeningRoom() {
     [immersive, setImmersive] = useState(false),
     [reduced, setReduced] = useState(true);
   const attempted = useRef("");
+  useEffect(() => {
+    const uri = p.current ? artwork(p.current.album) : "";
+    artworkBudget.setCurrent(uri || "");
+    if (p.current) {
+      artworkBudget.retainMedia(p.current.track.id);
+      artworkBudget.retainQueue(p.current.album.id, tracksSafe(p.entries));
+    }
+  }, [p.current, p.entries]);
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
     const sub = AccessibilityInfo.addEventListener(
@@ -95,8 +107,10 @@ export function ListeningRoom() {
               <>
                 <Text style={s.eyebrow}>NOW SPINNING · THE RECORD</Text>
                 {artwork(p.current.album) && (
-                  <Image
-                    source={{ uri: artwork(p.current.album) }}
+                  <BudgetedImage
+                    uri={artwork(p.current.album)}
+                    consumer="sleeve"
+                    essential
                     accessibilityLabel={p.current.album.title + " cover"}
                     style={s.cover}
                   />
@@ -220,8 +234,9 @@ export function ListeningRoom() {
                     picks.map(({ album, reasons }) => (
                       <View key={album.id} style={s.pick}>
                         {artwork(album) && (
-                          <Image
-                            source={{ uri: artwork(album) }}
+                          <BudgetedImage
+                            uri={artwork(album)}
+                            consumer="next-room"
                             style={s.pickArt}
                           />
                         )}

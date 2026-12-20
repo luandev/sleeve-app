@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Album, api, artwork } from "../api";
+import { artworkBudget } from "../artwork-budget.mjs";
 import { usePreferences } from "../Preferences";
 import { usePlayer } from "../Player";
 const covers = new Map<string, string>();
@@ -39,8 +40,14 @@ export function useLook(album?: Album, trackId?: string) {
           : Promise.resolve(""),
     ]).then(([look, image]) => {
       if (image) {
-        if (covers.size >= 4) covers.delete(covers.keys().next().value!);
+        covers.clear();
         covers.set(album.id, image);
+        artworkBudget.retain(image, {
+          width: 64,
+          height: 64,
+          consumer: "extraction",
+        });
+        artworkBudget.retainMetadata(album.id, look);
       }
       if (active) setArt({ albumId: album.id, image, genres: look.genres });
     });
