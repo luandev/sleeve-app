@@ -1,6 +1,6 @@
 # PR video evidence from short browser journeys
 
-Advisory pilot for [#51](https://github.com/luandev/sleeve-app/issues/51) under #21. [Delivery policy](automated-delivery.md) owns publication and [browser playback](browser-playback.md) owns the independent transport gate.
+Advisory pilot for [#51](https://github.com/luandev/sleeve-app/issues/51) under #21. [Delivery policy](automated-delivery.md) owns publication and [browser playback](browser-playback.md) owns the independent transport gate. Invented timeout, missing-stream and pause-during-retry examples are in [browser fault fixtures](browser-faults.md).
 
 ## Review a change
 
