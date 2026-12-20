@@ -19,4 +19,4 @@ flowchart TD
 
 Expanding a card never starts audio. The existing album selection callback starts listening only after an album is chosen. Touch users can pin choices open; keyboard focus exposes the same choices without relying on hover. The expanding list is bounded and scrollable. Motion uses the existing reduced-motion-aware reveal component.
 
-Grouping covers the loaded catalog pages, not unseen server pages; further pages can add albums to an existing artist. Automated grouping checks and compilation do not establish physical-device interaction quality.
+Grouping covers the loaded catalog pages, not unseen server pages; further pages can add albums to an existing artist. Automated grouping checks and compilation do not establish physical-device interaction quality. The shared search journey across artist cards, the album grid and the map is [library search journey](library-search-journey.md).
