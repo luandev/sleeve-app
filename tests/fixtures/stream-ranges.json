@@ -1,0 +1,110 @@
+{
+  "source": "0123456789",
+  "sourceBytes": 10,
+  "units": {
+    "length": "byte",
+    "time": "ms"
+  },
+  "cases": [
+    {
+      "name": "range-from-four",
+      "reason": "A satisfiable range from byte four returns 206 and the six requested bytes.",
+      "input": {
+        "range": "bytes=4-9",
+        "ignoreRange": false
+      },
+      "expected": {
+        "status": 206,
+        "contentRange": "bytes 4-9/10",
+        "body": "456789",
+        "length": 6
+      }
+    },
+    {
+      "name": "range-ignored",
+      "reason": "When the range is ignored, the whole ten-byte source returns 200.",
+      "input": {
+        "range": "bytes=4-9",
+        "ignoreRange": true
+      },
+      "expected": {
+        "status": 200,
+        "contentRange": null,
+        "body": "0123456789",
+        "length": 10
+      }
+    },
+    {
+      "name": "range-start-ten",
+      "reason": "A start at byte ten is past the ten-byte source and returns 416.",
+      "input": {
+        "range": "bytes=10-",
+        "ignoreRange": false
+      },
+      "expected": {
+        "status": 416,
+        "contentRange": "bytes */10",
+        "body": "",
+        "length": 0
+      }
+    },
+    {
+      "name": "stalled-headers",
+      "reason": "A stalled header wait delivers no headers and no body bytes.",
+      "input": {
+        "events": [
+          {"t": 0, "type": "request", "range": "bytes=4-9"},
+          {"t": 500, "type": "observe"}
+        ]
+      },
+      "expected": {
+        "headersDelivered": false,
+        "bodyBytes": 0,
+        "paused": false,
+        "stalledHeaders": true,
+        "cancelled": false
+      }
+    },
+    {
+      "name": "mid-body-pause",
+      "reason": "A mid-body pause keeps delivered headers and four body bytes.",
+      "input": {
+        "events": [
+          {"t": 0, "type": "request", "range": "bytes=4-9"},
+          {"t": 40, "type": "headers", "status": 206},
+          {"t": 80, "type": "body", "bytes": 4},
+          {"t": 120, "type": "pause"},
+          {"t": 400, "type": "observe"}
+        ]
+      },
+      "expected": {
+        "headersDelivered": true,
+        "bodyBytes": 4,
+        "paused": true,
+        "stalledHeaders": false,
+        "cancelled": false
+      }
+    },
+    {
+      "name": "cancel-stops-bytes",
+      "reason": "Cancelling after four body bytes stops further delivered bytes.",
+      "input": {
+        "events": [
+          {"t": 0, "type": "request", "range": "bytes=4-9"},
+          {"t": 40, "type": "headers", "status": 206},
+          {"t": 80, "type": "body", "bytes": 4},
+          {"t": 100, "type": "cancel"},
+          {"t": 140, "type": "body", "bytes": 2},
+          {"t": 400, "type": "observe"}
+        ]
+      },
+      "expected": {
+        "headersDelivered": true,
+        "bodyBytes": 4,
+        "paused": false,
+        "stalledHeaders": false,
+        "cancelled": true
+      }
+    }
+  ]
+}
