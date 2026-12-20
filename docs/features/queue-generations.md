@@ -1,6 +1,6 @@
 # Queue generation fixtures
 
-Synthetic late-load and cancellation examples for [#108](https://github.com/luandev/sleeve-app/issues/108). These fixtures give [#53](https://github.com/luandev/sleeve-app/issues/53) invented generation traces. They are not a production queue, a native adapter, or device evidence. Stall timelines stay in [playback event fixtures](playback-event-fixtures.md).
+Synthetic late-load and cancellation examples for [#108](https://github.com/luandev/sleeve-app/issues/108). These fixtures give [#53](https://github.com/luandev/sleeve-app/issues/53) invented generation traces. Production cancellation lives in [queue cancellation](queue-cancellation.md). They are not a production queue, a native adapter, or device evidence. Stall timelines stay in [playback event fixtures](playback-event-fixtures.md).
 
 ```mermaid
 flowchart TD

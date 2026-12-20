@@ -41,9 +41,12 @@ export function Transport() {
             primary
             label={p.status.playing ? "Ⅱ Pause" : "▶ Play"}
             disabled={!p.current}
-            onPress={() =>
-              p.status.playing ? p.playlist.pause() : p.playlist.play()
-            }
+            onPress={() => (p.status.playing ? p.pause() : p.play())}
+          />
+          <Action
+            label="Stop"
+            disabled={!p.current && !p.busy}
+            onPress={() => p.stop()}
           />
           <Action
             label="Next ›"
@@ -71,7 +74,7 @@ export function Transport() {
             max={duration || 1}
             step={0.1}
             disabled={!p.current}
-            onComplete={(value) => void p.playlist.seekTo(value)}
+            onComplete={(value) => void p.seek(value)}
           />
         </View>
         <Text style={ui.note}>{clock(duration)}</Text>

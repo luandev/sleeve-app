@@ -1,0 +1,1 @@
+{"type":"fixed","summary":"Reject stale queue loads, appends and ended callbacks after a new selection or Stop.","diagram":"docs/features/queue-cancellation.md"}
