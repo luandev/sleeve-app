@@ -1,6 +1,6 @@
 # UI/UX review and prototype brief · 19 December 2026
 
-**Proposed decisions for milestone 9.** [#40](https://github.com/luandev/sleeve-app/issues/40) owns the component and state inventory. [#62](https://github.com/luandev/sleeve-app/issues/62) owns one integrated prototype. [#41](https://github.com/luandev/sleeve-app/issues/41) owns validation. [#38](https://github.com/luandev/sleeve-app/issues/38) and [#39](https://github.com/luandev/sleeve-app/issues/39) remain closed decisions. Do not open a parallel UI epic. This is a source review and usability plan. No listener test or device observation is claimed.
+**Proposed decisions for milestone 9.** [#40](https://github.com/luandev/sleeve-app/issues/40) owns the component and state inventory. The consolidated inventory is [component and state inventory](component-inventory.md). [#62](https://github.com/luandev/sleeve-app/issues/62) owns one integrated prototype. [#41](https://github.com/luandev/sleeve-app/issues/41) owns validation. [#38](https://github.com/luandev/sleeve-app/issues/38) and [#39](https://github.com/luandev/sleeve-app/issues/39) remain closed decisions. Do not open a parallel UI epic. This is a source review and usability plan. No listener test or device observation is claimed.
 
 ### Where listeners can get stuck
 
