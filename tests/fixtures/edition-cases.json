@@ -1,0 +1,266 @@
+{
+  "unit": "ms",
+  "cases": [
+    {
+      "name": "duplicate-title",
+      "reason": "Two invented copies share a title and artist, so neither release is confirmed.",
+      "input": {
+        "library": {
+          "albumId": "lib-night-glass-local",
+          "title": "Night Glass",
+          "artist": "Example Quartet",
+          "year": 1998,
+          "tracks": [
+            {"id": "trk-ng-1", "title": "Harbour", "disc": 1, "position": 1, "durationMs": 201000}
+          ]
+        },
+        "candidates": [
+          {
+            "releaseId": "rel-night-glass-studio",
+            "title": "Night Glass",
+            "year": 1998,
+            "tracks": [
+              {"id": "rec-ng-studio-1", "title": "Harbour", "disc": 1, "position": 1, "durationMs": 201000}
+            ]
+          },
+          {
+            "releaseId": "rel-night-glass-alt",
+            "title": "Night Glass",
+            "year": 2001,
+            "tracks": [
+              {"id": "rec-ng-alt-1", "title": "Harbour", "disc": 1, "position": 1, "durationMs": 198000}
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "decision": "abstain",
+        "confirmedReleaseId": null,
+        "abstainedReleaseIds": ["rel-night-glass-studio", "rel-night-glass-alt"]
+      }
+    },
+    {
+      "name": "remaster-bonus-disc",
+      "reason": "A remaster with a bonus disc is a different copy from the original single-disc release.",
+      "input": {
+        "library": {
+          "albumId": "lib-copper-room-remaster",
+          "title": "Copper Room",
+          "artist": "Northline",
+          "year": 2014,
+          "tracks": [
+            {"id": "trk-cr-1", "title": "Kiln", "disc": 1, "position": 1, "durationMs": 187000},
+            {"id": "trk-cr-2", "title": "Spare Room", "disc": 2, "position": 1, "durationMs": 142000}
+          ]
+        },
+        "candidates": [
+          {
+            "releaseId": "rel-copper-room-original",
+            "title": "Copper Room",
+            "year": 2006,
+            "tracks": [
+              {"id": "rec-cr-orig-1", "title": "Kiln", "disc": 1, "position": 1, "durationMs": 187000}
+            ]
+          },
+          {
+            "releaseId": "rel-copper-room-remaster",
+            "title": "Copper Room",
+            "year": 2014,
+            "tracks": [
+              {"id": "rec-cr-re-1", "title": "Kiln", "disc": 1, "position": 1, "durationMs": 187000},
+              {"id": "rec-cr-re-2", "title": "Spare Room", "disc": 2, "position": 1, "durationMs": 142000}
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "decision": "abstain",
+        "confirmedReleaseId": null,
+        "abstainedReleaseIds": ["rel-copper-room-original", "rel-copper-room-remaster"]
+      }
+    },
+    {
+      "name": "live-version",
+      "reason": "A live version is not the studio release, even when the album title matches.",
+      "input": {
+        "library": {
+          "albumId": "lib-paper-lantern-live",
+          "title": "Paper Lantern",
+          "artist": "Field Assembly",
+          "year": 2011,
+          "tracks": [
+            {"id": "trk-pl-live-1", "title": "Fold", "disc": 1, "position": 1, "durationMs": 254000}
+          ]
+        },
+        "candidates": [
+          {
+            "releaseId": "rel-paper-lantern-studio",
+            "title": "Paper Lantern",
+            "year": 2009,
+            "tracks": [
+              {"id": "rec-pl-studio-1", "title": "Fold", "disc": 1, "position": 1, "durationMs": 221000}
+            ]
+          },
+          {
+            "releaseId": "rel-paper-lantern-live",
+            "title": "Paper Lantern",
+            "year": 2011,
+            "tracks": [
+              {"id": "rec-pl-live-1", "title": "Fold", "disc": 1, "position": 1, "durationMs": 254000}
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "decision": "abstain",
+        "confirmedReleaseId": null,
+        "abstainedReleaseIds": ["rel-paper-lantern-studio", "rel-paper-lantern-live"]
+      }
+    },
+    {
+      "name": "compilation",
+      "reason": "A compilation copy cannot inherit the original album release.",
+      "input": {
+        "library": {
+          "albumId": "lib-selected-wires",
+          "title": "Selected Wires",
+          "artist": "Various Inventors",
+          "year": 2016,
+          "tracks": [
+            {"id": "trk-sw-1", "title": "Harbour", "disc": 1, "position": 1, "durationMs": 201000}
+          ]
+        },
+        "candidates": [
+          {
+            "releaseId": "rel-night-glass-studio",
+            "title": "Night Glass",
+            "year": 1998,
+            "tracks": [
+              {"id": "rec-ng-studio-1", "title": "Harbour", "disc": 1, "position": 1, "durationMs": 201000}
+            ]
+          },
+          {
+            "releaseId": "rel-selected-wires",
+            "title": "Selected Wires",
+            "year": 2016,
+            "tracks": [
+              {"id": "rec-sw-1", "title": "Harbour", "disc": 1, "position": 1, "durationMs": 201000}
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "decision": "abstain",
+        "confirmedReleaseId": null,
+        "abstainedReleaseIds": ["rel-night-glass-studio", "rel-selected-wires"]
+      }
+    },
+    {
+      "name": "missing-date",
+      "reason": "A missing library year is not filled from a candidate year.",
+      "input": {
+        "library": {
+          "albumId": "lib-undated-signal",
+          "title": "Undated Signal",
+          "artist": "Low Gallery",
+          "year": null,
+          "tracks": [
+            {"id": "trk-us-1", "title": "Carrier", "disc": 1, "position": 1, "durationMs": 176000}
+          ]
+        },
+        "candidates": [
+          {
+            "releaseId": "rel-undated-signal-1994",
+            "title": "Undated Signal",
+            "year": 1994,
+            "tracks": [
+              {"id": "rec-us-1", "title": "Carrier", "disc": 1, "position": 1, "durationMs": 176000}
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "decision": "abstain",
+        "confirmedReleaseId": null,
+        "abstainedReleaseIds": ["rel-undated-signal-1994"]
+      }
+    },
+    {
+      "name": "same-year-pressings",
+      "reason": "Two same-year pressings with indistinguishable evidence produce two abstentions and no confirmed edition.",
+      "input": {
+        "library": {
+          "albumId": "lib-amber-ledger",
+          "title": "Amber Ledger",
+          "artist": "Mira Sol",
+          "year": 2003,
+          "tracks": [
+            {"id": "trk-al-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000}
+          ]
+        },
+        "candidates": [
+          {
+            "releaseId": "rel-amber-ledger-press-a",
+            "title": "Amber Ledger",
+            "year": 2003,
+            "tracks": [
+              {"id": "rec-al-a-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000}
+            ]
+          },
+          {
+            "releaseId": "rel-amber-ledger-press-b",
+            "title": "Amber Ledger",
+            "year": 2003,
+            "tracks": [
+              {"id": "rec-al-b-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000}
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "decision": "abstain",
+        "confirmedReleaseId": null,
+        "abstainedReleaseIds": ["rel-amber-ledger-press-a", "rel-amber-ledger-press-b"]
+      }
+    },
+    {
+      "name": "exact-identifier",
+      "reason": "One exact release identifier with consistent tracks resolves only that copy.",
+      "input": {
+        "library": {
+          "albumId": "lib-amber-ledger-owned",
+          "title": "Amber Ledger",
+          "artist": "Mira Sol",
+          "year": 2003,
+          "releaseId": "rel-amber-ledger-press-a",
+          "tracks": [
+            {"id": "trk-al-owned-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000}
+          ]
+        },
+        "candidates": [
+          {
+            "releaseId": "rel-amber-ledger-press-a",
+            "title": "Amber Ledger",
+            "year": 2003,
+            "tracks": [
+              {"id": "rec-al-a-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000}
+            ]
+          },
+          {
+            "releaseId": "rel-amber-ledger-press-b",
+            "title": "Amber Ledger",
+            "year": 2003,
+            "tracks": [
+              {"id": "rec-al-b-1", "title": "Index", "disc": 1, "position": 1, "durationMs": 193000}
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "decision": "confirm",
+        "confirmedReleaseId": "rel-amber-ledger-press-a",
+        "abstainedReleaseIds": ["rel-amber-ledger-press-b"]
+      }
+    }
+  ]
+}
