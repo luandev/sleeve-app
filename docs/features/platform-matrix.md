@@ -36,4 +36,4 @@ These rows follow the #26 stages without claiming a completed candidate:
 
 The fixture is `tests/fixtures/platform-matrix.json`. The check is `node --test tests/platform-matrix.test.mjs`. Synthetic cases cover a web pass, an Android export hold, install without playback, a deferred iOS experiment and a stable hold. Duplicate names, an invalid status and one locally corrupted expected result fail in the negative test.
 
-This change does not run a browser journey, compile a native binary, install an app or measure a physical device. No signing or publication is authorized. Feeds [#1](https://github.com/luandev/sleeve-app/issues/1) and [#50](https://github.com/luandev/sleeve-app/issues/50).
+This change does not run a browser journey, compile a native binary, install an app or measure a physical device. No signing or publication is authorized. Feeds [#1](https://github.com/luandev/sleeve-app/issues/1) and [#50](https://github.com/luandev/sleeve-app/issues/50). Invented interruption and route transitions stay in the [audio route fixtures](audio-routes.md).
