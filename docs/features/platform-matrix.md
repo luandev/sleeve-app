@@ -1,6 +1,6 @@
 # Platform and device evidence matrix
 
-Decision record for [#106](https://github.com/luandev/sleeve-app/issues/106). This matrix classifies each listening surface and the evidence required before a channel may pass. It does not sign, publish or install a build. Architecture proof stays with [#1](https://github.com/luandev/sleeve-app/issues/1) and the proposed [native audio architecture](native-audio-architecture.md). Channel gates stay with [#50](https://github.com/luandev/sleeve-app/issues/50). Invented channel evidence is in [channel proof fixtures](channel-proof.md). Release stages stay with [#26](https://github.com/luandev/sleeve-app/issues/26).
+Decision record for [#106](https://github.com/luandev/sleeve-app/issues/106). This matrix classifies each listening surface and the evidence required before a channel may pass. It does not sign, publish or install a build. Architecture proof stays with [#1](https://github.com/luandev/sleeve-app/issues/1) and the proposed [native audio architecture](native-audio-architecture.md). Channel gates stay with [#50](https://github.com/luandev/sleeve-app/issues/50). Invented channel evidence is in [channel proof fixtures](channel-proof.md). Channel decisions are in [channel evidence gates](channel-gates.md). Release stages stay with [#26](https://github.com/luandev/sleeve-app/issues/26).
 
 ```mermaid
 flowchart TD
