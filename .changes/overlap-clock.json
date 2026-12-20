@@ -1,0 +1,1 @@
+{"type":"added","summary":"Specify invented crossfade clock offsets at overlap start, midpoint and end, including seek cancel.","diagram":"docs/features/overlap-clock.md"}
