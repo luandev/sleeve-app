@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,8 @@ import {
   useWindowDimensions,
   StyleSheet,
 } from "react-native";
-import { Album, artwork } from "./api";
+import { Album, api, artwork } from "./api";
+import { reconcileRefresh } from "./library-refresh.mjs";
 import { BudgetedImage } from "./BudgetedImage";
 import { useCatalog } from "./useCatalog";
 import { usePreferences } from "./Preferences";
@@ -63,6 +64,46 @@ export function Library({
   const { data } = usePreferences();
   const p = usePlayer();
   const currentAlbum = p.current?.album;
+  const loadedCurrent = Boolean(
+    currentAlbum && catalog.trailAlbums.some((album) => album.id === currentAlbum.id),
+  );
+  const [unavailableId, setUnavailableId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!currentAlbum || catalog.error || loadedCurrent) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      api("/api/albums/" + currentAlbum.id + "/tracks")
+        .then(() => {
+          if (active) setUnavailableId(null);
+        })
+        .catch(() => {
+          if (active) setUnavailableId(currentAlbum.id);
+        });
+    }, 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [
+    catalog.trailAlbums,
+    catalog.generation,
+    catalog.error,
+    currentAlbum,
+    loadedCurrent,
+  ]);
+  const missing =
+    currentAlbum && !catalog.error && !loadedCurrent && unavailableId === currentAlbum.id
+      ? reconcileRefresh({
+          query,
+          selectedId: currentAlbum.id,
+          playingId: currentAlbum.id,
+          playbackIntent: p.status.playing ? "playing" : "paused",
+          previousAlbums: [currentAlbum],
+          incomingAlbums: catalog.trailAlbums,
+          currentGeneration: catalog.generation,
+          pageGeneration: catalog.generation,
+        })
+      : null;
   const shown = useMemo(
     () =>
       filterAlbums(
@@ -199,6 +240,10 @@ export function Library({
                 records{catalog.loading ? " · loading library…" : ""}
               </Text>
               <Action
+                label="Refresh library"
+                onPress={() => catalog.refresh()}
+              />
+              <Action
                 label="Clear filters"
                 onPress={() => update({query:"",genre:"",mood:"",decade:"",smart:""})}
               />
@@ -206,6 +251,11 @@ export function Library({
             {!!catalog.error && (
               <Text accessibilityRole="alert" style={ui.note}>
                 {catalog.error}
+              </Text>
+            )}
+            {missing?.missing && currentAlbum && (
+              <Text accessibilityRole="alert" style={ui.note}>
+                {currentAlbum.title} by {currentAlbum.artist} is no longer in this library. The query stays. Focus moves to {missing.focusFallback || "the remaining records"}. Playback continues on this record.
               </Text>
             )}
             {smart === "tempo" && (

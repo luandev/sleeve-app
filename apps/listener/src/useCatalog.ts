@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Album, api } from "./api";
 import { mergeAlbumPages } from "./catalog.mjs";
+import { acceptGeneration, uniqueAlbums } from "./library-refresh.mjs";
 
 type AlbumPage = {
   items: Album[];
@@ -8,6 +9,7 @@ type AlbumPage = {
   nextCursor?: string | null;
   restartRequired?: boolean;
   partial?: boolean;
+  generation?: number;
 };
 
 type PageState = {
@@ -25,8 +27,10 @@ export function useCatalog(query = "") {
     [search, setSearch] = useState<PageState>(emptyPage),
     [loading, setLoading] = useState(false),
     [searchLoading, setSearchLoading] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [generation, setGeneration] = useState(0);
   const request = useRef({ browse: 0, search: 0 });
+  const lastGeneration = useRef({ browse: 0, search: 0 });
   const abort = useRef<{
     browse: AbortController | null;
     search: AbortController | null;
@@ -45,6 +49,7 @@ export function useCatalog(query = "") {
       q: string,
       cursor: string | null,
       replace: boolean,
+      refresh = false,
     ) => {
       if (!section) return;
       abort.current[kind]?.abort();
@@ -58,10 +63,11 @@ export function useCatalog(query = "") {
       if (token !== request.current[kind] || controller.signal.aborted) return;
       setKindLoading(true);
       setError("");
-      if (replace) setPage(emptyPage());
+      if (replace && !refresh) setPage(emptyPage());
       const read = async (next: string | null) => {
         const params = new URLSearchParams({ section, q });
         if (next) params.set("cursor", next);
+        if (refresh && !next) params.set("refresh", "1");
         return api<AlbumPage>("/api/albums?" + params.toString(), {
           signal: controller.signal,
         });
@@ -69,15 +75,21 @@ export function useCatalog(query = "") {
       try {
         let page = await read(cursor);
         if (token !== request.current[kind]) return;
+        if (!acceptGeneration(lastGeneration.current[kind], page.generation)) return;
         let replacePage = replace;
         if (page.restartRequired || (cursor && !page.items.length && page.total === 0)) {
           page = await read(null);
           replacePage = true;
         }
         if (token !== request.current[kind]) return;
+        if (!acceptGeneration(lastGeneration.current[kind], page.generation)) return;
+        if (page.generation) {
+          lastGeneration.current[kind] = page.generation;
+          setGeneration(page.generation);
+        }
         setPage((current) => ({
           albums: replacePage
-            ? page.items
+            ? uniqueAlbums(page.items)
             : mergeAlbumPages(current.albums, page.items),
           total: page.total,
           nextCursor: page.nextCursor || null,
@@ -88,8 +100,13 @@ export function useCatalog(query = "") {
           try {
             const page = await read(null);
             if (token !== request.current[kind]) return;
+            if (!acceptGeneration(lastGeneration.current[kind], page.generation)) return;
+            if (page.generation) {
+              lastGeneration.current[kind] = page.generation;
+              setGeneration(page.generation);
+            }
             setPage({
-              albums: page.items,
+              albums: uniqueAlbums(page.items),
               total: page.total,
               nextCursor: page.nextCursor || null,
             });
@@ -109,13 +126,13 @@ export function useCatalog(query = "") {
     [section],
   );
   const loadBrowse = useCallback(
-    (cursor: string | null, replace: boolean) =>
-      loadPage("browse", "", cursor, replace),
+    (cursor: string | null, replace: boolean, refresh = false) =>
+      loadPage("browse", "", cursor, replace, refresh),
     [loadPage],
   );
   const loadSearch = useCallback(
-    (cursor: string | null, replace: boolean) =>
-      loadPage("search", query, cursor, replace),
+    (cursor: string | null, replace: boolean, refresh = false) =>
+      loadPage("search", query, cursor, replace, refresh),
     [loadPage, query],
   );
   const loadMore = useCallback(() => {
@@ -132,6 +149,10 @@ export function useCatalog(query = "") {
     searchLoading,
     loading,
   ]);
+  const refresh = useCallback(() => {
+    void loadBrowse(null, true, true);
+    if (searching) void loadSearch(null, true, true);
+  }, [loadBrowse, loadSearch, searching]);
   useEffect(() => {
     let active = true;
     api<{ id: string; title: string }[]>("/api/sections")
@@ -194,5 +215,7 @@ export function useCatalog(query = "") {
     nextCursor: active.nextCursor,
     hasMore: Boolean(active.nextCursor),
     loadMore,
+    refresh,
+    generation,
   };
 }
