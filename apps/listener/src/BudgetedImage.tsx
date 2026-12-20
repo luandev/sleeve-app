@@ -8,19 +8,18 @@ export function BudgetedImage({
   essential = false,
   ...props
 }: ImageProps & { uri?: string; consumer: string; essential?: boolean }) {
-  const [visible, setVisible] = useState(true);
+  const [evictedUri, setEvictedUri] = useState<string>();
   const retained = useRef(false);
+  const visible = essential || evictedUri !== uri;
   useEffect(() => {
     if (!uri) return;
     retained.current = false;
-    setVisible(true);
     const stop = artworkBudget.subscribe((snap: ArtworkSnapshot) => {
-      if (essential) {
-        setVisible(true);
-        return;
-      }
-      if (retained.current)
-        setVisible(snap.entries.some((entry) => entry.key === uri));
+      if (essential) return;
+      if (!retained.current) return;
+      setEvictedUri(
+        snap.entries.some((entry) => entry.key === uri) ? undefined : uri,
+      );
     });
     return () => {
       stop();

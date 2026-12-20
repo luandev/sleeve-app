@@ -37,14 +37,16 @@ export function ListeningRoom() {
     [immersive, setImmersive] = useState(false),
     [reduced, setReduced] = useState(true);
   const attempted = useRef("");
+  const current = p.current;
+  const entries = p.entries;
   useEffect(() => {
-    const uri = p.current ? artwork(p.current.album) : "";
+    const uri = current ? artwork(current.album) : "";
     artworkBudget.setCurrent(uri || "");
-    if (p.current) {
-      artworkBudget.retainMedia(p.current.track.id);
-      artworkBudget.retainQueue(p.current.album.id, tracksSafe(p.entries));
+    if (current) {
+      artworkBudget.retainMedia(current.track.id);
+      artworkBudget.retainQueue(current.album.id, tracksSafe(entries));
     }
-  }, [p.current, p.entries]);
+  }, [current, entries]);
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
     const sub = AccessibilityInfo.addEventListener(
