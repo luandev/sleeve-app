@@ -30,4 +30,4 @@ A planned successor is one album after the current owner. Cancelling that succes
 
 ## Limits
 
-These checks are synthetic unit and adapter evidence. They do not prove audible continuity, lock-screen behavior, Android install or iOS distribution. Native compilation is not device proof. Recovery after a stream failure lives in [playback recovery](playback-recovery.md). Parent #7 still owns recovery after a failed track.
+These checks are synthetic unit and adapter evidence. They do not prove audible continuity, lock-screen behavior, Android install or iOS distribution. Native compilation is not device proof. Recovery after a stream failure lives in [playback recovery](playback-recovery.md). Parent #7 still owns recovery after a failed track. Invented overlap offsets stay in the [overlap clock fixtures](overlap-clock.md).

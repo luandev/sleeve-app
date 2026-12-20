@@ -85,3 +85,4 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Artwork memory budget](features/artwork-memory-budget.md): shared decoded-artwork accounting and eviction across grid, sleeve and visual extraction.
 - [Platform and device evidence matrix](features/platform-matrix.md): supported, experimental and held surfaces for web, Android and iOS.
 - [Audio route fixtures](features/audio-routes.md): invented interruption and route transitions where explicit pause wins.
+- [Overlap clock fixtures](features/overlap-clock.md): invented crossfade offsets at overlap start, midpoint and end.

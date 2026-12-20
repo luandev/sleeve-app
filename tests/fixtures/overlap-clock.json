@@ -1,0 +1,37 @@
+{
+  "unit": "ms",
+  "outgoing": {"id": "amber-a", "durationMs": 10000},
+  "incoming": {"id": "amber-b", "durationMs": 10000},
+  "overlapMs": 2000,
+  "overlapStartMs": 8000,
+  "midpointMs": 9000,
+  "overlapEndMs": 10000,
+  "samples": [
+    {"name": "before-overlap-start", "atMs": 7999, "outgoingOffsetMs": 7999, "incomingOffsetMs": null, "active": "amber-a"},
+    {"name": "overlap-start", "atMs": 8000, "outgoingOffsetMs": 8000, "incomingOffsetMs": 0, "active": "amber-a"},
+    {"name": "after-overlap-start", "atMs": 8001, "outgoingOffsetMs": 8001, "incomingOffsetMs": 1, "active": "amber-a"},
+    {"name": "before-midpoint", "atMs": 8999, "outgoingOffsetMs": 8999, "incomingOffsetMs": 999, "active": "amber-a"},
+    {"name": "midpoint", "atMs": 9000, "outgoingOffsetMs": 9000, "incomingOffsetMs": 1000, "active": "amber-b"},
+    {"name": "after-midpoint", "atMs": 9001, "outgoingOffsetMs": 9001, "incomingOffsetMs": 1001, "active": "amber-b"},
+    {"name": "before-overlap-end", "atMs": 9999, "outgoingOffsetMs": 9999, "incomingOffsetMs": 1999, "active": "amber-b"},
+    {"name": "overlap-end", "atMs": 10000, "outgoingOffsetMs": null, "incomingOffsetMs": 2000, "active": "amber-b"},
+    {"name": "after-overlap-end", "atMs": 10001, "outgoingOffsetMs": null, "incomingOffsetMs": 2001, "active": "amber-b"}
+  ],
+  "cases": [
+    {
+      "name": "seek-outside-overlap",
+      "input": {"atMs": 8500, "seekToMs": 5000},
+      "expected": {"outgoingOffsetMs": 5000, "incomingOffsetMs": null, "active": "amber-a", "incomingCancelled": true}
+    },
+    {
+      "name": "late-callback-cannot-switch-subject",
+      "input": {"atMs": 8500, "seekToMs": 5000, "lateCallbackSubject": "amber-b"},
+      "expected": {"active": "amber-a", "rejected": true, "reason": "late-callback"}
+    },
+    {
+      "name": "non-integer-rejected",
+      "input": {"atMs": 8000.5},
+      "expected": {"rejected": true, "reason": "integer-ms"}
+    }
+  ]
+}
