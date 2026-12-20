@@ -1,0 +1,171 @@
+{
+  "unit": "ms",
+  "cases": [
+    {
+      "name": "silence-before-first",
+      "reason": "Intro silence before the first cue leaves no active line.",
+      "input": {
+        "recording": "rec-amber-1",
+        "previousRecording": null,
+        "previousLine": null,
+        "playheadMs": 0,
+        "offsetMs": 0,
+        "manualScroll": false,
+        "cues": [
+          {"t": 1000, "text": "la"},
+          {"t": 3000, "text": "mi"}
+        ]
+      },
+      "expected": {
+        "activeLine": null,
+        "follow": true,
+        "cleared": true
+      }
+    },
+    {
+      "name": "select-at-2500",
+      "reason": "At 2500 ms with cues at 1000 and 3000 the first cue stays selected.",
+      "input": {
+        "recording": "rec-amber-1",
+        "previousRecording": "rec-amber-1",
+        "previousLine": "la",
+        "playheadMs": 2500,
+        "offsetMs": 0,
+        "manualScroll": false,
+        "cues": [
+          {"t": 1000, "text": "la"},
+          {"t": 3000, "text": "mi"}
+        ]
+      },
+      "expected": {
+        "activeLine": "la",
+        "follow": true,
+        "cleared": false
+      }
+    },
+    {
+      "name": "seek-before-first",
+      "reason": "Seeking before 1000 ms clears the active line.",
+      "input": {
+        "recording": "rec-amber-1",
+        "previousRecording": "rec-amber-1",
+        "previousLine": "la",
+        "playheadMs": 500,
+        "offsetMs": 0,
+        "manualScroll": false,
+        "cues": [
+          {"t": 1000, "text": "la"},
+          {"t": 3000, "text": "mi"}
+        ]
+      },
+      "expected": {
+        "activeLine": null,
+        "follow": true,
+        "cleared": true
+      }
+    },
+    {
+      "name": "repeated-timestamp",
+      "reason": "Two invented cues share 1000 ms; the later listed cue is active.",
+      "input": {
+        "recording": "rec-amber-1",
+        "previousRecording": "rec-amber-1",
+        "previousLine": null,
+        "playheadMs": 1000,
+        "offsetMs": 0,
+        "manualScroll": false,
+        "cues": [
+          {"t": 1000, "text": "la"},
+          {"t": 1000, "text": "so"},
+          {"t": 3000, "text": "mi"}
+        ]
+      },
+      "expected": {
+        "activeLine": "so",
+        "follow": true,
+        "cleared": false
+      }
+    },
+    {
+      "name": "offset",
+      "reason": "A 200 ms offset delays the 1000 ms cue until 1200 ms.",
+      "input": {
+        "recording": "rec-amber-1",
+        "previousRecording": "rec-amber-1",
+        "previousLine": null,
+        "playheadMs": 1200,
+        "offsetMs": 200,
+        "manualScroll": false,
+        "cues": [
+          {"t": 1000, "text": "la"},
+          {"t": 3000, "text": "mi"}
+        ]
+      },
+      "expected": {
+        "activeLine": "la",
+        "follow": true,
+        "cleared": false
+      }
+    },
+    {
+      "name": "backward-seek",
+      "reason": "A backward seek from 3500 ms to 1500 ms restores the first cue.",
+      "input": {
+        "recording": "rec-amber-1",
+        "previousRecording": "rec-amber-1",
+        "previousLine": "mi",
+        "playheadMs": 1500,
+        "offsetMs": 0,
+        "manualScroll": false,
+        "cues": [
+          {"t": 1000, "text": "la"},
+          {"t": 3000, "text": "mi"}
+        ]
+      },
+      "expected": {
+        "activeLine": "la",
+        "follow": true,
+        "cleared": false
+      }
+    },
+    {
+      "name": "manual-scroll",
+      "reason": "Manual scroll suspends follow and keeps the line already on screen.",
+      "input": {
+        "recording": "rec-amber-1",
+        "previousRecording": "rec-amber-1",
+        "previousLine": "la",
+        "playheadMs": 3500,
+        "offsetMs": 0,
+        "manualScroll": true,
+        "cues": [
+          {"t": 1000, "text": "la"},
+          {"t": 3000, "text": "mi"}
+        ]
+      },
+      "expected": {
+        "activeLine": "la",
+        "follow": false,
+        "cleared": false
+      }
+    },
+    {
+      "name": "new-recording-no-cues",
+      "reason": "A new recording with no cues clears the previous line.",
+      "input": {
+        "recording": "rec-night-2",
+        "previousRecording": "rec-amber-1",
+        "previousLine": "la",
+        "playheadMs": 800,
+        "offsetMs": 0,
+        "manualScroll": false,
+        "cues": []
+      },
+      "expected": {
+        "activeLine": null,
+        "follow": true,
+        "cleared": true
+      }
+    }
+  ]
+}

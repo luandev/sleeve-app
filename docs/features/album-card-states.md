@@ -69,7 +69,7 @@ Synthetic input: album `Amber Ledger`, playing track `Night Signal`, pin Lyrics,
 
 Expected: the Lyrics heading stays visible. The card explains that no permitted lyric is available for `Night Signal`. Transport and the current track name stay reachable. The room does not jump to Play, Album or another song.
 
-Observed now: there is no Lyrics card and no pin, so this state cannot occur. The proposed pinned unavailable destination retains its heading and explains the gap.
+Observed now: there is no Lyrics card and no pin, so this state cannot occur. The proposed pinned unavailable destination retains its heading and explains the gap. Timed seek and follow examples are in [lyrics cue fixtures](lyrics-cues-fixtures.md).
 
 ## Late response after album change
 
