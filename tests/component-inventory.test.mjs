@@ -7,11 +7,12 @@ const root = resolve(import.meta.dirname, '..');
 const docPath = resolve(root, 'docs/features/component-inventory.md');
 const fixturePath = resolve(root, 'tests/fixtures/component-inventory.json');
 const roomPath = resolve(root, 'apps/listener/src/ListeningRoom.tsx');
+const stagePath = resolve(root, 'apps/listener/src/RecordStage.tsx');
 const libraryPath = resolve(root, 'apps/listener/src/Library.tsx');
 const transportPath = resolve(root, 'apps/listener/src/Transport.tsx');
 const sourceCheckout = existsSync(resolve(root, '.git'));
 const skipDoc = !existsSync(docPath) && !sourceCheckout && 'Component inventory is checked on a full checkout';
-const skipSources = (!existsSync(roomPath) || !existsSync(libraryPath) || !existsSync(transportPath)) && !sourceCheckout
+const skipSources = (!existsSync(roomPath) || !existsSync(stagePath) || !existsSync(libraryPath) || !existsSync(transportPath)) && !sourceCheckout
   && 'Listener TSX inventory is checked on a full checkout';
 
 const requiredFields = [
@@ -126,9 +127,11 @@ test('owning inventory resolves names, Back, composition and first connection', 
 
 test('production sources still expose the observed names this inventory reconciles', {skip: skipSources}, () => {
   const room = readFileSync(roomPath, 'utf8');
+  const stage = readFileSync(stagePath, 'utf8');
   const library = readFileSync(libraryPath, 'utf8');
   const transport = readFileSync(transportPath, 'utf8');
-  assert.match(room, /Explore your albums/);
+  assert.match(stage, /Explore your albums/);
+  assert.match(room, /RecordStage/);
   assert.match(room, /width<600\?"Library":"Browse records"/);
   assert.match(room, /After album/);
   assert.match(room, /Play now/);
