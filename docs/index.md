@@ -26,6 +26,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Album biography vision](features/album-biography.md): long-term human-history direction, deferred while facts provide the design basis.
 - [Source discovery register](research/music-data-sources.md) and [three-album pilot](research/pilots/album-biography-pilot-2026-12-18.md): provider/reuse research and measured lookup gaps.
 
+- [Playback event fixtures](features/playback-event-fixtures.md): invented stall timelines for fake-clock accounting checks.
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
 - [First listen](features/first-listen.md) connects album context to the playing record.
 - [Album card states](features/album-card-states.md): six-card destinations, pin, gallery and fetching matrix.
