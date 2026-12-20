@@ -14,6 +14,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Library Explorer proposal](features/library-explorer.md): 2D genre graph/cloud, album navigation and interaction diagram; tracked in its own v1.0 milestone.
 
 - [Automated delivery proposal](features/automated-delivery.md): P0 solo/agent lifecycle, test strategy and gated release/image publication diagram.
+- [Solo-developer and agent rules](features/solo-agent-rules.md): protected-main merge gate, self-review limits and agent stop conditions.
 - [Radio Mode proposal](features/radio-mode.md): shared stream, adaptive LLM programme and expressive host inserts.
 - [Infinite Driving proposal](features/infinite-driving.md): P2 background integration discovery and read-only bridge diagram.
 

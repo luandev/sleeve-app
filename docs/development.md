@@ -1,6 +1,6 @@
 # Agent development workflow
 
-This is the owning standard for issues, feature development, pull requests and release preparation. Start with [AGENTS.md](../AGENTS.md); use the relevant [repository skill](../.agents/skills/) rather than loading every skill.
+This is the owning standard for issues, feature development, pull requests and release preparation. Start with [AGENTS.md](../AGENTS.md); use the relevant [repository skill](../.agents/skills/) rather than loading every skill. The protected-main merge gate is [solo-developer and agent rules](features/solo-agent-rules.md).
 
 ```mermaid
 flowchart LR

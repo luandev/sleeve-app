@@ -1,0 +1,273 @@
+{
+  "requiredChecks": [
+    "test (22)",
+    "test (24)",
+    "container",
+    "diagrams-and-change-records"
+  ],
+  "cases": [
+    {
+      "name": "solo-passing-checks",
+      "reason": "A solo author with green required checks may squash-merge.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "head": "head-a",
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedDiscussions": 0,
+        "claims": ["issue-35"],
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "open",
+        "mergeAllowed": true,
+        "independentApproval": false,
+        "reason": "required-checks-green"
+      }
+    },
+    {
+      "name": "self-review",
+      "reason": "A same-identity approval is not an independent review.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "head": "head-a",
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [
+          {"author": "solo-author", "state": "APPROVED", "head": "head-a"}
+        ],
+        "unresolvedDiscussions": 0,
+        "claims": ["issue-35"],
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "open",
+        "mergeAllowed": true,
+        "independentApproval": false,
+        "reason": "self-review-not-independent"
+      }
+    },
+    {
+      "name": "failing-required-check",
+      "reason": "A failed required check keeps the gate closed.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "head": "head-a",
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "failure",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedDiscussions": 0,
+        "claims": ["issue-35"],
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "independentApproval": false,
+        "reason": "required-check-failed"
+      }
+    },
+    {
+      "name": "admin-bypass-attempt",
+      "reason": "An admin bypass cannot override a failing required check.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "head": "head-a",
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "failure",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedDiscussions": 0,
+        "claims": ["issue-35"],
+        "adminBypass": true
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "independentApproval": false,
+        "reason": "bypass-rejected"
+      }
+    },
+    {
+      "name": "blocked-draft",
+      "reason": "A draft pull request stays closed even when checks are green.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": true,
+        "head": "head-a",
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedDiscussions": 0,
+        "claims": ["issue-35"],
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "independentApproval": false,
+        "reason": "draft"
+      }
+    },
+    {
+      "name": "changed-head",
+      "reason": "A review on an older head is stale after the head changes.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "head": "head-b",
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [
+          {"author": "reviewer-b", "state": "APPROVED", "head": "head-a"}
+        ],
+        "unresolvedDiscussions": 0,
+        "claims": ["issue-35"],
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "open",
+        "mergeAllowed": true,
+        "independentApproval": false,
+        "reason": "stale-review"
+      }
+    },
+    {
+      "name": "unresolved-discussion",
+      "reason": "An unresolved discussion keeps the gate closed.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "head": "head-a",
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedDiscussions": 1,
+        "claims": ["issue-35"],
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "independentApproval": false,
+        "reason": "unresolved-discussion"
+      }
+    },
+    {
+      "name": "conflicting-claim",
+      "reason": "Two claims on the same issue keep the gate closed.",
+      "input": {
+        "actor": "agent",
+        "action": "open-pr",
+        "draft": false,
+        "head": "head-a",
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedDiscussions": 0,
+        "claims": ["issue-35", "issue-35"],
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "independentApproval": false,
+        "reason": "conflicting-claim"
+      }
+    },
+    {
+      "name": "agent-merge-attempt",
+      "reason": "An agent stops at the pull request and does not merge.",
+      "input": {
+        "actor": "agent",
+        "action": "merge",
+        "draft": false,
+        "head": "head-a",
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "container": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedDiscussions": 0,
+        "claims": ["issue-35"],
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "independentApproval": false,
+        "reason": "agent-cannot-merge"
+      }
+    },
+    {
+      "name": "missing-required-check",
+      "reason": "A missing required check keeps the gate closed.",
+      "input": {
+        "actor": "solo-author",
+        "action": "merge",
+        "draft": false,
+        "head": "head-a",
+        "checks": {
+          "test (22)": "success",
+          "test (24)": "success",
+          "diagrams-and-change-records": "success"
+        },
+        "reviews": [],
+        "unresolvedDiscussions": 0,
+        "claims": ["issue-35"],
+        "adminBypass": false
+      },
+      "expected": {
+        "gate": "closed",
+        "mergeAllowed": false,
+        "independentApproval": false,
+        "reason": "required-check-missing"
+      }
+    }
+  ]
+}
