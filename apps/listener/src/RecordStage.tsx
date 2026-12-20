@@ -3,6 +3,7 @@ import { Text, View, StyleSheet } from "react-native";
 import { Action, tokens } from "./design";
 import { ui } from "./controls";
 import { RecordNotes } from "./RecordNotes";
+import {ImmersiveChrome} from "./ImmersiveMode";
 import { BudgetedImage } from "./BudgetedImage";
 import { artwork, type Album, type Track } from "./api";
 
@@ -29,18 +30,18 @@ export function RecordStage({
 }) {
   if (!album || !track) {
     return (
-      <View style={s.record}>
+      <ImmersiveChrome style={s.record}>
         <Text style={s.eyebrow}>YOUR COLLECTION · A PLACE TO LISTEN</Text>
         <Text style={s.title}>{"Find a record.\nStay for the story."}</Text>
         <Text style={s.artist}>Whole albums, unexpected connections.</Text>
         <Action primary label="Explore your albums" onPress={onBrowse} />
-      </View>
+      </ImmersiveChrome>
     );
   }
   const cover = artwork(album);
   return (
     <View style={s.record}>
-      <Text style={s.eyebrow}>NOW SPINNING · THE RECORD</Text>
+      <ImmersiveChrome><Text style={s.eyebrow}>NOW SPINNING · THE RECORD</Text></ImmersiveChrome>
       {cover ? (
         <BudgetedImage
           uri={cover}
@@ -50,8 +51,9 @@ export function RecordStage({
           style={s.cover}
         />
       ) : (
-        <Text style={ui.note}>Cover unavailable</Text>
+        <View accessibilityLabel="Cover unavailable" style={[s.cover, {backgroundColor: tokens.color.panel}]} />
       )}
+      <ImmersiveChrome style={s.chrome}>
       <Text style={s.title}>{album.title}</Text>
       <Text style={s.artist}>{album.artist}</Text>
       <Text style={ui.note}>
@@ -77,11 +79,13 @@ export function RecordStage({
           tracks={Array.from(new Map(tracks.map((entry) => [entry.id, entry])).values())}
         />
       )}
+      </ImmersiveChrome>
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  chrome: {alignItems: "center", gap: 16, width: "100%"},
   record: { alignItems: "center", gap: 16, paddingVertical: 20 },
   eyebrow: { fontSize: 11, letterSpacing: 2, color: tokens.color.muted },
   cover: { width: "100%", maxWidth: 420, aspectRatio: 1, borderRadius: 8 },

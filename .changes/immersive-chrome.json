@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Hide listening-room controls in immersive mode and restore focus without changing playback or inspection.",
+  "diagram": "docs/features/immersive-chrome.md"
+}

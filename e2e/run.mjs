@@ -6,7 +6,7 @@ import {launchBrowser} from './launch.mjs';
 import {sanitizeEvidence} from './sanitize.mjs';
 import {designatedOutcome} from './outcome.mjs';
 
-const names = ['browse', 'context', 'settings', 'playback', 'reference'];
+const names = ['browse', 'context', 'settings', 'playback', 'reference', 'immersive', 'immersive-wide'];
 const selected = process.argv.slice(2);
 if (!selected.length || selected.some(name => !names.includes(name))) throw Error('Invalid scenario');
 const dir = resolve(process.env.PREVIEW_DIR || 'dist/preview');
@@ -19,7 +19,7 @@ try {
   try {
     for (const name of selected) {
       for (let pass = 1; pass <= 2; pass++) {
-        const wide = ['reference', 'settings'].includes(name);
+        const wide = ['reference', 'settings', 'immersive-wide'].includes(name);
         const viewport = wide ? {width: 1280, height: 800} : {width: 430, height: 880};
         const origin = wide && name === 'reference' ? urls.reference : urls.expo;
         const context = await browser.newContext({viewport, reducedMotion: 'reduce', serviceWorkers: 'block'});
