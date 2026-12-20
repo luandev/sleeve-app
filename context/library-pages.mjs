@@ -50,7 +50,7 @@ export function encodeCursor(snapshot, offset, lastId) {
   return snapshot + ':' + offset + ':' + lastId;
 }
 
-function emptyPage({restartRequired = false, cancelled = false, total = 0, pageSize = PAGE_SIZE} = {}) {
+function emptyPage({restartRequired = false, cancelled = false, total = 0, pageSize = PAGE_SIZE, generation = 1} = {}) {
   return {
     items: [],
     total,
@@ -60,7 +60,8 @@ function emptyPage({restartRequired = false, cancelled = false, total = 0, pageS
     nextCursor: null,
     snapshot: null,
     restartRequired,
-    cancelled
+    cancelled,
+    generation
   };
 }
 
@@ -71,8 +72,13 @@ function prefixStable(albums, needed, complete) {
   return groupKey(sorted[needed - 1]) !== groupKey(sorted[needed]);
 }
 
+function fingerprint(album) {
+  return [album?.id || '', album?.title || '', album?.artist || '', album?.year || '', album?.thumb || ''].join('\0');
+}
+
 export function createLibraryStore({ttlMs = SNAPSHOT_TTL_MS, now = () => Date.now()} = {}) {
   const snapshots = new Map();
+  let generation = 1;
 
   function prune(time) {
     for (const [id, snapshot] of snapshots) {
@@ -88,6 +94,17 @@ export function createLibraryStore({ttlMs = SNAPSHOT_TTL_MS, now = () => Date.no
       }
     }
     return found;
+  }
+
+  function invalidate({section, query} = {}) {
+    generation += 1;
+    const q = query == null ? null : normalizeQuery(query);
+    for (const [id, snapshot] of snapshots) {
+      if (section && snapshot.section !== String(section)) continue;
+      if (q != null && snapshot.query !== q) continue;
+      snapshots.delete(id);
+    }
+    return generation;
   }
 
   async function fill(snapshot, needed, fetchPage, pageSize, signal) {
@@ -122,15 +139,46 @@ export function createLibraryStore({ttlMs = SNAPSHOT_TTL_MS, now = () => Date.no
     }
   }
 
-  async function page({section, query = '', cursor = null, start = 0, pageSize = PAGE_SIZE, fetchPage, signal} = {}) {
+  async function windowChanged(snapshot, fetchPage, pageSize, signal) {
+    let plexStart = 0;
+    let total = snapshot.total;
+    const albums = [];
+    const seen = new Set();
+    while (plexStart < snapshot.plexStart) {
+      if (signal?.aborted) {
+        const error = new Error('cancelled');
+        error.code = 'CANCELLED';
+        throw error;
+      }
+      const page = await fetchPage(plexStart, pageSize, signal);
+      total = Number(page.total) || 0;
+      const incoming = Array.isArray(page.items) ? page.items : [];
+      for (const album of incoming) {
+        if (album?.id && !seen.has(album.id)) {
+          albums.push(album);
+          seen.add(album.id);
+        }
+      }
+      if (!incoming.length) break;
+      plexStart += incoming.length;
+    }
+    if (total !== snapshot.total) return true;
+    const previous = snapshot.albums.map(fingerprint).sort();
+    const next = stableSort(albums).map(fingerprint).sort();
+    if (previous.length !== next.length) return true;
+    return previous.some((value, index) => value !== next[index]);
+  }
+
+  async function page({section, query = '', cursor = null, start = 0, pageSize = PAGE_SIZE, fetchPage, signal, refresh = false} = {}) {
     const size = clampPageSize(pageSize);
     const q = normalizeQuery(query);
     const time = now();
     prune(time);
-    if (signal?.aborted) return emptyPage({cancelled: true, pageSize: size});
+    if (refresh) invalidate({section, query: q});
+    if (signal?.aborted) return emptyPage({cancelled: true, pageSize: size, generation});
 
     const parsed = parseCursor(cursor);
-    if (parsed?.invalid) return emptyPage({restartRequired: true, pageSize: size});
+    if (parsed?.invalid) return emptyPage({restartRequired: true, pageSize: size, generation});
 
     try {
       let snapshot;
@@ -138,21 +186,24 @@ export function createLibraryStore({ttlMs = SNAPSHOT_TTL_MS, now = () => Date.no
       if (parsed) {
         snapshot = snapshots.get(parsed.snapshot);
         if (!snapshot || snapshot.section !== String(section) || snapshot.query !== q) {
-          return emptyPage({restartRequired: true, pageSize: size});
+          return emptyPage({restartRequired: true, pageSize: size, generation});
         }
-        const probe = await fetchPage(0, size, signal);
-        if ((Number(probe.total) || 0) !== snapshot.total) {
+        if (await windowChanged(snapshot, fetchPage, size, signal)) {
           snapshots.delete(snapshot.id);
-          return emptyPage({restartRequired: true, total: Number(probe.total) || 0, pageSize: size});
+          return emptyPage({restartRequired: true, total: snapshot.total, pageSize: size, generation});
         }
         offset = parsed.offset;
         await fill(snapshot, offset, fetchPage, size, signal);
         if (offset > snapshot.albums.length || snapshot.albums[offset - 1]?.id !== parsed.lastId) {
-          return emptyPage({restartRequired: true, total: snapshot.total, pageSize: size});
+          return emptyPage({restartRequired: true, total: snapshot.total, pageSize: size, generation});
         }
       } else {
         offset = Number.isFinite(Number(start)) ? Math.max(0, Math.floor(Number(start))) : 0;
         snapshot = offset > 0 ? latest(String(section), q, time) : null;
+        if (snapshot && await windowChanged(snapshot, fetchPage, size, signal)) {
+          snapshots.delete(snapshot.id);
+          snapshot = null;
+        }
         if (!snapshot) {
           snapshot = {
             id: null,
@@ -168,7 +219,7 @@ export function createLibraryStore({ttlMs = SNAPSHOT_TTL_MS, now = () => Date.no
       }
 
       await fill(snapshot, offset + size, fetchPage, size, signal);
-      if (offset > snapshot.albums.length) return emptyPage({restartRequired: Boolean(parsed), total: snapshot.total, pageSize: size});
+      if (offset > snapshot.albums.length) return emptyPage({restartRequired: Boolean(parsed), total: snapshot.total, pageSize: size, generation});
 
       const items = snapshot.albums.slice(offset, offset + size);
       const loaded = offset + items.length;
@@ -183,15 +234,16 @@ export function createLibraryStore({ttlMs = SNAPSHOT_TTL_MS, now = () => Date.no
         nextCursor: more ? encodeCursor(snapshot.id, loaded, last.id) : null,
         snapshot: snapshot.id,
         restartRequired: false,
-        cancelled: false
+        cancelled: false,
+        generation
       };
     } catch (error) {
-      if (error?.code === 'CANCELLED' || signal?.aborted) return emptyPage({cancelled: true, pageSize: size});
+      if (error?.code === 'CANCELLED' || signal?.aborted) return emptyPage({cancelled: true, pageSize: size, generation});
       throw error;
     }
   }
 
-  return {page, snapshots};
+  return {page, snapshots, invalidate, generation: () => generation};
 }
 
 export function mergeAlbumPages(existing, incoming) {

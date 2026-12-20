@@ -70,6 +70,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Cursor page fixtures](features/cursor-pages.md): equal titles, stable ids and expired cursors.
 - [Library pages](features/library-pages.md): bounded search, stable order and load-more paging.
 - [Missing album fixtures](features/missing-album.md): removed pressings, retained query and focus fallback.
+- [Library refresh](features/library-refresh.md): refresh generation, bounded rescan and missing-row recovery.
 - [Artwork memory budget](features/artwork-memory-budget.md): shared decoded-artwork accounting and eviction across grid, sleeve and visual extraction.
 - [Platform and device evidence matrix](features/platform-matrix.md): supported, experimental and held surfaces for web, Android and iOS.
 - [Native audio architecture](features/native-audio-architecture.md): proposed playlist-owner decision and blocked physical iOS/Android proof.

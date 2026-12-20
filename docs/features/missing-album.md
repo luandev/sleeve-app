@@ -15,7 +15,7 @@ flowchart TD
 
 ## Scope
 
-The fixture file is `tests/fixtures/missing-album.json`. The check is `node --test tests/missing-album.test.mjs`. A small local reconciler in the test reads invented rows. The check hashes the invented inputs before and after each replay and requires those hashes to stay unchanged. Production refresh stays with #56.
+The fixture file is `tests/fixtures/missing-album.json`. The check is `node --test tests/missing-album.test.mjs`. A small local reconciler in the test reads invented rows. The check hashes the invented inputs before and after each replay and requires those hashes to stay unchanged. Production refresh is in [library refresh](library-refresh.md).
 
 The invented pressings share the title `Amber Ledger`. The selected id is `album-amber-b`. After that row disappears, the query `amber` remains, the missing row is `album-amber-b`, playback intent stays on `album-amber-b`, and focus falls back to `album-amber-a`. `album-amber-c` has the same title and does not become the selection. When `album-amber-b` returns, only that id restores its saved expanded state. When only `album-amber-c` returns, the missing row stays missing and focus may fall back to that remaining pressing without selecting it.
 
