@@ -2,7 +2,7 @@
 
 Proposed synthetic Back and focus cases for [#115](https://github.com/luandev/sleeve-app/issues/115). These fixtures give [#62](https://github.com/luandev/sleeve-app/issues/62) invented nested-control examples after the [#84](https://github.com/luandev/sleeve-app/issues/84) return paths and [#85](https://github.com/luandev/sleeve-app/issues/85) card states. They are not production navigation, a browser journey, or a device measurement.
 
-A library opener, a card picker and an artwork gallery each keep their own layer. Back dismisses only the top layer and returns focus to the named opener. If that opener is gone, focus moves to the header Library action. Focus alone causes zero play calls.
+A library opener, a card picker and an artwork gallery each keep their own layer. Back dismisses only the top layer and returns focus to the named opener. If that opener is gone, focus moves to the header Library action. Focus alone causes zero play calls. Keyboard and screen-reader acceptance cases stay in [accessible path fixtures](accessible-paths.md).
 
 ```mermaid
 flowchart TD

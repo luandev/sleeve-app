@@ -1,0 +1,214 @@
+{
+  "textSizes": [
+    "normal",
+    "enlarged"
+  ],
+  "screenReader": "pending",
+  "cases": [
+    {
+      "name": "keyboard-browse-normal-text",
+      "reason": "Browse records role, name, focus, spoken update and exit at normal text size.",
+      "textSize": "normal",
+      "steps": [
+        {
+          "action": "browse",
+          "role": "button",
+          "name": "Explore your albums",
+          "focus": "Explore your albums",
+          "spokenUpdate": "Library",
+          "exit": "Close",
+          "playRequests": 0
+        }
+      ],
+      "expected": {
+        "focus": "Explore your albums",
+        "spokenUpdate": "Library",
+        "exit": "Close",
+        "playRequests": 0,
+        "focusTrap": false,
+        "repeatedAnnouncement": false,
+        "screenReader": "pending"
+      }
+    },
+    {
+      "name": "keyboard-browse-enlarged-text",
+      "reason": "Browse records the same named control at enlarged text size.",
+      "textSize": "enlarged",
+      "steps": [
+        {
+          "action": "browse",
+          "role": "button",
+          "name": "Explore your albums",
+          "focus": "Explore your albums",
+          "spokenUpdate": "Library",
+          "exit": "Close",
+          "playRequests": 0
+        }
+      ],
+      "expected": {
+        "focus": "Explore your albums",
+        "spokenUpdate": "Library",
+        "exit": "Close",
+        "playRequests": 0,
+        "focusTrap": false,
+        "repeatedAnnouncement": false,
+        "screenReader": "pending"
+      }
+    },
+    {
+      "name": "pin-card-records-focus-and-spoken-update",
+      "reason": "Pin records the card control, focus and spoken update without playback.",
+      "textSize": "normal",
+      "steps": [
+        {
+          "action": "pin",
+          "role": "button",
+          "name": "Pin Album",
+          "focus": "Pin Album",
+          "spokenUpdate": "Album pinned",
+          "exit": "Unpin",
+          "playRequests": 0
+        }
+      ],
+      "expected": {
+        "focus": "Pin Album",
+        "spokenUpdate": "Album pinned",
+        "exit": "Unpin",
+        "playRequests": 0,
+        "focusTrap": false,
+        "repeatedAnnouncement": false,
+        "screenReader": "pending"
+      }
+    },
+    {
+      "name": "seek-records-focus-without-play",
+      "reason": "Seek records transport focus and does not start unintended playback.",
+      "textSize": "normal",
+      "steps": [
+        {
+          "action": "seek",
+          "role": "slider",
+          "name": "Seek",
+          "focus": "Seek",
+          "spokenUpdate": "Position 0:12",
+          "exit": "Play",
+          "playRequests": 0
+        }
+      ],
+      "expected": {
+        "focus": "Seek",
+        "spokenUpdate": "Position 0:12",
+        "exit": "Play",
+        "playRequests": 0,
+        "focusTrap": false,
+        "repeatedAnnouncement": false,
+        "screenReader": "pending"
+      }
+    },
+    {
+      "name": "close-panel-returns-focus",
+      "reason": "Closing a panel returns focus to the named opener and leaves no focus trap.",
+      "textSize": "enlarged",
+      "steps": [
+        {
+          "action": "close-panel",
+          "role": "button",
+          "name": "Close",
+          "focus": "library-opener",
+          "spokenUpdate": "Library closed",
+          "exit": "library-opener",
+          "playRequests": 0,
+          "openerPresent": true
+        }
+      ],
+      "expected": {
+        "focus": "library-opener",
+        "spokenUpdate": "Library closed",
+        "exit": "library-opener",
+        "playRequests": 0,
+        "focusTrap": false,
+        "repeatedAnnouncement": false,
+        "screenReader": "pending"
+      }
+    },
+    {
+      "name": "removed-opener-focuses-header-library",
+      "reason": "A removed opener moves focus to the header Library action.",
+      "textSize": "normal",
+      "steps": [
+        {
+          "action": "close-panel",
+          "role": "button",
+          "name": "Close",
+          "focus": "library-opener",
+          "spokenUpdate": "Library closed",
+          "exit": "library-opener",
+          "playRequests": 0,
+          "openerPresent": false
+        }
+      ],
+      "expected": {
+        "focus": "header-library",
+        "spokenUpdate": "Library closed",
+        "exit": "header-library",
+        "playRequests": 0,
+        "focusTrap": false,
+        "repeatedAnnouncement": false,
+        "screenReader": "pending"
+      }
+    },
+    {
+      "name": "delayed-loading-no-unintended-playback",
+      "reason": "Delayed loading records the loading control and does not start playback.",
+      "textSize": "normal",
+      "steps": [
+        {
+          "action": "delayed-loading",
+          "role": "status",
+          "name": "loading library",
+          "focus": "library-loading",
+          "spokenUpdate": "Gathering your records",
+          "exit": "Close",
+          "playRequests": 0,
+          "ticks": 3
+        }
+      ],
+      "expected": {
+        "focus": "library-loading",
+        "spokenUpdate": "Gathering your records",
+        "exit": "Close",
+        "playRequests": 0,
+        "focusTrap": false,
+        "repeatedAnnouncement": false,
+        "screenReader": "pending"
+      }
+    },
+    {
+      "name": "loading-tick-does-not-repeat-announcement",
+      "reason": "A loading tick does not repeat the announcement.",
+      "textSize": "normal",
+      "steps": [
+        {
+          "action": "delayed-loading",
+          "role": "status",
+          "name": "loading library",
+          "focus": "library-loading",
+          "spokenUpdate": "Gathering your records",
+          "exit": "Close",
+          "playRequests": 0,
+          "ticks": 3,
+          "announcePerTick": false
+        }
+      ],
+      "expected": {
+        "focus": "library-loading",
+        "spokenUpdate": "Gathering your records",
+        "exit": "Close",
+        "playRequests": 0,
+        "focusTrap": false,
+        "repeatedAnnouncement": false,
+        "screenReader": "pending"
+      }
+    }
+  ]
+}
