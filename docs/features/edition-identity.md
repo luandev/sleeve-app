@@ -39,7 +39,7 @@ Release confidence is `confirmed`, `withheld` or `conflict`. Recording confidenc
 
 ## Correction and undo
 
-A local correction may name one candidate release. The correction is accepted only when that candidate's tracks agree. It writes a new mapping revision and still does not change the library album id. Undo or reset restores the automatic decision and writes another revision. Correction and undo do not need provider access.
+A local correction may name one candidate release. The correction is accepted only when that candidate's tracks agree. It writes a new mapping revision and still does not change the library album id. Undo or reset restores the automatic decision and writes another revision. Correction and undo do not need provider access. Listener inspect, choose, reset, attribution and local persistence stay in [edition correction](edition-correction.md).
 
 ## Limits
 
