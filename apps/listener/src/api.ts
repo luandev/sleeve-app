@@ -32,15 +32,25 @@ export function endpoint(path: string) {
     );
   return baseURL + path;
 }
-export async function api<T>(path: string): Promise<T> {
-  const response = await fetch(endpoint(path), {
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok)
-    throw new Error(
-      `Library request failed (${response.status}). Check the Sleeve server connection.`,
-    );
-  return response.json();
+export async function api<T>(path: string, options?: { signal?: AbortSignal }): Promise<T> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  const onAbort = () => controller.abort();
+  if (options?.signal) {
+    if (options.signal.aborted) controller.abort();
+    else options.signal.addEventListener("abort", onAbort, { once: true });
+  }
+  try {
+    const response = await fetch(endpoint(path), { signal: controller.signal });
+    if (!response.ok)
+      throw new Error(
+        `Library request failed (${response.status}). Check the Sleeve server connection.`,
+      );
+    return response.json();
+  } finally {
+    clearTimeout(timeout);
+    options?.signal?.removeEventListener("abort", onAbort);
+  }
 }
 export const artwork = (album: Album) =>
   album.thumb

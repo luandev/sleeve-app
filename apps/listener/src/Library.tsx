@@ -216,6 +216,18 @@ export function Library({
             )}
           </View>
         }
+        onEndReached={() => {
+          if (catalog.hasMore && !catalog.loading) catalog.loadMore();
+        }}
+        onEndReachedThreshold={0.4}
+        ListFooterComponent={
+          catalog.hasMore ? (
+            <Action
+              label={catalog.loading ? "Loading more records…" : "Load more records"}
+              onPress={() => catalog.loadMore()}
+            />
+          ) : undefined
+        }
         ListEmptyComponent={
           <Text style={[ui.note, { padding: 24 }]}>
             {catalog.loading

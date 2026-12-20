@@ -20,7 +20,7 @@ flowchart LR
 | --- | --- | --- |
 | Search query, genre, mood, decade, sort, smart filter, view | Listening room state passed into `Library` | No. Close restores those filters. |
 | Artist-card expansion | `ArtistCard` local state | Yes. |
-| Loaded albums, total, loading flag, section | `useCatalog` in the listening room | No. Catalog loading continues. |
+| Loaded albums, total, loading flag, section | `useCatalog` in the listening room | No. The first page loads, then more pages load on demand. |
 | Playing album | Player provider | No. |
 | Scroll offset | Library `FlatList` | Yes. |
 
@@ -34,7 +34,7 @@ The status line shows matches and `loaded/total` records, plus `loading libraryâ
 
 Expanding an artist card does not start playback. Choosing an album tile or an expanded album row closes the sheet and calls `load`, which is play now. There is no inspect action and no queue-after-this-album action in the library. Two albums with the same title stay separate rows because each keeps its album id. The grid shows year and the first genre. An expanded artist row shows release date or year.
 
-The library list is a virtualized `FlatList`. Closing the sheet restores query, filters and view. Expansion and scroll still reset, so there is no observed return to the prior item. Invented cursor pages for equal titles are in [cursor page fixtures](cursor-pages.md).
+The library list is a virtualized `FlatList`. Closing the sheet restores query, filters and view. Expansion and scroll still reset, so there is no observed return to the prior item. Invented cursor pages for equal titles are in [cursor page fixtures](cursor-pages.md). Production paging is [library pages](library-pages.md).
 
 ## Same filtered query
 

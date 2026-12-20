@@ -46,29 +46,37 @@ export function filterAlbums(albums, filters, current, history = []) {
       case "newest":
         return (
           (release(b) ?? -Infinity) - (release(a) ?? -Infinity) ||
-          normal(a.title).localeCompare(normal(b.title))
+          normal(a.title).localeCompare(normal(b.title)) ||
+          String(a.id).localeCompare(String(b.id))
         );
       case "oldest":
         return (
           (release(a) ?? Infinity) - (release(b) ?? Infinity) ||
-          normal(a.title).localeCompare(normal(b.title))
+          normal(a.title).localeCompare(normal(b.title)) ||
+          String(a.id).localeCompare(String(b.id))
         );
       case "genre":
         return (
           first(a, "genres").localeCompare(first(b, "genres")) ||
-          normal(a.artist).localeCompare(normal(b.artist))
+          normal(a.artist).localeCompare(normal(b.artist)) ||
+          String(a.id).localeCompare(String(b.id))
         );
       case "mood":
         return (
           first(a, "moods").localeCompare(first(b, "moods")) ||
-          normal(a.title).localeCompare(normal(b.title))
+          normal(a.title).localeCompare(normal(b.title)) ||
+          String(a.id).localeCompare(String(b.id))
         );
       case "title":
-        return normal(a.title).localeCompare(normal(b.title));
+        return (
+          normal(a.title).localeCompare(normal(b.title)) ||
+          String(a.id).localeCompare(String(b.id))
+        );
       default:
         return (
           normal(a.artist).localeCompare(normal(b.artist)) ||
-          normal(a.title).localeCompare(normal(b.title))
+          normal(a.title).localeCompare(normal(b.title)) ||
+          String(a.id).localeCompare(String(b.id))
         );
     }
   });
@@ -77,6 +85,13 @@ export function facets(albums, key) {
   return [...new Set(albums.flatMap((a) => a[key] || []))].sort((a, b) =>
     a.localeCompare(b),
   );
+}
+
+export function mergeAlbumPages(existing, incoming) {
+  const merged = new Map();
+  for (const album of existing || []) if (album?.id) merged.set(album.id, album);
+  for (const album of incoming || []) if (album?.id) merged.set(album.id, album);
+  return [...merged.values()];
 }
 
 export function groupAlbumsByArtist(albums){
