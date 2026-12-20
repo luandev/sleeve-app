@@ -1,0 +1,246 @@
+{
+  "unit": "cards",
+  "eligibleCards": ["artwork", "info", "lyrics", "files", "summary"],
+  "cases": [
+    {
+      "name": "idle",
+      "reason": "Idle cards with no active fetch still report the ready count.",
+      "input": {
+        "album": "Amber Ledger",
+        "eligible": 5,
+        "previousContent": null,
+        "cards": {
+          "artwork": {"availability": "ready", "work": "idle"},
+          "info": {"availability": "ready", "work": "idle"},
+          "lyrics": {"availability": "missing", "work": "idle"},
+          "files": {"availability": "ready", "work": "idle"},
+          "summary": {"availability": "missing", "work": "idle"}
+        }
+      },
+      "expected": {
+        "ready": 3,
+        "eligible": 5,
+        "visible": "3 of 5 ready",
+        "spoken": "3 of 5 ready",
+        "percent": null,
+        "previousKept": false
+      }
+    },
+    {
+      "name": "queued",
+      "reason": "Queued work keeps the heading and names the wait.",
+      "input": {
+        "album": "Amber Ledger",
+        "eligible": 5,
+        "previousContent": null,
+        "cards": {
+          "artwork": {"availability": "ready", "work": "idle"},
+          "info": {"availability": "missing", "work": "queued"},
+          "lyrics": {"availability": "missing", "work": "idle"},
+          "files": {"availability": "ready", "work": "idle"},
+          "summary": {"availability": "missing", "work": "idle"}
+        }
+      },
+      "expected": {
+        "ready": 2,
+        "eligible": 5,
+        "visible": "2 of 5 ready · Credits check queued",
+        "spoken": "2 of 5 ready · Credits check queued",
+        "percent": null,
+        "previousKept": false
+      }
+    },
+    {
+      "name": "fresh",
+      "reason": "A fresh snapshot with every eligible card ready shows 5 of 5.",
+      "input": {
+        "album": "Amber Ledger",
+        "eligible": 5,
+        "previousContent": null,
+        "cards": {
+          "artwork": {"availability": "ready", "work": "idle"},
+          "info": {"availability": "ready", "work": "idle"},
+          "lyrics": {"availability": "ready", "work": "idle"},
+          "files": {"availability": "ready", "work": "idle"},
+          "summary": {"availability": "ready", "work": "idle"}
+        }
+      },
+      "expected": {
+        "ready": 5,
+        "eligible": 5,
+        "visible": "5 of 5 ready",
+        "spoken": "5 of 5 ready",
+        "percent": null,
+        "previousKept": false
+      }
+    },
+    {
+      "name": "partial-refreshing",
+      "reason": "A refresh keeps previous content and names the credits check.",
+      "input": {
+        "album": "Amber Ledger",
+        "eligible": 5,
+        "previousContent": "Label and year",
+        "cards": {
+          "artwork": {"availability": "ready", "work": "idle"},
+          "info": {"availability": "partial", "work": "refreshing"},
+          "lyrics": {"availability": "ready", "work": "idle"},
+          "files": {"availability": "ready", "work": "idle"},
+          "summary": {"availability": "missing", "work": "idle"}
+        }
+      },
+      "expected": {
+        "ready": 3,
+        "eligible": 5,
+        "visible": "3 of 5 ready · Checking credits · Label and year",
+        "spoken": "3 of 5 ready · Checking credits · Label and year",
+        "percent": null,
+        "previousKept": true
+      }
+    },
+    {
+      "name": "restricted",
+      "reason": "Restricted artwork stays distinct from missing and keeps the local cover.",
+      "input": {
+        "album": "Amber Ledger",
+        "eligible": 5,
+        "previousContent": "Local cover",
+        "cards": {
+          "artwork": {"availability": "restricted", "work": "idle"},
+          "info": {"availability": "ready", "work": "idle"},
+          "lyrics": {"availability": "ready", "work": "idle"},
+          "files": {"availability": "ready", "work": "idle"},
+          "summary": {"availability": "missing", "work": "idle"}
+        }
+      },
+      "expected": {
+        "ready": 3,
+        "eligible": 5,
+        "visible": "3 of 5 ready · Artwork restricted · Local cover",
+        "spoken": "3 of 5 ready · Artwork restricted · Local cover",
+        "percent": null,
+        "previousKept": true
+      }
+    },
+    {
+      "name": "offline",
+      "reason": "An offline refresh keeps the last permitted content.",
+      "input": {
+        "album": "Amber Ledger",
+        "eligible": 5,
+        "previousContent": "Last permitted credits",
+        "cards": {
+          "artwork": {"availability": "ready", "work": "idle"},
+          "info": {"availability": "partial", "work": "failed"},
+          "lyrics": {"availability": "ready", "work": "idle"},
+          "files": {"availability": "ready", "work": "idle"},
+          "summary": {"availability": "missing", "work": "idle"}
+        }
+      },
+      "expected": {
+        "ready": 3,
+        "eligible": 5,
+        "visible": "3 of 5 ready · Offline · Last permitted credits",
+        "spoken": "3 of 5 ready · Offline · Last permitted credits",
+        "percent": null,
+        "previousKept": true
+      }
+    },
+    {
+      "name": "unknown-total",
+      "reason": "An unknown denominator uses text only and emits no percentage.",
+      "input": {
+        "album": "Amber Ledger",
+        "eligible": null,
+        "previousContent": null,
+        "cards": {
+          "artwork": {"availability": "ready", "work": "idle"},
+          "info": {"availability": "ready", "work": "idle"},
+          "lyrics": {"availability": "ready", "work": "idle"},
+          "files": {"availability": "missing", "work": "idle"},
+          "summary": {"availability": "missing", "work": "idle"}
+        }
+      },
+      "expected": {
+        "ready": 3,
+        "eligible": null,
+        "visible": "3 ready · Total unknown",
+        "spoken": "3 ready · Total unknown",
+        "percent": null,
+        "previousKept": false
+      }
+    },
+    {
+      "name": "retry",
+      "reason": "A scheduled retry names the retry and does not show a silent empty card.",
+      "input": {
+        "album": "Amber Ledger",
+        "eligible": 5,
+        "previousContent": null,
+        "cards": {
+          "artwork": {"availability": "ready", "work": "idle"},
+          "info": {"availability": "ready", "work": "idle"},
+          "lyrics": {"availability": "missing", "work": "retry_wait"},
+          "files": {"availability": "ready", "work": "idle"},
+          "summary": {"availability": "missing", "work": "idle"}
+        }
+      },
+      "expected": {
+        "ready": 3,
+        "eligible": 5,
+        "visible": "3 of 5 ready · Lyrics retry scheduled",
+        "spoken": "3 of 5 ready · Lyrics retry scheduled",
+        "percent": null,
+        "previousKept": false
+      }
+    },
+    {
+      "name": "three-ready-of-five",
+      "reason": "Three ready eligible cards out of five show 3 of 5.",
+      "input": {
+        "album": "Amber Ledger",
+        "eligible": 5,
+        "previousContent": null,
+        "cards": {
+          "artwork": {"availability": "ready", "work": "idle"},
+          "info": {"availability": "partial", "work": "refreshing"},
+          "lyrics": {"availability": "ready", "work": "idle"},
+          "files": {"availability": "ready", "work": "idle"},
+          "summary": {"availability": "missing", "work": "queued"}
+        }
+      },
+      "expected": {
+        "ready": 3,
+        "eligible": 5,
+        "visible": "3 of 5 ready · Checking credits",
+        "spoken": "3 of 5 ready · Checking credits",
+        "percent": null,
+        "previousKept": false
+      }
+    },
+    {
+      "name": "stale-refresh",
+      "reason": "A stale refresh keeps the previous successful content.",
+      "input": {
+        "album": "Amber Ledger",
+        "eligible": 5,
+        "previousContent": "Release-era note",
+        "cards": {
+          "artwork": {"availability": "ready", "work": "idle"},
+          "info": {"availability": "ready", "work": "idle"},
+          "lyrics": {"availability": "ready", "work": "idle"},
+          "files": {"availability": "ready", "work": "idle"},
+          "summary": {"availability": "ready", "work": "refreshing"}
+        }
+      },
+      "expected": {
+        "ready": 5,
+        "eligible": 5,
+        "visible": "5 of 5 ready · Checking credits · Release-era note",
+        "spoken": "5 of 5 ready · Checking credits · Release-era note",
+        "percent": null,
+        "previousKept": true
+      }
+    }
+  ]
+}

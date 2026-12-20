@@ -92,7 +92,7 @@ Album switch during loading uses the same rule: the in-flight card request for t
 | stale | Summary last succeeded earlier and a refresh is pending | Last successful item stays, marked stale, with the last check named. |
 | retrying | Lyrics lookup failed and a retry is scheduled | Heading stays Lyrics. Copy names the retry, not a silent empty card. |
 
-These examples are invented. They are not provider results.
+These examples are invented. They are not provider results. Visible and spoken fetching copy is specified in [card status fixtures](card-status-fixtures.md).
 
 ## Reduced motion, keyboard and swipe
 
