@@ -223,6 +223,7 @@ export class WebQueue {
     };
     media.ontimeupdate = () => {
       if (this.media !== media) return;
+      this.prepare();
       if (this.hidden || this.outgoing?.ended) this.finishBlend();
       if (media.currentTime > 0) this.recovery.progress(media.currentTime);
       this.emit();
@@ -254,6 +255,7 @@ export class WebQueue {
     return media;
   }
   private prepare() {
+    if (!this.media || this.media.readyState < 3) return;
     if (!this.ahead && this.sources[this.currentIndex + 1])
       this.ahead = this.create(this.currentIndex + 1);
   }
@@ -270,6 +272,7 @@ export class WebQueue {
     const now = performance.now(),
       dt = Math.min(0.5, (now - this.last) / 1000);
     this.last = now;
+    this.prepare();
     if (
       this.blend &&
       this.playing &&

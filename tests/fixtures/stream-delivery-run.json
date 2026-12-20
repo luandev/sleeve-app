@@ -1,0 +1,27 @@
+{
+  "units": {"time": "ms", "length": "byte"},
+  "revision": "e63e7d03f5bccea3a484e4ab5b07fbd70be78ce5",
+  "trace": {
+    "source": "0123456789",
+    "headerDelayMs": 80,
+    "bodyGapMs": 40,
+    "artworkDelayMs": 40
+  },
+  "before": {
+    "healthy": {"status": 200, "firstByteMs": 108, "completeMs": 142, "bytes": 10},
+    "competingStream": {"status": 200, "firstByteMs": 86, "completeMs": 126, "bytes": 10},
+    "competingArtworkFirstByteMs": 43
+  },
+  "after": {
+    "healthy": {"status": 200, "firstByteMs": 108, "completeMs": 143, "bytes": 10},
+    "competingStream": {"status": 200, "firstByteMs": 89, "completeMs": 129, "bytes": 10},
+    "competingArtworkFirstByteMs": 169,
+    "staleReaders": 0
+  },
+  "limits": [
+    "Clock and synthetic HTTP timings only",
+    "Native compilation not run",
+    "Physical-device playback not run",
+    "Captured audible output not recorded"
+  ]
+}

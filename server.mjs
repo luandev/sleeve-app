@@ -1,4 +1,5 @@
 import {loadContextStore,contextResponse} from './context/store.mjs';
+import {attachIdleTimeout,createStreamDelivery} from './stream-delivery.mjs';
 import http from 'node:http';
 import {readFile,mkdir,writeFile,rename} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -10,13 +11,17 @@ let config={};
 try { config=JSON.parse(await readFile(process.env.SLEEVE_CONFIG||join(root,'private/config.json'),'utf8')); } catch {}
 const plex=(process.env.PLEX_URL||config.url||'http://127.0.0.1:32400').replace(/\/$/,'');
 const token=process.env.PLEX_TOKEN||config.token||'';
+const envMs=(name,fallback)=>{const value=Number(process.env[name]);return Number.isFinite(value)&&value>0?value:fallback;};
+export const streamDelivery=createStreamDelivery({headerTimeoutMs:envMs('SLEEVE_HEADER_TIMEOUT_MS',15000),bodyIdleMs:envMs('SLEEVE_BODY_IDLE_MS',15000),artworkWaitMs:envMs('SLEEVE_ARTWORK_WAIT_MS',250)});
 let streamGeneration=0;
 const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
-async function upstream(path,headers={}) {
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
-  try{return await fetch(plex+path,{headers:{Accept:'application/json','X-Plex-Token':token,...headers},redirect:'error',signal:controller.signal});}finally{clearTimeout(timeout);}
+async function upstream(path,headers={},options={}) {
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),options.timeoutMs??15000);
+  const onAbort=()=>controller.abort();
+  if(options.signal){if(options.signal.aborted)controller.abort();else options.signal.addEventListener('abort',onAbort,{once:true});}
+  try{return await fetch(plex+path,{headers:{Accept:'application/json','X-Plex-Token':token,...headers},redirect:'error',signal:controller.signal});}finally{clearTimeout(timeout);options.signal?.removeEventListener('abort',onAbort);}
 }
-async function json(path) {const r=await upstream(path);if(!r.ok)throw Error('Library request failed ('+r.status+')');return (await r.json()).MediaContainer||{};}
+async function json(path,options) {const r=await upstream(path,{},options);if(!r.ok)throw Error('Library request failed ('+r.status+')');return (await r.json()).MediaContainer||{};}
 const valid=id=>/^\d+$/.test(id||'');
 const tags=(x,key)=>(x[key]||[]).map(t=>t.tag).filter(t=>typeof t==='string');
 const clean=x=>({id:x.ratingKey,title:x.title,artist:x.grandparentTitle||x.parentTitle||'',album:x.parentTitle||'',year:x.year,releaseDate:/^\d{4}-\d{2}-\d{2}$/.test(x.originallyAvailableAt||'')?x.originallyAvailableAt:undefined,duration:x.duration,index:x.index,disc:x.parentIndex||1,thumb:x.thumb||x.parentThumb||x.grandparentThumb,genres:tags(x,'Genre'),moods:tags(x,'Mood'),styles:tags(x,'Style'),bpm:Number(x.bpm||x.tempo)||undefined});
@@ -69,19 +74,30 @@ export const server=http.createServer(async(req,res)=>{
     const stream=url.pathname.match(/^\/api\/stream\/(\d+)$/);
     if(stream){
       if(req.headers.range&&!/^bytes=\d*-\d*$/.test(req.headers.range))return send(res,400,{error:'Invalid byte range'});
-      const generation=++streamGeneration;const monoMs=Math.round(Number(process.hrtime.bigint()/1000000n));
-      const data=await json('/library/metadata/'+stream[1]);const track=data.Metadata?.[0];
-      if(track?.type!=='track')return send(res,404,{error:'Track unavailable'});
-      const part=track.Media?.[0]?.Part?.[0]?.key;
-      if(!/^\/library\/parts\/\d+\//.test(part||''))return send(res,404,{error:'Audio file unavailable'});
-      const r=await upstream(part,req.headers.range?{Range:req.headers.range}:{});
-      res.writeHead(r.status,{...Object.fromEntries(['content-type','content-length','content-range','accept-ranges'].map(k=>[k,r.headers.get(k)]).filter(x=>x[1])),'x-sleeve-request-generation':String(generation),'x-sleeve-mono-ms':String(monoMs)});
-      if(req.method==='HEAD'){await r.body?.cancel();return res.end();}
-      const body=Readable.fromWeb(r.body);res.on('close',()=>body.destroy());body.on('error',()=>res.destroy());body.pipe(res);return;
+      const reader=streamDelivery.acquire('audio');
+      const stop=()=>{reader.abort('cancelled');};
+      res.on('close',stop);
+      try{
+        const generation=++streamGeneration;const monoMs=Math.round(Number(process.hrtime.bigint()/1000000n));
+        const data=await json('/library/metadata/'+stream[1],{signal:reader.controller.signal,timeoutMs:streamDelivery.headerTimeoutMs});const track=data.Metadata?.[0];
+        if(track?.type!=='track'){streamDelivery.release(reader);return send(res,404,{error:'Track unavailable'});}
+        const part=track.Media?.[0]?.Part?.[0]?.key;
+        if(!/^\/library\/parts\/\d+\//.test(part||'')){streamDelivery.release(reader);return send(res,404,{error:'Audio file unavailable'});}
+        const r=await upstream(part,req.headers.range?{Range:req.headers.range}:{},{signal:reader.controller.signal,timeoutMs:streamDelivery.headerTimeoutMs});
+        res.writeHead(r.status,{...Object.fromEntries(['content-type','content-length','content-range','accept-ranges'].map(k=>[k,r.headers.get(k)]).filter(x=>x[1])),'x-sleeve-request-generation':String(generation),'x-sleeve-mono-ms':String(monoMs)});
+        if(req.method==='HEAD'){await r.body?.cancel();streamDelivery.release(reader);return res.end();}
+        const body=Readable.fromWeb(r.body);
+        const finish=()=>{clearIdle();streamDelivery.release(reader);};
+        const clearIdle=attachIdleTimeout(body,streamDelivery.bodyIdleMs,()=>{reader.abort('idle');body.destroy();res.destroy();finish();});
+        res.on('close',()=>{body.destroy();finish();});
+        body.on('end',finish);body.on('close',finish);body.on('error',()=>{finish();res.destroy();});
+        body.pipe(res);return;
+      }catch(error){streamDelivery.release(reader);throw error;}
     }
     if(url.pathname==='/api/art') {
       const path=url.searchParams.get('path')||'';
       if(!/^\/library\/metadata\/\d+\/(thumb|art)(\/\d+)?$/.test(path))return send(res,400,{error:'Invalid artwork'});
+      await streamDelivery.waitForArtworkSlot();
       const r=await upstream(path);if(!r.ok)return send(res,404,{error:'Artwork unavailable'});
       res.writeHead(200,{'Content-Type':r.headers.get('content-type')||'image/jpeg','Cache-Control':'private,max-age=3600'});const body=Readable.fromWeb(r.body);res.on('close',()=>body.destroy());body.on('error',()=>res.destroy());body.pipe(res);return;
     }
@@ -89,7 +105,7 @@ export const server=http.createServer(async(req,res)=>{
     if(!/^\/[a-zA-Z0-9_./-]+$/.test(path)||path.split('/').includes('..'))return send(res,404,{error:'Not found'});
     const file=await readFile(join(webRoot,path));
     const ext=path.split('.').pop();res.writeHead(200,{'Content-Type':({html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',webmanifest:'application/manifest+json'})[ext]||'application/octet-stream'});res.end(req.method==='HEAD'?undefined:file);
-  }catch(error){if(res.headersSent)res.destroy();else send(res,error.code==='ENOENT'?404:502,{error:error.code==='ENOENT'?'Not found':'Cannot reach the library. Check Plex or try a local audio file.'});}
+  }catch(error){if(res.destroyed||res.writableEnded)return;if(res.headersSent)res.destroy();else send(res,error.code==='ENOENT'?404:502,{error:error.code==='ENOENT'?'Not found':'Cannot reach the library. Check Plex or try a local audio file.'});}
 });
 if(process.env.NODE_ENV!=='test'){
  const port=Number(process.env.PORT)||8787;
