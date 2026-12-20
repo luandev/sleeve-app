@@ -1,0 +1,76 @@
+{
+  "unit": "ms",
+  "source": "tests/fixtures/playback-events.json",
+  "cases": [
+    {
+      "name": "repeated-waiting-ratio",
+      "reason": "Two waits and one recovery stall 750 ms. With 2250 ms playing, the ratio is 25%.",
+      "timeline": "repeated-waiting",
+      "playingMs": 2250,
+      "expected": {
+        "stalledMs": 750,
+        "playingMs": 2250,
+        "denominatorMs": 3000,
+        "ratio": 0.25,
+        "percent": 25,
+        "status": "known"
+      }
+    },
+    {
+      "name": "startup-excluded",
+      "reason": "Startup waiting before the first advancing playhead is excluded from stall duration and ratio.",
+      "timeline": "initial-load",
+      "playingMs": 400,
+      "expected": {
+        "stalledMs": 0,
+        "playingMs": 400,
+        "denominatorMs": 400,
+        "ratio": 0,
+        "percent": 0,
+        "status": "known"
+      }
+    },
+    {
+      "name": "pause-excluded",
+      "reason": "An intentional pause and later waiting stay excluded from stall duration and ratio.",
+      "timeline": "pause",
+      "playingMs": 1400,
+      "expected": {
+        "stalledMs": 0,
+        "playingMs": 1400,
+        "denominatorMs": 1400,
+        "ratio": 0,
+        "percent": 0,
+        "status": "known"
+      }
+    },
+    {
+      "name": "seek-excluded",
+      "reason": "Seek settlement waiting stays excluded from stall duration and ratio.",
+      "timeline": "seek",
+      "playingMs": 1900,
+      "expected": {
+        "stalledMs": 0,
+        "playingMs": 1900,
+        "denominatorMs": 1900,
+        "ratio": 0,
+        "percent": 0,
+        "status": "known"
+      }
+    },
+    {
+      "name": "zero-duration",
+      "reason": "A zero-duration session has no playing or stalled time, so the ratio is unknown.",
+      "timeline": null,
+      "playingMs": 0,
+      "expected": {
+        "stalledMs": 0,
+        "playingMs": 0,
+        "denominatorMs": 0,
+        "ratio": "unknown",
+        "percent": "unknown",
+        "status": "unknown"
+      }
+    }
+  ]
+}
