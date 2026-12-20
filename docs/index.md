@@ -23,6 +23,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Manual installation](deployment.md): generic operator guidance, with no deployment targets or machine-specific evidence.
 
 - [Facts-first album context API](features/album-facts-api.md): immediate concise-data scope, contract and implementation boundaries.
+- [Edition case fixtures](features/edition-case-fixtures.md): invented identity cases with explicit abstentions.
 - [Album biography vision](features/album-biography.md): long-term human-history direction, deferred while facts provide the design basis.
 - [Source discovery register](research/music-data-sources.md) and [three-album pilot](research/pilots/album-biography-pilot-2026-12-18.md): provider/reuse research and measured lookup gaps.
 
