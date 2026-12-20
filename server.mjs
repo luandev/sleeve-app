@@ -1,6 +1,7 @@
 import {loadContextStore,contextResponse} from './context/store.mjs';
 import {openEvidenceStoreSafe} from './context/evidence-store.mjs';
 import {createLibraryStore,clampPageSize,normalizeQuery} from './context/library-pages.mjs';
+import {createProviderLayer} from './context/metadata-provider.mjs';
 import {attachIdleTimeout,createStreamDelivery} from './stream-delivery.mjs';
 import http from 'node:http';
 import {readFile,mkdir,writeFile,rename} from 'node:fs/promises';
@@ -30,6 +31,7 @@ const clean=x=>({id:x.ratingKey,title:x.title,artist:x.grandparentTitle||x.paren
 const genreCache=new Map();
 const contextStore=await loadContextStore(process.env.SLEEVE_FACTS_FILE);
 const libraryStore=createLibraryStore();
+const providers=createProviderLayer({allowLive:process.env.SLEEVE_PROVIDER_LOOKUP==='enabled',optOut:process.env.SLEEVE_PROVIDER_OPTOUT==='1'});
 const host=process.env.HOST||'127.0.0.1';
 const allowedHosts=new Set(['127.0.0.1','localhost','[::1]',...(process.env.ALLOWED_HOSTS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)]);
 const dataDir=process.env.DATA_DIR;
@@ -115,6 +117,12 @@ export const server=http.createServer(async(req,res)=>{
         body.on('end',finish);body.on('close',finish);body.on('error',()=>{finish();res.destroy();});
         body.pipe(res);return;
       }catch(error){streamDelivery.release(reader);throw error;}
+    }
+    if(url.pathname==='/api/metadata') {
+      const source=url.searchParams.get('source')||'';
+      const field=url.searchParams.get('field')||'';
+      const release=url.searchParams.get('release')||'';
+      return send(res,200,await providers.lookup({source,field,releaseId:release}));
     }
     if(url.pathname==='/api/art') {
       const path=url.searchParams.get('path')||'';

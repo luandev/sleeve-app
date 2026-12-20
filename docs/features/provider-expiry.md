@@ -15,7 +15,7 @@ flowchart TD
 
 ## Scope
 
-The fixture file is `tests/fixtures/provider-expiry.json`. The check is `node --test tests/provider-expiry.test.mjs`. A small local gate in the test reads invented rows and a fake clock. The check hashes the invented inputs before and after each replay and requires those hashes to stay unchanged. Production provider work stays with #9.
+The fixture file is `tests/fixtures/provider-expiry.json`. The check is `node --test tests/provider-expiry.test.mjs`. A small local gate in the test reads invented rows and a fake clock. The check hashes the invented inputs before and after each replay and requires those hashes to stay unchanged. The production lookup layer is in [metadata provider](metadata-provider.md).
 
 The invented sources are `musicbrainz-core` and `wikidata`. `musicbrainz-core` returns 429 with Retry-After 5000 ms. A second request at 1000 ms is suppressed. At 5000 ms one retry is allowed. `wikidata` returns no match, which stays distinct from an outage. A revoked cached item is not served stale.
 
