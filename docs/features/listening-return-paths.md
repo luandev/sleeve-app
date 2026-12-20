@@ -29,7 +29,7 @@ Focus and navigation do not start playback. Focusing or expanding an artist card
 | Connection pending | Library header shows `loading library…`. Empty list shows `Gathering your records…`. | Stay in the sheet. Close returns to the empty or current room. |
 | Empty library | No sections sets `No music library found.` Filters with no matches show `No records match these filters. Try clearing one.` | Clear filters or Close. Do not invent a record. |
 | Failed connection | Catalog or player error is shown as an alert. The room and transport stay reachable. | Close the sheet. The catalog request belongs to the room, so reopening the library does not by itself retry. Play stays disabled if no record loaded. |
-| Active playback | Record, track list, next choice after ten seconds, and transport Pause. Volume is inline at width 850 and above. | Pause, seek, previous and next stay on the transport. Library can open while music continues. |
+| Active playback | Record, track list, next choice after ten seconds, and transport Pause. Volume is inline at width 850 and above. | Pause, seek, previous and next stay on the transport. Library can open while music continues. Compact and wide volume paths are in [volume and recovery wireframes](volume-recovery-wireframes.md). |
 | Returning with a prior session | Preferences and listening history restore from local storage. The player queue starts empty. | The room opens with no selection. History can inform library filters. The previous record is not resumed automatically. |
 
 ## Phone path
