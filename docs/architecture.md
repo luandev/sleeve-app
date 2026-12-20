@@ -28,7 +28,7 @@ The 2048-sample Hann windows advance by 512 samples. Band powers combine both ch
 
 Genre space uses Canvas2D perspective projection rather than a second WebGL context. Gestures are scoped to its canvas. DOM genre chips and record cards remain keyboard/touch alternatives. At most 72 covers and 32 genre labels are drawn at once, with a capped pixel ratio, event-driven drawing and reduced-motion behavior. Library cards load incrementally. Decoded covers share the [artwork memory budget](features/artwork-memory-budget.md).
 
-The server's optional `DATA_DIR` persists only bounded genre/mood/style cache entries. Browser identities, A/B mappings and measured tempos remain local to each browser. Credentials, personal library files and browser exports must not enter the repository.
+The server's optional `DATA_DIR` persists bounded genre/mood/style cache entries and the local [evidence store](features/evidence-store.md). A failed evidence database does not block streaming. Browser identities, A/B mappings and measured tempos remain local to each browser. Credentials, personal library files and browser exports must not enter the repository.
 
 
 ## Facts-first context API
