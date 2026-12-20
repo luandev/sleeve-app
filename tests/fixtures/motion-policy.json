@@ -1,0 +1,79 @@
+{
+  "playerId": "player-amber",
+  "unit": "ms",
+  "transitionMs": 220,
+  "cases": [
+    {
+      "name": "unresolved-startup-readable",
+      "reason": "An unresolved preference shows readable content immediately and starts no animation.",
+      "events": [
+        {"t": 0, "type": "start"}
+      ],
+      "expected": {
+        "readable": true,
+        "pendingCallbacks": 0,
+        "finalState": "readable",
+        "playerId": "player-amber",
+        "playbackRestarts": 0,
+        "panelOpen": false
+      }
+    },
+    {
+      "name": "reduced-motion-during-sheet",
+      "reason": "Reduced motion during a sheet transition cancels the callback and shows the final state.",
+      "events": [
+        {"t": 0, "type": "start"},
+        {"t": 10, "type": "permit-motion"},
+        {"t": 20, "type": "open-sheet"},
+        {"t": 80, "type": "reduce-motion"}
+      ],
+      "expected": {
+        "readable": true,
+        "pendingCallbacks": 0,
+        "finalState": "open",
+        "playerId": "player-amber",
+        "playbackRestarts": 0,
+        "panelOpen": true
+      }
+    },
+    {
+      "name": "repeated-notify-keeps-player",
+      "reason": "Repeated reduced-motion notifications do not restart playback.",
+      "events": [
+        {"t": 0, "type": "start"},
+        {"t": 10, "type": "permit-motion"},
+        {"t": 20, "type": "open-sheet"},
+        {"t": 80, "type": "reduce-motion"},
+        {"t": 90, "type": "notify-preference"},
+        {"t": 100, "type": "notify-preference"}
+      ],
+      "expected": {
+        "readable": true,
+        "pendingCallbacks": 0,
+        "finalState": "open",
+        "playerId": "player-amber",
+        "playbackRestarts": 0,
+        "panelOpen": true
+      }
+    },
+    {
+      "name": "stale-callback-cannot-reopen",
+      "reason": "A stale animation callback cannot reopen a dismissed panel.",
+      "events": [
+        {"t": 0, "type": "start"},
+        {"t": 10, "type": "permit-motion"},
+        {"t": 20, "type": "open-sheet"},
+        {"t": 40, "type": "dismiss-panel"},
+        {"t": 240, "type": "stale-callback"}
+      ],
+      "expected": {
+        "readable": true,
+        "pendingCallbacks": 0,
+        "finalState": "closed",
+        "playerId": "player-amber",
+        "playbackRestarts": 0,
+        "panelOpen": false
+      }
+    }
+  ]
+}
