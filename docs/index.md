@@ -17,15 +17,18 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Radio Mode proposal](features/radio-mode.md): shared stream, adaptive LLM programme and expressive host inserts.
 - [Infinite Driving proposal](features/infinite-driving.md): P2 background integration discovery and read-only bridge diagram.
 
+- [Semantic role contrast](features/semantic-role-contrast.md): current Action, panel, note and focus pairs with a contrast fixture.
 - [Interface discovery](features/design-discovery.md): established decisions, purposeful component mapping and validation backlog.
 - [Themeable token/motion proposal](features/token-motion-system.md): theme resolution, tunable interaction recipes and panel choreography.
 
 - [Manual installation](deployment.md): generic operator guidance, with no deployment targets or machine-specific evidence.
 
 - [Facts-first album context API](features/album-facts-api.md): immediate concise-data scope, contract and implementation boundaries.
+- [Edition case fixtures](features/edition-case-fixtures.md): invented identity cases with explicit abstentions.
 - [Album biography vision](features/album-biography.md): long-term human-history direction, deferred while facts provide the design basis.
 - [Source discovery register](research/music-data-sources.md) and [three-album pilot](research/pilots/album-biography-pilot-2026-12-18.md): provider/reuse research and measured lookup gaps.
 
+- [Playback event fixtures](features/playback-event-fixtures.md): invented stall timelines for fake-clock accounting checks.
 - [Browser playback continuity](features/browser-playback.md): direct media output, optional analysis, hidden-page transitions and local synthetic evidence.
 - [Listening return paths](features/listening-return-paths.md): first record, room and Back paths across screen sizes.
 - [First listen](features/first-listen.md) connects album context to the playing record.

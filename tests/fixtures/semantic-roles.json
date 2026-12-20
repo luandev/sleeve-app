@@ -1,0 +1,247 @@
+{
+  "artwork": ["#000000", "#ffffff", "#ff00aa"],
+  "roles": [
+    {
+      "id": "text.onAccent.native",
+      "role": "text.onAccent",
+      "alias": "action.primary.label",
+      "platform": "native",
+      "light": null,
+      "dark": "#101c1a",
+      "consumer": "Action primary label",
+      "pairedSurface": "action.primary.fill.native",
+      "fallback": "#101c1a",
+      "source": "apps/listener/src/design.tsx"
+    },
+    {
+      "id": "action.primary.fill.native",
+      "role": "action.primary.fill",
+      "alias": "action.primary",
+      "platform": "native",
+      "light": null,
+      "dark": "#deebbd",
+      "consumer": "Action primary fill",
+      "pairedSurface": "surface.ground.native",
+      "fallback": "#deebbd",
+      "source": "apps/listener/src/design.tsx"
+    },
+    {
+      "id": "text.primary.native",
+      "role": "text.primary",
+      "alias": "text.ink",
+      "platform": "native",
+      "light": null,
+      "dark": "#f4f1e8",
+      "consumer": "Action default label and listening title",
+      "pairedSurface": "surface.ground.native",
+      "fallback": "#f4f1e8",
+      "source": "apps/listener/src/design.tsx"
+    },
+    {
+      "id": "text.note.native",
+      "role": "text.note",
+      "alias": "note",
+      "platform": "native",
+      "light": null,
+      "dark": "#bec8c0",
+      "consumer": "ui.note",
+      "pairedSurface": "surface.panel.native",
+      "fallback": "#bec8c0",
+      "source": "apps/listener/src/design.tsx"
+    },
+    {
+      "id": "surface.ground.native",
+      "role": "surface.ground",
+      "alias": "ground",
+      "platform": "native",
+      "light": null,
+      "dark": "#101c1a",
+      "consumer": "ListeningRoom root",
+      "pairedSurface": "surface.ground.native",
+      "fallback": "#101c1a",
+      "source": "apps/listener/src/design.tsx"
+    },
+    {
+      "id": "surface.panel.native",
+      "role": "surface.panel",
+      "alias": "card.background",
+      "platform": "native",
+      "light": null,
+      "dark": "rgba(21,36,31,.93)",
+      "consumer": "ui.panel",
+      "pairedSurface": "artwork",
+      "fallback": "rgba(21,36,31,.93)",
+      "source": "apps/listener/src/controls.tsx"
+    },
+    {
+      "id": "action.border.native",
+      "role": "action.border",
+      "alias": "action.border",
+      "platform": "native",
+      "light": null,
+      "dark": "#52645b",
+      "consumer": "Action default border",
+      "pairedSurface": "surface.ground.native",
+      "fallback": "#52645b",
+      "source": "apps/listener/src/design.tsx"
+    },
+    {
+      "id": "focus.ring.native",
+      "role": "focus.ring",
+      "alias": "interactive focus",
+      "platform": "native",
+      "light": null,
+      "dark": null,
+      "consumer": "Action focus outline",
+      "pairedSurface": "surface.ground.native",
+      "fallback": "unavailable",
+      "source": "apps/listener/src/design.tsx"
+    },
+    {
+      "id": "action.selected.native",
+      "role": "action.selected",
+      "alias": "action.selected",
+      "platform": "native",
+      "light": null,
+      "dark": null,
+      "consumer": "Action selected accessibility state",
+      "pairedSurface": "surface.ground.native",
+      "fallback": "unavailable",
+      "source": "apps/listener/src/design.tsx"
+    },
+    {
+      "id": "text.onAccent.web",
+      "role": "text.onAccent",
+      "alias": "action.primary.label",
+      "platform": "web",
+      "light": null,
+      "dark": "#17231b",
+      "consumer": "button.primary label",
+      "pairedSurface": "action.primary.fill.web",
+      "fallback": "#17231b",
+      "source": "public/style.css"
+    },
+    {
+      "id": "action.primary.fill.web",
+      "role": "action.primary.fill",
+      "alias": "action.primary",
+      "platform": "web",
+      "light": null,
+      "dark": "#d9e9c9",
+      "consumer": "button.primary fill",
+      "pairedSurface": "surface.ground.web",
+      "fallback": "#d9e9c9",
+      "source": "public/style.css"
+    },
+    {
+      "id": "text.primary.web",
+      "role": "text.primary",
+      "alias": "text.ink",
+      "platform": "web",
+      "light": null,
+      "dark": "#f6f1e8",
+      "consumer": "Listening screen body text",
+      "pairedSurface": "surface.ground.web",
+      "fallback": "#f6f1e8",
+      "source": "public/style.css"
+    },
+    {
+      "id": "text.note.web",
+      "role": "text.note",
+      "alias": "note",
+      "platform": "web",
+      "light": null,
+      "dark": "#b4c0b8",
+      "consumer": ".muted and .hint",
+      "pairedSurface": "surface.panel.web",
+      "fallback": "#b4c0b8",
+      "source": "public/style.css"
+    },
+    {
+      "id": "surface.ground.web",
+      "role": "surface.ground",
+      "alias": "ground",
+      "platform": "web",
+      "light": null,
+      "dark": "#151b1a",
+      "consumer": "Browser reference root",
+      "pairedSurface": "surface.ground.web",
+      "fallback": "#151b1a",
+      "source": "public/style.css"
+    },
+    {
+      "id": "surface.panel.web",
+      "role": "surface.panel",
+      "alias": "card.background",
+      "platform": "web",
+      "light": null,
+      "dark": "#12221dd9",
+      "consumer": "#panel",
+      "pairedSurface": "artwork",
+      "fallback": "#12221dd9",
+      "source": "public/style.css"
+    },
+    {
+      "id": "focus.ring.web",
+      "role": "focus.ring",
+      "alias": "interactive focus",
+      "platform": "web",
+      "light": null,
+      "dark": "#b9e6ca",
+      "consumer": "button:focus-visible outline",
+      "pairedSurface": "surface.ground.web",
+      "fallback": "#b9e6ca",
+      "source": "public/style.css"
+    },
+    {
+      "id": "action.selected.web",
+      "role": "action.selected",
+      "alias": "action.selected",
+      "platform": "web",
+      "light": null,
+      "dark": "#d0e4ba",
+      "consumer": "button[aria-pressed=true] border",
+      "pairedSurface": "surface.ground.web",
+      "fallback": "#d0e4ba",
+      "source": "public/style.css"
+    }
+  ],
+  "pairs": [
+    {"id": "native-primary-label", "foreground": "text.onAccent.native", "background": "action.primary.fill.native", "kind": "text-normal", "required": true, "compositeArtwork": false},
+    {"id": "web-primary-label", "foreground": "text.onAccent.web", "background": "action.primary.fill.web", "kind": "text-normal", "required": true, "compositeArtwork": false},
+    {"id": "native-ink-on-ground", "foreground": "text.primary.native", "background": "surface.ground.native", "kind": "text-normal", "required": true, "compositeArtwork": false},
+    {"id": "native-title-on-ground", "foreground": "text.primary.native", "background": "surface.ground.native", "kind": "text-large", "required": true, "compositeArtwork": false},
+    {"id": "native-note-on-ground", "foreground": "text.note.native", "background": "surface.ground.native", "kind": "text-normal", "required": true, "compositeArtwork": false},
+    {"id": "web-ink-on-ground", "foreground": "text.primary.web", "background": "surface.ground.web", "kind": "text-normal", "required": true, "compositeArtwork": false},
+    {"id": "web-title-on-ground", "foreground": "text.primary.web", "background": "surface.ground.web", "kind": "text-large", "required": true, "compositeArtwork": false},
+    {"id": "web-note-on-ground", "foreground": "text.note.web", "background": "surface.ground.web", "kind": "text-normal", "required": true, "compositeArtwork": false},
+    {"id": "native-note-on-panel", "foreground": "text.note.native", "background": "surface.panel.native", "kind": "text-normal", "required": true, "compositeArtwork": true},
+    {"id": "native-ink-on-panel", "foreground": "text.primary.native", "background": "surface.panel.native", "kind": "text-normal", "required": true, "compositeArtwork": true},
+    {"id": "web-ink-on-panel", "foreground": "text.primary.web", "background": "surface.panel.web", "kind": "text-normal", "required": true, "compositeArtwork": true},
+    {"id": "web-note-on-panel", "foreground": "text.note.web", "background": "surface.panel.web", "kind": "text-normal", "required": true, "compositeArtwork": true},
+    {"id": "native-primary-boundary", "foreground": "action.primary.fill.native", "background": "surface.ground.native", "kind": "control-boundary", "required": true, "compositeArtwork": false},
+    {"id": "web-primary-boundary", "foreground": "action.primary.fill.web", "background": "surface.ground.web", "kind": "control-boundary", "required": true, "compositeArtwork": false},
+    {"id": "web-focus-on-ground", "foreground": "focus.ring.web", "background": "surface.ground.web", "kind": "control-boundary", "required": true, "compositeArtwork": false},
+    {"id": "web-selected-on-ground", "foreground": "action.selected.web", "background": "surface.ground.web", "kind": "control-boundary", "required": true, "compositeArtwork": false}
+  ],
+  "observedLimits": [
+    {
+      "id": "native-action-border",
+      "pair": "action.border.native on surface.ground.native",
+      "ratio": 2.77,
+      "note": "The current Action border is below 3:1. Production styles stay unchanged until review."
+    },
+    {
+      "id": "native-focus-unavailable",
+      "pair": "focus.ring.native",
+      "ratio": null,
+      "note": "Native Action has no focus outline color. Selected remains an accessibility state without a distinct fill."
+    },
+    {
+      "id": "web-focus-on-primary-fill",
+      "pair": "focus.ring.web on action.primary.fill.web",
+      "ratio": 1.08,
+      "note": "The web focus outline is offset onto the adjacent surface. It is not paired with the primary fill."
+    }
+  ]
+}
