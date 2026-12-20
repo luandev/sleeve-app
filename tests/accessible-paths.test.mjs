@@ -13,12 +13,19 @@ const requiredCases = [
   'keyboard-browse-normal-text',
   'keyboard-browse-enlarged-text',
   'pin-card-records-focus-and-spoken-update',
+  'pin-card-enlarged-text',
   'seek-records-focus-without-play',
+  'seek-enlarged-text',
   'close-panel-returns-focus',
+  'close-panel-enlarged-text',
   'removed-opener-focuses-header-library',
+  'removed-opener-enlarged-text',
   'delayed-loading-no-unintended-playback',
-  'loading-tick-does-not-repeat-announcement'
+  'delayed-loading-enlarged-text',
+  'loading-tick-does-not-repeat-announcement',
+  'loading-tick-enlarged-text'
 ];
+const sizedActions = ['browse', 'pin', 'seek', 'close-panel', 'delayed-loading'];
 
 function loadFixture() {
   return JSON.parse(readFileSync(fixturePath, 'utf8'));
@@ -59,6 +66,12 @@ function validateFixture(fixture) {
   }
   for (const required of requiredCases) {
     if (!names.has(required)) throw new Error(`missing ${required}`);
+  }
+  for (const action of sizedActions) {
+    for (const textSize of fixture.textSizes) {
+      const found = fixture.cases.some(entry => entry.textSize === textSize && entry.steps.some(step => step.action === action));
+      if (!found) throw new Error(`missing ${action} at ${textSize} text`);
+    }
   }
   return fixture;
 }

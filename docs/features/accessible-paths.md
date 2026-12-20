@@ -17,7 +17,7 @@ The fixture file is `tests/fixtures/accessible-paths.json`. The check is `node -
 
 ## Cases
 
-Browse, pin, seek and close panel each record role, name, focus, spoken update and exit at normal and enlarged text sizes. A removed opener moves focus to `header-library`. Delayed loading does not start playback. A loading tick does not repeat the announcement. Closing a panel leaves no focus trap. Screen-reader results stay pending until observed.
+Browse, pin, seek and close panel each record role, name, focus, spoken update and exit at normal and enlarged text sizes. A removed opener moves focus to `header-library` at both text sizes. Delayed loading does not start playback at either text size. A loading tick does not repeat the announcement. Closing a panel leaves no focus trap. Screen-reader results stay pending until observed.
 
 ## Verification
 
