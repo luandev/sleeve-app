@@ -48,7 +48,7 @@ export function ListeningRoom() {
       artworkBudget.retainQueue(current.album.id, tracksSafe(entries));
     }
   }, [current, entries]);
-  const picks = albumPicks(catalog.albums, p.entries, p.current?.album);
+  const picks = albumPicks(catalog.trailAlbums, p.entries, p.current?.album);
   const next = p.entries
     .slice(p.status.currentIndex + 1)
     .find((e) => e.album.id !== p.current?.album.id)?.album;

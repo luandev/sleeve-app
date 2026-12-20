@@ -9,9 +9,10 @@ const fixturePath = resolve(root, 'tests/fixtures/cursor-pages.json');
 const docPath = resolve(root, 'docs/features/library-pages.md');
 const catalogPath = resolve(root, 'apps/listener/src/useCatalog.ts');
 const libraryPath = resolve(root, 'apps/listener/src/Library.tsx');
+const roomPath = resolve(root, 'apps/listener/src/ListeningRoom.tsx');
 const reducedTree = !existsSync(resolve(root, '.git'));
 const skipDoc = !existsSync(docPath) && reducedTree && 'Library page documentation is checked on a full checkout';
-const skipSources = (!existsSync(catalogPath) || !existsSync(libraryPath)) && reducedTree
+const skipSources = (!existsSync(catalogPath) || !existsSync(libraryPath) || !existsSync(roomPath)) && reducedTree
   && 'Listener paging sources are checked on a full checkout';
 
 function loadFixture() {
@@ -130,7 +131,8 @@ test('owning document records bounded pages, cancellation and stale cursors', {s
     'stale',
     'restart',
     'first usable page',
-    'unknown year'
+    'unknown year',
+    'unfiltered loaded pages'
   ]) {
     assert.ok(doc.toLowerCase().includes(required.toLowerCase()), `missing ${required}`);
   }
@@ -139,11 +141,14 @@ test('owning document records bounded pages, cancellation and stale cursors', {s
 test('listener loads one page at a time and can cancel the previous query', {skip: skipSources}, () => {
   const catalog = readFileSync(catalogPath, 'utf8');
   const library = readFileSync(libraryPath, 'utf8');
+  const room = readFileSync(roomPath, 'utf8');
   assert.match(catalog, /AbortController/);
   assert.match(catalog, /nextCursor/);
   assert.match(catalog, /loadMore/);
+  assert.match(catalog, /trailAlbums/);
   assert.doesNotMatch(catalog, /while \(active\)/);
   assert.match(library, /Load more records/);
   assert.match(library, /Gathering your records/);
   assert.match(library, /No records match these filters/);
+  assert.match(room, /albumPicks\(catalog\.trailAlbums/);
 });

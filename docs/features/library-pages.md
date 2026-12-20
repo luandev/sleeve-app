@@ -13,6 +13,7 @@ flowchart TD
   B -->|Cancelled| F["Return no page"]
   D --> G["Show the first usable page"]
   G --> H["Load more only on demand"]
+  G --> I["Trail suggestions use unfiltered loaded pages"]
   E --> A
 ```
 
@@ -26,7 +27,7 @@ Genre, mood, decade and smart filters still apply to loaded albums. Missing year
 
 `GET /api/albums` stays a fixed read-only route. It accepts `section`, optional `q`, `start`, `cursor` and `size`. Page size is clamped to 1–36. The server reads Plex in bounded windows, sorts by artist, title and stable id, and returns `items`, `total`, `partial`, `nextCursor` and `snapshot`. A cursor from another snapshot, an invalid cursor, or a changed filtered total returns HTTP 409 with no albums. Client close aborts the upstream library read.
 
-The Expo library requests the first page for the current section and search text, then loads more on demand. A new query cancels the previous request. Loaded pages merge by album id. The browser reference still pages with `start` and load more. Search, genre, mood, decade and smart-filter state stay in the listening room. Empty copy remains `Gathering your records…` while a page is loading, and `No records match these filters. Try clearing one.` after loading finishes.
+The Expo library requests the first page for the current section and search text, then loads more on demand. A new query cancels the previous request. Loaded pages merge by album id. Trail suggestions keep the unfiltered loaded pages, so a library search does not hide other artists from the listening room. The browser reference still pages with `start` and load more. Search, genre, mood, decade and smart-filter state stay in the listening room. Empty copy remains `Gathering your records…` while a page is loading, and `No records match these filters. Try clearing one.` after loading finishes.
 
 Unknown metadata stays explicit. A missing year still shows `Year unknown`. Missing genre, mood or artwork stays empty. Tempo filters still use only recorded BPM.
 
@@ -36,4 +37,4 @@ Run `node --test tests/library-pages.test.mjs tests/server.test.mjs tests/catalo
 
 ## Limits
 
-Physical-device browsing is unverified. Artist grouping and trail suggestions cover loaded pages. Refresh recovery for a changed library stays with [#56](https://github.com/luandev/sleeve-app/issues/56).
+Physical-device browsing is unverified. Artist grouping covers loaded library pages. Trail suggestions cover unfiltered loaded pages. Refresh recovery for a changed library stays with [#56](https://github.com/luandev/sleeve-app/issues/56).
