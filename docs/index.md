@@ -48,6 +48,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Cache event fixtures](features/cache-event-fixtures.md): invented lease, revision and restart examples.
 - [Schema recovery fixtures](features/schema-recovery.md): invented interrupted copy, replay and backup examples.
 - [Research contract](features/research-contract.md): job ownership, live priority and stale-write refusal.
+- [Research order fixtures](features/research-order.md): invented overnight and live research order with skip, restart and preload.
 - [Evidence store](features/evidence-store.md): versioned card evidence, crash recovery and backup refusal.
 - [Channel proof fixtures](features/channel-proof.md): invented digests and channel decisions for web, native preview and stable.
 - [Channel evidence gates](features/channel-gates.md): versioned web, native-preview and stable checks tied to one artifact.

@@ -1,0 +1,216 @@
+{
+  "unit": "ms",
+  "timezone": "configured-local",
+  "overnightWindow": {
+    "start": "01:00",
+    "end": "05:00"
+  },
+  "retryMs": 1000,
+  "agedMs": 86400000,
+  "rank": [
+    "foreground",
+    "recent",
+    "overnight",
+    "preload"
+  ],
+  "cases": [
+    {
+      "name": "confirmed-play-promotes-unique-job",
+      "reason": "Confirmed live intent promotes the unique active job to foreground.",
+      "localTime": "12:00",
+      "events": [
+        {
+          "t": 0,
+          "type": "preload",
+          "subject": "lib-amber-ledger",
+          "provider": "local"
+        },
+        {
+          "t": 10,
+          "type": "confirmed-play",
+          "subject": "lib-amber-ledger",
+          "provider": "local"
+        }
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "foreground",
+        "listens": 1,
+        "completedKept": false,
+        "providerCalls": 0,
+        "order": [
+          "lib-amber-ledger|local"
+        ]
+      }
+    },
+    {
+      "name": "preload-never-marks-listen",
+      "reason": "A preload never marks a listen and stays at low priority.",
+      "localTime": "12:00",
+      "events": [
+        {
+          "t": 0,
+          "type": "preload",
+          "subject": "lib-amber-ledger",
+          "provider": "local"
+        }
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "preload",
+        "listens": 0,
+        "completedKept": false,
+        "providerCalls": 0,
+        "order": [
+          "lib-amber-ledger|local"
+        ]
+      }
+    },
+    {
+      "name": "skip-and-restart-keeps-one-job",
+      "reason": "Skip and restart keep one job per subject and provider, foreground preference and retained completed evidence.",
+      "localTime": "12:00",
+      "events": [
+        {
+          "t": 0,
+          "type": "confirmed-play",
+          "subject": "lib-amber-ledger",
+          "provider": "local"
+        },
+        {
+          "t": 20,
+          "type": "complete",
+          "subject": "lib-amber-ledger",
+          "provider": "local",
+          "identity": "pressing-original"
+        },
+        {
+          "t": 30,
+          "type": "skip",
+          "subject": "lib-amber-ledger",
+          "provider": "local"
+        },
+        {
+          "t": 40,
+          "type": "restart"
+        }
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "foreground",
+        "listens": 1,
+        "completedKept": true,
+        "providerCalls": 0,
+        "order": [
+          "lib-amber-ledger|local"
+        ]
+      }
+    },
+    {
+      "name": "aged-job-runs",
+      "reason": "An aged job runs after the retry clock reaches the aged threshold.",
+      "localTime": "02:00",
+      "events": [
+        {
+          "t": 0,
+          "type": "overnight",
+          "subject": "lib-amber-ledger",
+          "provider": "local",
+          "createdAt": 0
+        },
+        {
+          "t": 86400000,
+          "type": "tick"
+        }
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "overnight",
+        "listens": 0,
+        "completedKept": false,
+        "providerCalls": 1,
+        "order": [
+          "lib-amber-ledger|local"
+        ]
+      }
+    },
+    {
+      "name": "disabled-provider-zero-calls",
+      "reason": "A disabled provider makes zero calls.",
+      "localTime": "02:00",
+      "events": [
+        {
+          "t": 0,
+          "type": "disable-provider",
+          "provider": "local"
+        },
+        {
+          "t": 10,
+          "type": "overnight",
+          "subject": "lib-amber-ledger",
+          "provider": "local",
+          "createdAt": 0
+        },
+        {
+          "t": 86400000,
+          "type": "tick"
+        }
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "overnight",
+        "listens": 0,
+        "completedKept": false,
+        "providerCalls": 0,
+        "order": [
+          "lib-amber-ledger|local"
+        ]
+      }
+    },
+    {
+      "name": "deterministic-overnight-live-order",
+      "reason": "Foreground, recent addition, overnight and preload keep a deterministic order.",
+      "localTime": "02:00",
+      "events": [
+        {
+          "t": 0,
+          "type": "preload",
+          "subject": "lib-preload",
+          "provider": "local"
+        },
+        {
+          "t": 1,
+          "type": "overnight",
+          "subject": "lib-overnight",
+          "provider": "local",
+          "createdAt": 0
+        },
+        {
+          "t": 2,
+          "type": "recent",
+          "subject": "lib-recent",
+          "provider": "local"
+        },
+        {
+          "t": 3,
+          "type": "confirmed-play",
+          "subject": "lib-live",
+          "provider": "local"
+        }
+      ],
+      "expected": {
+        "jobs": 4,
+        "priority": "foreground",
+        "listens": 1,
+        "completedKept": false,
+        "providerCalls": 0,
+        "order": [
+          "lib-live|local",
+          "lib-recent|local",
+          "lib-overnight|local",
+          "lib-preload|local"
+        ]
+      }
+    }
+  ]
+}
