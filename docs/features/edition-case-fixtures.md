@@ -1,6 +1,6 @@
 # Edition case fixtures
 
-Proposed synthetic identity cases for [#90](https://github.com/luandev/sleeve-app/issues/90). These fixtures give [#8](https://github.com/luandev/sleeve-app/issues/8) invented library copies and candidate releases. Contradictory identifier and disc-order evidence stays in [edition conflict fixtures](edition-conflicts.md). They are not a matcher, a provider lookup, or a private-library export.
+Proposed synthetic identity cases for [#90](https://github.com/luandev/sleeve-app/issues/90). These fixtures give [#8](https://github.com/luandev/sleeve-app/issues/8) invented library copies and candidate releases. Contradictory identifier and disc-order evidence stays in [edition conflict fixtures](edition-conflicts.md). Production matching lives in [edition identity](edition-identity.md). They are not a provider lookup or a private-library export.
 
 Each case names a local album, keeps library IDs separate from invented release and track IDs, and records an expected decision. Two same-year pressings with indistinguishable evidence produce two abstentions and no confirmed edition. The check requires both candidates to match the library title, year and ordered track evidence, with distinct release IDs and no library release ID. Changing one candidate duration fails that evidence check. One exact release identifier with consistent tracks resolves only that copy.
 

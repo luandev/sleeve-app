@@ -1,6 +1,6 @@
 # Edition conflict fixtures
 
-Synthetic contradictory release evidence for [#120](https://github.com/luandev/sleeve-app/issues/120). These fixtures give [#8](https://github.com/luandev/sleeve-app/issues/8) invented conflict cases. They extend [edition case fixtures](edition-case-fixtures.md) and are not a matcher, a provider lookup, or a private-library export.
+Synthetic contradictory release evidence for [#120](https://github.com/luandev/sleeve-app/issues/120). These fixtures give [#8](https://github.com/luandev/sleeve-app/issues/8) invented conflict cases. They extend [edition case fixtures](edition-case-fixtures.md). Production matching lives in [edition identity](edition-identity.md). They are not a provider lookup or a private-library export.
 
 ```mermaid
 flowchart TD
@@ -17,4 +17,4 @@ The fixture file is `tests/fixtures/edition-conflicts.json`. The check is `node 
 
 ## Limits
 
-These checks are fixture evidence only. They do not prove a production match, artwork rights, or a corrected mapping. Parent #8 stays open.
+These checks are fixture evidence only. Production matching, correction and undo live in [edition identity](edition-identity.md). Parent #8 stays open until that mapping is accepted.
