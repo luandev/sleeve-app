@@ -65,7 +65,9 @@ export function Library({
   const p = usePlayer();
   const currentAlbum = p.current?.album;
   const loadedCurrent = Boolean(
-    currentAlbum && catalog.trailAlbums.some((album) => album.id === currentAlbum.id),
+    currentAlbum &&
+      (currentAlbum.id.startsWith("local:") ||
+        catalog.trailAlbums.some((album) => album.id === currentAlbum.id)),
   );
   const [unavailableId, setUnavailableId] = useState<string | null>(null);
   useEffect(() => {
