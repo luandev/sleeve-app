@@ -1,6 +1,6 @@
 # Browser fault fixtures
 
-Synthetic stream-fault examples for [#135](https://github.com/luandev/sleeve-app/issues/135). These fixtures give [#51](https://github.com/luandev/sleeve-app/issues/51) invented timeout, missing-stream and pause-during-retry cases. They use the existing journey names `browse`, `playback`, `settings`, `context` and `reference`. They do not change production playback or workflow permissions.
+Synthetic stream-fault examples for [#135](https://github.com/luandev/sleeve-app/issues/135). These fixtures give [#51](https://github.com/luandev/sleeve-app/issues/51) invented timeout, missing-stream and pause-during-retry cases. The live journey check is [browser listening journeys](browser-journeys.md). They use the existing journey names `browse`, `playback`, `settings`, `context` and `reference`. They do not change production playback or workflow permissions.
 
 ```mermaid
 flowchart TD

@@ -18,7 +18,7 @@ flowchart LR
 
 | State | Observed owner | Lost when the library sheet closes? |
 | --- | --- | --- |
-| Search query, genre, mood, decade, sort, smart filter, view | `Library` local state | Yes. The sheet unmounts `Library`. |
+| Search query, genre, mood, decade, sort, smart filter, view | Listening room state passed into `Library` | No. Close restores those filters. |
 | Artist-card expansion | `ArtistCard` local state | Yes. |
 | Loaded albums, total, loading flag, section | `useCatalog` in the listening room | No. Catalog loading continues. |
 | Playing album | Player provider | No. |
@@ -34,7 +34,7 @@ The status line shows matches and `loaded/total` records, plus `loading library�
 
 Expanding an artist card does not start playback. Choosing an album tile or an expanded album row closes the sheet and calls `load`, which is play now. There is no inspect action and no queue-after-this-album action in the library. Two albums with the same title stay separate rows because each keeps its album id. The grid shows year and the first genre. An expanded artist row shows release date or year.
 
-The library list is a virtualized `FlatList`. Closing the sheet drops query, filters, expansion and scroll, so there is no observed return to the prior item.
+The library list is a virtualized `FlatList`. Closing the sheet restores query, filters and view. Expansion and scroll still reset, so there is no observed return to the prior item.
 
 ## Same filtered query
 
@@ -72,7 +72,7 @@ Observed now: both rows can appear, with year or release date as the visible clu
 | Partial results | Catalog still loading, query `amber` | Show the matches already loaded and label the incomplete library. | Status shows loaded/total and `loading library…`. An empty filtered list still loading says `Gathering your records…`. |
 | Clear filters | Clear filters after the empty query | Query and filters reset. Sort and view stay unless the listener changes them. | Clear filters resets query and the named filters, not sort or view. |
 | Removed album | `Amber Ledger` press B disappears after a refresh | Keep the query. Remove only that row. If it was the prior item, restore the nearest remaining pressing or the artist card. | No missing-row fallback. |
-| Back | Back from inspect | Return to the prior item in the same view, query and filters. | Close unmounts the library and does not restore the prior item. |
+| Back | Back from inspect | Return to the prior item in the same view, query and filters. | Close restores query and filters. Expansion and scroll still reset, and the prior item is not focused. |
 
 ## Focus and map actions
 

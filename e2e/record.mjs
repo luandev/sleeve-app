@@ -1,9 +1,11 @@
-import {chromium} from 'playwright-core';
 import {appendFile, rm, mkdir, mkdtemp, stat, copyFile, writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {start} from './library.mjs';
 import {journey} from './journeys.mjs';
+import {launchBrowser} from './launch.mjs';
+import {sanitizeEvidence, sanitizeText} from './sanitize.mjs';
+import {designatedOutcome} from './outcome.mjs';
 
 const selected=process.argv.slice(2);
 if(!selected.length || selected.some(s=>!['browse','context','settings','playback','reference'].includes(s)))throw Error('Invalid scenario');
@@ -28,7 +30,7 @@ async function validate(browser,file){
   }finally{await page.close()}
 }
 
-const browser=await chromium.launch({channel:'chrome',args:['--disable-gpu','--enable-unsafe-swiftshader']});
+const browser=await launchBrowser();
 const results=[];
 try{
   const {urls,stop}=await start();
@@ -47,7 +49,8 @@ try{
         await journey(p,origin,name);
         outcome.assertions='passed';
       }catch(error){
-        console.error(name,error.message.slice(0,600));
+        outcome.error=sanitizeText(error.message.slice(0,600));
+        console.error(name,outcome.error);
         await p.screenshot({path:join(dir,name+'.png'),timeout:3000}).catch(()=>{});
       }finally{await context.close()}
       try{
@@ -55,12 +58,12 @@ try{
         await validate(browser,file);
         await copyFile(file,join(dir,name+'.webm'));
         outcome.recording='ready';
-      }catch(error){console.error(name,error.message)}
+      }catch(error){console.error(name,sanitizeText(error.message))}
       console.log(outcome);
     }
   }finally{stop()}
 }finally{await browser.close();await rm(scratch,{recursive:true,force:true})}
-await writeFile(join(dir,'results.json'),JSON.stringify(results,null,2));
+await writeFile(join(dir,'results.json'),JSON.stringify(sanitizeEvidence(results),null,2));
 if(process.env.GITHUB_STEP_SUMMARY)await appendFile(process.env.GITHUB_STEP_SUMMARY,
   results.map(r=>'\n- '+r.name+' · assertions '+r.assertions+' · recording '+r.recording).join('')+'\n\n');
-if(results.some(r=>r.assertions!=='passed'||r.recording!=='ready'))process.exitCode=1;
+process.exitCode=designatedOutcome(results).exitCode;

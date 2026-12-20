@@ -1,6 +1,6 @@
 # PR video evidence from short browser journeys
 
-Advisory pilot for [#51](https://github.com/luandev/sleeve-app/issues/51) under #21. [Delivery policy](automated-delivery.md) owns publication and [browser playback](browser-playback.md) owns the independent transport gate. Invented timeout, missing-stream and pause-during-retry examples are in [browser fault fixtures](browser-faults.md).
+Advisory clip capture for [#51](https://github.com/luandev/sleeve-app/issues/51) under #21. The required double-run assertion check lives in [browser listening journeys](browser-journeys.md). [Delivery policy](automated-delivery.md) owns publication and [browser playback](browser-playback.md) owns the independent transport gate. Invented timeout, missing-stream and pause-during-retry examples are in [browser fault fixtures](browser-faults.md).
 
 ## Review a change
 
@@ -29,11 +29,11 @@ On PR open, reopen and synchronize, [select.mjs](../../e2e/select.mjs) compares 
 
 | Journey | Typical changes | Observations |
 | --- | --- | --- |
-| browse | Expo layout, library, catalog, unknown runtime changes | Search, expand an artist without playback, choose the 2024 edition, check stream 200, open and close credits |
-| playback | Transport, queue, player, server | Pause, seek, resume, skip with delayed stream 201 and verify its clock advances |
-| settings | Preferences, controls | Change volume by keyboard, reopen and verify the value and continued playback |
+| browse | Expo layout, library, catalog, unknown runtime changes | Search, keep that filter after Close, expand an artist without playback, choose the 2024 edition, check stream 200, open and close credits |
+| playback | Transport, queue, player, server | Wait for suggestions after ten seconds, pause, seek, resume, skip with delayed stream 201, then recover a missing stream 202 |
+| settings | Preferences, controls | Change volume by keyboard, reopen and verify the value, reset the Studio mapping, and keep playback |
 | context | Record notes, context service | Open credits, then simulate a 503 and check the fallback while playing |
-| reference | public assets, shared server, recorder | Choose an album in the reference grid, play, open notes and dismiss with Escape |
+| reference | public assets, shared server, recorder | Keep a library search after Close, choose an album, wait for suggestions, reset the mapping, recover a missing stream, open notes and dismiss with Escape |
 
 All Expo routes start with the same selection. Expo uses 430 × 880 except settings, which shares the reference viewport of 1280 × 800. Inspect clipping, focus, readable labels and continuity manually. Reduced motion, silent video and browser clocks cannot establish animation fidelity, audible continuity, Android behavior or physical accessibility. Include separate device evidence for native changes.
 
@@ -55,4 +55,4 @@ node e2e/node_modules/playwright-core/cli.js install ffmpeg
 node e2e/record.mjs browse reference
 ```
 
-Read the selected files under ignored `dist/preview`. The recorder exits nonzero for an assertion or encoding failure. During the first 20 relevant PRs, check routing, duration, false failures, privacy and stale links. Target 10–25 seconds per clip and zero private captures. Disable the reporter first and remove the optional preview steps if rollback is needed.
+Read the selected files under ignored `dist/preview`. The required journey check is `node e2e/run.mjs`. The recorder exits nonzero for an assertion failure. An encoding failure keeps the assertion result. During the first 20 relevant PRs, check routing, duration, false failures, privacy and stale links. Target 10–25 seconds per clip and zero private captures. Disable the reporter first and remove the optional preview steps if rollback is needed.

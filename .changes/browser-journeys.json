@@ -1,0 +1,1 @@
+{"type":"added","summary":"Run synthetic browser journeys twice, recover a missing stream, and keep failure artifacts sanitized.","diagram":"docs/features/browser-journeys.md"}
