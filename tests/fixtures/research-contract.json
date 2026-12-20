@@ -1,0 +1,158 @@
+{
+  "unit": "ms",
+  "leaseMs": 5000,
+  "retentionRevisions": 8,
+  "overnightWindow": {"start": "01:00", "end": "05:00", "timezone": "configured-local"},
+  "cases": [
+    {
+      "name": "stream-read-raises-priority",
+      "reason": "A validated stream read after delivery starts may raise priority and is not listening history.",
+      "events": [
+        {"t": 0, "type": "stream-read", "subject": "lib-amber-ledger", "revision": 1, "deliveryStarted": true}
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "high",
+        "historyWrites": 0,
+        "providerRequests": 0,
+        "visibleRevision": 0,
+        "completedKept": false,
+        "recoveries": 0,
+        "staleRejected": false
+      }
+    },
+    {
+      "name": "preload-is-not-unique-listen",
+      "reason": "A successor preload coalesces demand and does not raise now-playing priority.",
+      "events": [
+        {"t": 0, "type": "preload", "subject": "lib-amber-ledger", "revision": 1}
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "low",
+        "historyWrites": 0,
+        "providerRequests": 0,
+        "visibleRevision": 0,
+        "completedKept": false,
+        "recoveries": 0,
+        "staleRejected": false
+      }
+    },
+    {
+      "name": "unknown-intent-stays-low",
+      "reason": "Unknown live intent uses bounded low priority.",
+      "events": [
+        {"t": 0, "type": "unknown-intent", "subject": "lib-amber-ledger", "revision": 1}
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "low",
+        "historyWrites": 0,
+        "providerRequests": 0,
+        "visibleRevision": 0,
+        "completedKept": false,
+        "recoveries": 0,
+        "staleRejected": false
+      }
+    },
+    {
+      "name": "skip-demotes-keeps-result",
+      "reason": "Skip demotes remaining work and keeps the completed result.",
+      "events": [
+        {"t": 0, "type": "stream-read", "subject": "lib-amber-ledger", "revision": 1, "deliveryStarted": true},
+        {"t": 0, "type": "lease", "worker": "worker-a", "revision": 1},
+        {"t": 10, "type": "provider", "worker": "worker-a"},
+        {"t": 40, "type": "write", "worker": "worker-a", "revision": 1, "identity": "pressing-original"},
+        {"t": 50, "type": "skip", "subject": "lib-amber-ledger"}
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "low",
+        "historyWrites": 0,
+        "providerRequests": 1,
+        "visibleRevision": 1,
+        "completedKept": true,
+        "recoveries": 0,
+        "staleRejected": false
+      }
+    },
+    {
+      "name": "crash-reclaims-expired-lease",
+      "reason": "A process crash reclaims the expired lease once and keeps the last complete revision.",
+      "events": [
+        {"t": 0, "type": "lease", "worker": "worker-a", "revision": 1},
+        {"t": 10, "type": "provider", "worker": "worker-a"},
+        {"t": 40, "type": "write", "worker": "worker-a", "revision": 1, "identity": "pressing-original"},
+        {"t": 50, "type": "crash", "worker": "worker-a"},
+        {"t": 5050, "type": "recover"}
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "low",
+        "historyWrites": 0,
+        "providerRequests": 1,
+        "visibleRevision": 1,
+        "completedKept": true,
+        "recoveries": 1,
+        "staleRejected": false
+      }
+    },
+    {
+      "name": "late-reply-rejects-stale-write",
+      "reason": "A late revision 1 reply after revision 2 wins leaves the correction visible.",
+      "events": [
+        {"t": 0, "type": "lease", "worker": "worker-a", "revision": 1},
+        {"t": 10, "type": "provider", "worker": "worker-a"},
+        {"t": 40, "type": "write", "worker": "worker-a", "revision": 1, "identity": "pressing-original"},
+        {"t": 80, "type": "correct", "revision": 2, "identity": "pressing-corrected"},
+        {"t": 90, "type": "late-reply", "worker": "worker-a", "revision": 1, "identity": "pressing-original"}
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "low",
+        "historyWrites": 0,
+        "providerRequests": 1,
+        "visibleRevision": 2,
+        "completedKept": true,
+        "recoveries": 0,
+        "staleRejected": true
+      }
+    },
+    {
+      "name": "opt-out-blocks-new-jobs",
+      "reason": "Enrichment opt-out stops new jobs and provider calls.",
+      "events": [
+        {"t": 0, "type": "opt-out"},
+        {"t": 10, "type": "stream-read", "subject": "lib-amber-ledger", "revision": 1, "deliveryStarted": true}
+      ],
+      "expected": {
+        "jobs": 0,
+        "priority": "none",
+        "historyWrites": 0,
+        "providerRequests": 0,
+        "visibleRevision": 0,
+        "completedKept": false,
+        "recoveries": 0,
+        "staleRejected": false
+      }
+    },
+    {
+      "name": "duplicate-demand-coalesces",
+      "reason": "Two demands for the same key keep one job.",
+      "events": [
+        {"t": 0, "type": "stream-read", "subject": "lib-amber-ledger", "revision": 1, "deliveryStarted": true},
+        {"t": 5, "type": "current-track", "subject": "lib-amber-ledger", "revision": 1}
+      ],
+      "expected": {
+        "jobs": 1,
+        "priority": "high",
+        "historyWrites": 0,
+        "providerRequests": 0,
+        "visibleRevision": 0,
+        "completedKept": false,
+        "recoveries": 0,
+        "staleRejected": false
+      }
+    }
+  ]
+}
