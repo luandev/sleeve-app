@@ -22,7 +22,7 @@ async function verify(width) {
     await journey(p,urls.expo,'browse',{pace:false});
     await p.getByText(/^After this record:/).first().waitFor();
     for (const name of ['Signal Garden','Paper Satellites','Low Orbit']) {
-      const inspect = button('Inspect '+name+', disc 1');
+      const inspect = button('Inspect '+name+', disc 1'+(name === 'Signal Garden' ? ', playing' : ''));
       const play = button('Play '+name+', disc 1');
       const box = await inspect.boundingBox();
       const action = await play.boundingBox();
