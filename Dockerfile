@@ -6,6 +6,7 @@ COPY public ./public
 COPY tests ./tests
 COPY apps/listener/src/trail.mjs ./apps/listener/src/trail.mjs
 COPY apps/listener/src/catalog.mjs ./apps/listener/src/catalog.mjs
+COPY apps/listener/src/visual/cover-edges.mjs ./apps/listener/src/visual/cover-edges.mjs
 COPY scripts ./scripts
 RUN npm run check && npm test
 FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
