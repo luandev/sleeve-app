@@ -101,6 +101,7 @@ const s = StyleSheet.create({
   },
   buttons: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12,
     justifyContent: "center",
     alignItems: "center",
