@@ -4,6 +4,23 @@
 
 Extraction record for [#82](https://github.com/luandev/sleeve-app/issues/82). The [#40](https://github.com/luandev/sleeve-app/issues/40) inventory and [#62](https://github.com/luandev/sleeve-app/issues/62) prototype define the states. The root player still owns playback. Carousel navigation stays with [#75](https://github.com/luandev/sleeve-app/issues/75). Reuse stays with [#14](https://github.com/luandev/sleeve-app/issues/14).
 
+## Stable columns (#203)
+
+```mermaid
+flowchart TD
+  Row[Track identity and available width] --> Columns[Reserve number, duration and play target]
+  Columns --> Title[Give remaining width to a two-line title]
+  Title --> Inspect[Inspect updates detail only]
+  Columns --> Play[Explicit named Play selects queue identity]
+  Row -->|Playing| Status[Show amber lamp and Playing text]
+  Art[Missing cover] --> Placeholder[Keep a labelled cover-shaped placeholder]
+  Width[Narrow viewport] --> Wrap[Wrap header and transport actions within available width]
+```
+
+TrackRow reserves the number, tabular duration and 48-pixel Play target while its title uses the remaining space and truncates after two lines. The accessible Inspect and Play names retain the full title and disc. Playing uses an amber dot alongside a text label; inspection and explicit Play remain separate. RecordStage preserves the cover footprint with a labelled placeholder when artwork is missing. These changes do not replace the compact transport or alter queue ownership.
+
+The header and transport wrap their actions at narrow widths while retaining 48-pixel targets. The synthetic browser check `node e2e/track-row.mjs` verifies page and control bounds at 320 and 1311 pixels, along with long titles, missing artwork and separate inspection and Play. Physical Android, screen-reader output, enlarged system text and the Retry layout remain unverified.
+
 RecordStage shows the current record. TrackRow inspects one queue identity. Inspecting a row does not play it. Explicit Play dispatches that queue identity once. A stale row callback after a queue change is rejected. Duplicate media owners are rejected.
 
 ```mermaid
