@@ -1,0 +1,5 @@
+{
+  "type": "changed",
+  "summary": "Verify the reloaded browser image, source and registry digest before recording publication, and reuse matching tags on retries.",
+  "diagram": "docs/features/browser-publication.md"
+}

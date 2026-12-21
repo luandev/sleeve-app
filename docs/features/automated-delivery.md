@@ -40,7 +40,7 @@ Live branch protection, auto-merge and credential scopes stay unchanged. This dr
 
 ## Boundaries
 
-CI uses synthetic or anonymized fixtures and disposable containers. It must not connect to a personal machine, private library or deployment dashboard. Publication credentials are separate from untrusted PR execution. Registry names derive from repository configuration, not personal device identities. Existing image publication remains gated by tests and exact source/image identity.
+CI uses synthetic or anonymized fixtures and disposable containers. It must not connect to a personal machine, private library or deployment dashboard. Publication credentials are separate from untrusted PR execution. Registry names derive from repository configuration, not personal device identities. [Browser image publication](browser-publication.md) owns archive checks, registry verification and recovery.
 
 Web journeys and API contracts are the development baseline. Android compilation is a build check; an installable Android build, emulator test and physical-device test are distinct evidence levels. Android release remains conditional on appropriate evidence. Stable readiness cannot be inferred from JavaScript export. Other platform adapters may remain in source without becoming release targets. Surface status and the export hold are recorded in the [platform matrix](platform-matrix.md).
 
