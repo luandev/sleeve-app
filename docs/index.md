@@ -63,6 +63,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Channel evidence gates](features/channel-gates.md): versioned web, native-preview and stable checks tied to one artifact.
 - [Browser fault fixtures](features/browser-faults.md): invented timeout, missing-stream and pause-during-retry examples.
 - [Browser listening journeys](features/browser-journeys.md): synthetic double-run journeys, stream recovery and sanitized failure evidence.
+- [Release journey evidence](features/journey-evidence.md) records browser outcomes against the tested revision and web assets, with a deliberate failure drill.
 - [Card status fixtures](features/card-status-fixtures.md): invented fetching-status copy for eligible album cards.
 - [Card status](features/card-status.md): per-card availability, fetching status and late-reply refusal.
 - [Lyrics cue fixtures](features/lyrics-cues-fixtures.md): invented timed syllables for seek and manual follow.

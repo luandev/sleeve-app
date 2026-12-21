@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Check six synthetic listening journeys against the exact browser build and retain a failed-playback drill alongside the results.",
+  "diagram": "docs/features/journey-evidence.md"
+}
