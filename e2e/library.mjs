@@ -3,6 +3,7 @@ import {once} from 'node:events';
 import {resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {secret} from './sanitize.mjs';
+import {longTrackTitle} from '../apps/listener/tests/track-row-fixture.mjs';
 
 export {secret};
 export const faults = {missing: new Set(), timeout: new Set()};
@@ -58,7 +59,7 @@ export async function fixture(req,res){
   const album=albums.find(a=>a.ratingKey===id);
   if(part==='thumb'&&album)return res.writeHead(200,{'content-type':'image/svg+xml'}).end(image(Number(id)));
   if(part==='children'&&album)return json({Metadata:['Signal Garden','Paper Satellites','Low Orbit'].map((name,i)=>({
-    ratingKey:id+'0'+i,type:'track',title:name+(id==='2'?'':' (Original)'),duration:30000,
+    ratingKey:id+'0'+i,type:'track',title:id==='5' && i===0 ? longTrackTitle : name+(id==='2'?'':' (Original)'),duration:30000,
     index:i+1,parentIndex:1,parentTitle:album.title,grandparentTitle:album.parentTitle,parentThumb:album.thumb
   }))});
   return json({Metadata:[album||{type:'track',Media:[{Part:[{key:'/library/parts/'+id+'/fixture.wav'}]}]}]});

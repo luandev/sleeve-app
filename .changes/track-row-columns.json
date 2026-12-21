@@ -1,0 +1,5 @@
+{
+  "type": "changed",
+  "summary": "Keep track titles readable beside duration and Play, with a named playing indicator and a missing-cover placeholder.",
+  "diagram": "docs/features/record-stage.md"
+}
