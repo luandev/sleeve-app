@@ -1,9 +1,10 @@
+import { audioProbeEnabled } from "./audioProbeEnabled";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAudioPlaylist, useAudioPlaylistStatus } from "expo-audio";
 import { playbackMeasure } from "./playback-measure.mjs";
 import { createPlaybackRecovery } from "./playback-recovery.mjs";
 export function useTransport(_crossfade: number) {
-  const playlist = useAudioPlaylist({ updateInterval: 500, loop: "none" });
+  const playlist = useAudioPlaylist({ updateInterval: 500, loop: audioProbeEnabled ? "all" : "none" });
   const status = useAudioPlaylistStatus(playlist);
   const previous = useRef({ playing: false, buffering: false, time: 0, index: 0 });
   const [recovery] = useState(() => createPlaybackRecovery());

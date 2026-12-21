@@ -1,0 +1,133 @@
+{
+  "adrVersion": "0.2.0",
+  "status": "proposed",
+  "retainedOwner": "expo-audio-playlist",
+  "selectedPackage": {
+    "name": "expo-audio",
+    "version": "58.0.12",
+    "range": "~58.0.12",
+    "license": "MIT",
+    "expo": "~58.1.4"
+  },
+  "album": {
+    "name": "Amber Ledger",
+    "artist": "Copper Ensemble",
+    "tracks": [
+      {
+        "id": "trk-amber-open",
+        "title": "Opening Tone",
+        "frequencyHz": 440,
+        "durationMs": 2000,
+        "channels": 2,
+        "sampleRateHz": 48000
+      },
+      {
+        "id": "trk-amber-close",
+        "title": "Closing Tone",
+        "frequencyHz": 550,
+        "durationMs": 2000,
+        "channels": 2,
+        "sampleRateHz": 48000
+      }
+    ]
+  },
+  "engines": [
+    {
+      "name": "expo-audio-playlist",
+      "status": "retained",
+      "installed": true,
+      "backgroundControl": "api-present-unmeasured",
+      "overlap": "unsupported",
+      "analysis": "unavailable-on-playlist",
+      "headroom": "volume-only-unmeasured",
+      "measuredCost": "unmeasured",
+      "fallback": "keep audible playlist playback and report analysis unavailable"
+    },
+    {
+      "name": "native-media-dsp",
+      "status": "unprototyped",
+      "installed": false,
+      "backgroundControl": "unmeasured",
+      "overlap": "unmeasured",
+      "analysis": "unmeasured",
+      "headroom": "unmeasured",
+      "measuredCost": "unmeasured",
+      "fallback": "retain the Expo Audio playlist until a physical prototype exists"
+    },
+    {
+      "name": "cached-feature-timeline",
+      "status": "development-probe",
+      "installed": true,
+      "backgroundControl": "expo-playlist-unmeasured",
+      "overlap": "offline-equal-power",
+      "analysis": "source-stereo-rms",
+      "headroom": "compensated-shelf",
+      "measuredCost": "physical-unmeasured",
+      "fallback": "stream the original stereo album without analysis"
+    }
+  ],
+  "platforms": [
+    {
+      "name": "android",
+      "physical": "unmeasured",
+      "decision": "blocked"
+    },
+    {
+      "name": "ios",
+      "physical": "unmeasured",
+      "decision": "blocked",
+      "distribution": "deferred",
+      "experimentOwner": "#1"
+    }
+  ],
+  "cases": [
+    {
+      "name": "same-album-expo-playlist-unmeasured",
+      "reason": "The installed playlist can be named from source, but the generated album has no physical native run.",
+      "input": {"engine": "expo-audio-playlist", "album": "Amber Ledger", "physical": "missing"},
+      "expected": {"decision": "hold", "owner": "expo-audio-playlist", "reason": "physical-evidence-missing"}
+    },
+    {
+      "name": "native-dsp-unprototyped",
+      "reason": "A native media/DSP adapter is not in the tree and has no physical prototype.",
+      "input": {"engine": "native-media-dsp", "prototype": "missing", "physical": "missing"},
+      "expected": {"decision": "hold", "owner": "expo-audio-playlist", "reason": "native-dsp-unprototyped"}
+    },
+    {
+      "name": "cached-timeline-unmeasured",
+      "reason": "The cached source analysis has no physical output measurement.",
+      "input": {"engine": "cached-feature-timeline", "prototype": "offline", "physical": "missing"},
+      "expected": {"decision": "hold", "owner": "expo-audio-playlist", "reason": "cached-timeline-unmeasured"}
+    },
+    {
+      "name": "android-export-not-physical-proof",
+      "reason": "An Android JavaScript export cannot prove streamed playback, overlap or lock-screen commands.",
+      "input": {"surface": "android", "evidence": "export", "physical": "missing"},
+      "expected": {"decision": "hold", "owner": "expo-audio-playlist", "reason": "export-is-not-physical-proof"}
+    },
+    {
+      "name": "ios-experiment-distribution-deferred",
+      "reason": "The iOS experiment stays with #1 while distribution stays deferred.",
+      "input": {"surface": "ios", "distribution": "deferred", "physical": "missing"},
+      "expected": {"decision": "hold", "owner": "expo-audio-playlist", "reason": "ios-experiment-recorded", "experimentOwner": "#1"}
+    },
+    {
+      "name": "ambient-only-renderer-rejected",
+      "reason": "A native renderer that only animates ambient fluid is not audio parity.",
+      "input": {"renderer": "ambient-only", "physical": "missing"},
+      "expected": {"decision": "reject", "owner": "expo-audio-playlist", "reason": "ambient-only-is-not-parity"}
+    },
+    {
+      "name": "microphone-analysis-rejected",
+      "reason": "Playback analysis must not request a microphone or record permission.",
+      "input": {"analysis": "microphone", "physical": "missing"},
+      "expected": {"decision": "reject", "owner": "expo-audio-playlist", "reason": "microphone-analysis-forbidden"}
+    },
+    {
+      "name": "physical-missing-blocks-selection",
+      "reason": "No candidate may be selected while physical iOS and Android evidence is missing.",
+      "input": {"engine": "expo-audio-playlist", "physical": "missing"},
+      "expected": {"decision": "hold", "owner": "expo-audio-playlist", "reason": "physical-evidence-missing"}
+    }
+  ]
+}
