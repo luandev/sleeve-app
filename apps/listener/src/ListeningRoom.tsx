@@ -6,6 +6,7 @@ import {
   Modal,
   StyleSheet,
   useWindowDimensions,
+  Pressable,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Action, tokens } from "./design";
@@ -25,6 +26,7 @@ import { artworkBudget } from "./artwork-budget.mjs";
 import { albumPicks } from "./trail.mjs";
 import { Atmosphere } from "./visual/Atmosphere";
 import { useMotionPolicy } from "./MotionPolicy";
+import {ImmersiveScope, ImmersiveChrome, ImmersiveExit, useImmersiveMode} from "./ImmersiveMode";
 function tracksSafe(entries: { track: { id: string } }[]) {
   return entries.map((entry) => ({ id: entry.track.id }));
 }
@@ -34,8 +36,8 @@ export function ListeningRoom() {
   const { reduced } = useMotionPolicy();
   const { width } = useWindowDimensions();
   const wide = width >= 1000;
-  const [sheet, setSheet] = useState(""),
-    [immersive, setImmersive] = useState(false);
+  const [sheet, setSheet] = useState("");
+  const {active: immersive, enter, exit, openerRef, headingRef} = useImmersiveMode();
   const [libraryFilters, setLibraryFilters] = useState<LibraryFilters>(defaultLibraryFilters);
   const libraryScroll = useRef(0);
   const [inspected, setInspected] = useState({ stamp: "", identity: "" });
@@ -85,31 +87,27 @@ export function ListeningRoom() {
       ? tracks.find((entry) => queueIdentity(entry) === inspectedIdentity)?.track.title
       : undefined;
   return (
+    <ImmersiveScope active={immersive}>
     <SafeAreaView style={s.root}>
       <Atmosphere
         active={prefs.data.options.motion}
         album={p.current?.album}
         trackId={p.current?.track.id}
       />
-      <View style={s.header}>
+      <ImmersiveChrome style={s.header}>
+        <View ref={headingRef} testID="room-heading" accessibilityRole="header" accessible tabIndex={-1}>
         <Text style={s.brand}>
           sleeve <Text style={s.brandSmall}>/ listening room</Text>
         </Text>
+        </View>
         <View style={[ui.row, s.headerActions]}>
           <Action label={width<600?"Library":"Browse records"} onPress={() => setSheet("library")} />
-          <Action
-            label={immersive ? "Show playlist" : "Immersive"}
-            onPress={() => setImmersive(!immersive)}
-          />
+          <Pressable ref={openerRef} accessibilityRole="button" accessibilityLabel="Immersive"
+            style={s.immersiveButton} onPress={enter}><Text style={s.immersiveLabel}>Immersive</Text></Pressable>
           <Action label="Settings" onPress={() => setSheet("settings")} />
         </View>
-      </View>
-      <ScrollView
-        contentContainerStyle={[
-          s.content,
-          immersive && { flexGrow: 1, justifyContent: "center" },
-        ]}
-      >
+      </ImmersiveChrome>
+      <ScrollView testID="room-scroll" contentContainerStyle={s.content}>
         <View style={[s.body, wide && s.bodyWide]}>
           <View style={[s.record, wide && { flex: 0.85 }]}>
             <RecordStage
@@ -124,8 +122,7 @@ export function ListeningRoom() {
               onBrowse={() => setSheet("library")}
             />
           </View>
-          {!immersive && (
-            <View style={[s.detail, wide && { flex: 1.3 }]}>
+            <ImmersiveChrome style={[s.detail, wide && { flex: 1.3 }]}>
               <View
                 style={[s.columns, width >= 650 && { flexDirection: "row" }]}
               >
@@ -227,16 +224,18 @@ export function ListeningRoom() {
                   )}
                 </View>
               </View>
-            </View>
-          )}
+            </ImmersiveChrome>
         </View>
+        <ImmersiveChrome>
         {!!(p.error || catalog.error) && (
           <Text accessibilityRole="alert" style={s.error}>
             {p.error || catalog.error}
           </Text>
         )}
+        </ImmersiveChrome>
       </ScrollView>
-      <Transport />
+      <ImmersiveChrome><Transport /></ImmersiveChrome>
+      <ImmersiveExit active={immersive} onExit={exit} />
       <Modal
         visible={!!sheet}
         animationType={reduced ? "none" : "slide"}
@@ -274,10 +273,13 @@ export function ListeningRoom() {
         </SafeAreaView>
       </Modal>
     </SafeAreaView>
+    </ImmersiveScope>
   );
 }
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: tokens.color.ground },
+  immersiveButton: {minWidth: 44, minHeight: 44, paddingHorizontal: 18, paddingVertical: 13, borderWidth: 1, borderColor: tokens.color.border, borderRadius: tokens.radius, alignItems: "center", justifyContent: "center"},
+  immersiveLabel: {color: tokens.color.ink, fontSize: 16, fontWeight: "600"},
   header: {
     padding: 20,
     flexDirection: "row",

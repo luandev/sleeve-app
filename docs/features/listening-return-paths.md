@@ -71,11 +71,11 @@ elapsed -------- seek -------- duration
 
 ## Immersive return
 
-Immersive hides the track list and next choice. The header, record and transport stay. The immersive action becomes `Show playlist`. Leaving immersive restores the same record and the same transport. Observed code does not record scroll offset or restored focus. Proposed return keeps the same record, scroll and focus on `Show playlist`.
+The implemented [immersive chrome wrapper](immersive-chrome.md) keeps the record, inspected card, scroll and transport mounted while hiding controls. Tap, Escape, Back or the nonvisual Exit immersive mode action returns to the invoking control; a removed opener uses the room heading. Observed synthetic browser results and native platform limits are recorded in that owning document.
 
 ## Keyboard and remote
 
-Keyboard and remote use the same named actions: Library or Browse records, Explore your albums, artist expand, album choice, track row, Previous, Play or Pause, Next, seek, Immersive or Show playlist, Settings, Close.
+Keyboard and remote use the same named actions: Library or Browse records, Explore your albums, artist expand, album choice, track row, Previous, Play or Pause, Next, seek, Immersive or Exit immersive mode, Settings, Close.
 
 Remote sequence for the first record: focus Library, open the sheet, move to an artist card, expand without playing, choose an album, land in the room, then Play or Pause on the transport. Back closes the sheet first. Hover can expand an artist card on web, but tap or pin is the equivalent action.
 
