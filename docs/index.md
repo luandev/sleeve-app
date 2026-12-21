@@ -1,5 +1,8 @@
 # Sleeve documentation
 
+- [Session app logs](features/app-logs.md) describes global error handling and the local Settings timeline.
+- [Listener regressions](features/listener-regressions.md) covers playback switching, track rows and library session state.
+
 - [Listening room redesign](features/listening-room-redesign.md) maps hardware components, responsive navigation, audio and immersive mode to v1.0.
 
 - [Delivery plan](../plan.md): album-first vision, sequencing and release gates.

@@ -1,6 +1,6 @@
 import React from "react";
 import { Pressable, Text, View, StyleSheet } from "react-native";
-import { Action, tokens } from "./design";
+import { tokens } from "./design";
 import { ui } from "./controls";
 import { clock } from "./Transport";
 
@@ -38,7 +38,7 @@ export function TrackRow({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={"Inspect " + title + discLabel}
+        accessibilityLabel={"Inspect " + title + discLabel + (selected && playing ? ", playing" : "")}
         accessibilityState={{ selected: inspected, disabled }}
         disabled={disabled}
         onPress={onInspect}
@@ -49,22 +49,33 @@ export function TrackRow({
         >
           {selected && playing ? "▶" : String(index).padStart(2, "0")}
         </Text>
-        <View style={{ flex: 1 }}>
+        <View style={s.titleColumn}>
           <Text
+            numberOfLines={2}
             style={[s.trackName, selected && { color: tokens.color.accent }]}
           >
             {title}
           </Text>
           {(disc || 1) > 1 && <Text style={ui.note}>Disc {disc}</Text>}
+          {selected && playing && (
+            <View style={s.status}>
+              <View accessible={false} style={s.lamp} />
+              <Text style={s.statusText}>Playing</Text>
+            </View>
+          )}
         </View>
-        <Text style={ui.note}>{clock(duration / 1000)}</Text>
+        <Text style={s.duration}>{clock(duration / 1000)}</Text>
       </Pressable>
-      <Action
-        label={"Play " + title + discLabel}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={"Play " + title + discLabel}
+        accessibilityState={{disabled, selected}}
         disabled={disabled}
-        selected={selected}
         onPress={onPlay}
-      />
+        style={({pressed}) => [s.play, {opacity: disabled ? 0.4 : pressed ? 0.7 : 1}]}
+      >
+        <Text style={{color: tokens.color.accent, fontSize: 16}}>▶</Text>
+      </Pressable>
     </View>
   );
 }
@@ -74,22 +85,33 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 8,
-    paddingHorizontal: 10,
-    gap: 12,
+    paddingHorizontal: 6,
+    gap: 8,
     minHeight: tokens.target,
     borderBottomWidth: 1,
     borderColor: "#344c3e",
     borderRadius: 10,
   },
+  play: {
+    width: tokens.target, height: tokens.target, alignItems: "center",
+    justifyContent: "center", borderRadius: tokens.target / 2,
+    borderWidth: 1, borderColor: tokens.color.border,
+  },
   inspect: {
     flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 8,
     minHeight: tokens.target,
   },
   activeTrack: { backgroundColor: "#2a4232", borderColor: "#869b68" },
   inspectedTrack: { borderColor: tokens.color.focus },
   trackNumber: { width: 25, color: tokens.color.muted, fontSize: 13 },
+  titleColumn: { flex: 1, minWidth: 0 },
   trackName: { color: tokens.color.ink, fontSize: 15, lineHeight: 22 },
+  duration: { color: tokens.color.muted, fontSize: 13, lineHeight: 20, fontVariant: ["tabular-nums"], flexShrink: 0 },
+  status: { flexDirection: "row", alignItems: "center", gap: 6 },
+  lamp: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#C45E35" },
+  statusText: { color: tokens.color.ink, fontSize: 13, lineHeight: 20 },
 });

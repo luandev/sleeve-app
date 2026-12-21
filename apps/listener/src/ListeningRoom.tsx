@@ -39,6 +39,7 @@ export function ListeningRoom() {
   const [sheet, setSheet] = useState("");
   const {active: immersive, enter, exit, openerRef, headingRef} = useImmersiveMode();
   const [libraryFilters, setLibraryFilters] = useState<LibraryFilters>(defaultLibraryFilters);
+  const libraryScroll = useRef(0);
   const [inspected, setInspected] = useState({ stamp: "", identity: "" });
   const catalog = useCatalog(libraryFilters.query);
   const attempted = useRef("");
@@ -99,7 +100,7 @@ export function ListeningRoom() {
           sleeve <Text style={s.brandSmall}>/ listening room</Text>
         </Text>
         </View>
-        <View style={ui.row}>
+        <View style={[ui.row, s.headerActions]}>
           <Action label={width<600?"Library":"Browse records"} onPress={() => setSheet("library")} />
           <Pressable ref={openerRef} accessibilityRole="button" accessibilityLabel="Immersive"
             style={s.immersiveButton} onPress={enter}><Text style={s.immersiveLabel}>Immersive</Text></Pressable>
@@ -258,6 +259,8 @@ export function ListeningRoom() {
             <Library
               catalog={catalog}
               filters={libraryFilters}
+              readOffset={() => libraryScroll.current}
+              onOffset={(value) => {libraryScroll.current = value;}}
               onFilters={setLibraryFilters}
               onChoose={(album) => {
                 setSheet("");
@@ -288,6 +291,7 @@ const s = StyleSheet.create({
     borderColor: "rgba(159,185,154,.2)",
   },
   brand: { color: tokens.color.ink, fontSize: 28, fontFamily: "serif" },
+  headerActions: { flexShrink: 1, minWidth: 0 },
   brandSmall: { fontSize: 16, color: tokens.color.muted },
   content: { padding: 24, paddingBottom: 40, gap: 24 },
   body: { width: "100%", maxWidth: 1800, alignSelf: "center", gap: 32 },

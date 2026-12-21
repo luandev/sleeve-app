@@ -1,0 +1,1 @@
+{"type":"fixed","summary":"Switch albums during playback, keep library position and artist expansion for the session, and keep track names readable beside compact Play controls.","diagram":"docs/features/listener-regressions.md"}

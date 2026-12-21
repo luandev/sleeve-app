@@ -44,6 +44,7 @@ export function RecordStage({
       <ImmersiveChrome><Text style={s.eyebrow}>NOW SPINNING · THE RECORD</Text></ImmersiveChrome>
       {cover ? (
         <BudgetedImage
+          key={cover}
           uri={cover}
           consumer="sleeve"
           essential
@@ -51,7 +52,9 @@ export function RecordStage({
           style={s.cover}
         />
       ) : (
-        <View accessibilityLabel="Cover unavailable" style={[s.cover, {backgroundColor: tokens.color.panel}]} />
+        <View style={[s.cover, s.coverPlaceholder]} accessibilityLabel="Cover unavailable">
+          <Text style={ui.note}>Cover unavailable</Text>
+        </View>
       )}
       <ImmersiveChrome style={s.chrome}>
       <Text style={s.title}>{album.title}</Text>
@@ -89,6 +92,7 @@ const s = StyleSheet.create({
   record: { alignItems: "center", gap: 16, paddingVertical: 20 },
   eyebrow: { fontSize: 11, letterSpacing: 2, color: tokens.color.muted },
   cover: { width: "100%", maxWidth: 420, aspectRatio: 1, borderRadius: 8 },
+  coverPlaceholder: { alignItems: "center", justifyContent: "center", backgroundColor: tokens.color.panel, borderWidth: 1, borderColor: tokens.color.border },
   title: {
     fontSize: 36,
     lineHeight: 43,

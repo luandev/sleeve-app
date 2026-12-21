@@ -1,3 +1,4 @@
+import { appLog } from "./appLog";
 export type Album = {
   id: string;
   title: string;
@@ -33,6 +34,9 @@ export function endpoint(path: string) {
   return baseURL + path;
 }
 export async function api<T>(path: string, options?: { signal?: AbortSignal }): Promise<T> {
+  const started = Date.now();
+  const route = path.split("?")[0].endsWith("/tracks") ? "tracks" : path.split(/[/?]/)[2];
+  let status: number | undefined;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   const onAbort = () => controller.abort();
@@ -42,11 +46,18 @@ export async function api<T>(path: string, options?: { signal?: AbortSignal }): 
   }
   try {
     const response = await fetch(endpoint(path), { signal: controller.signal });
+    status = response.status;
     if (!response.ok)
       throw new Error(
         `Library request failed (${response.status}). Check the Sleeve server connection.`,
       );
-    return response.json();
+    return await response.json();
+  } catch (error) {
+    if (!options?.signal?.aborted) {
+      appLog.record(controller.signal.aborted ? "timeout" : error instanceof SyntaxError ? "decode" : "request",
+        {error, route, status, elapsed: Date.now() - started});
+    }
+    throw error;
   } finally {
     clearTimeout(timeout);
     options?.signal?.removeEventListener("abort", onAbort);

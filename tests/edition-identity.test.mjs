@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 
 const root = resolve(import.meta.dirname, '..');
 const publicPath = resolve(root, 'public/edition-identity.js');
@@ -14,7 +15,7 @@ const skipListener = !existsSync(modulePath) && reducedTree && 'Listener edition
 const skipDoc = !existsSync(docPath) && reducedTree && 'Edition identity documentation is checked on a full checkout';
 
 async function loadIdentity(path = publicPath) {
-  return import(path);
+  return import(pathToFileURL(path).href);
 }
 
 function loadJson(path) {
