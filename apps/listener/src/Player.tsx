@@ -1,3 +1,4 @@
+import { appLog } from "./appLog";
 import React, {
   createContext,
   useContext,
@@ -16,7 +17,7 @@ type Entry = { album: Album; track: Track };
 function useSession() {
   const preferences = usePreferences();
   const { setData } = preferences;
-  const { playlist, status, crossfadeSupported, setVolume, recovery } = useTransport(
+  const { playlist, status, crossfadeSupported, replacePlaying, setVolume, recovery } = useTransport(
     preferences.data.options.crossfade,
   );
   const [recoveryState, setRecoveryState] = useState(() => recovery.snapshot());
@@ -24,17 +25,19 @@ function useSession() {
   useEffect(() => {
     setVolume(preferences.data.options.volume);
   }, [setVolume, preferences.data.options.volume]);
+  useEffect(() => {
+    const state = recoveryState.state;
+    if (state === "playing" || state === "paused" || state === "failed" ||
+        state === "buffering" || state === "interrupted") appLog.record(state);
+  }, [recoveryState.state]);
   const [entries, setEntriesState] = useState<Entry[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const queue = useRef(createQueueSession());
   const entriesRef = useRef<Entry[]>([]);
-  const setEntries = (next: Entry[] | ((previous: Entry[]) => Entry[])) => {
-    setEntriesState((previous) => {
-      const value = typeof next === "function" ? next(previous) : next;
-      entriesRef.current = value;
-      return value;
-    });
+  const setEntries = (next: Entry[]) => {
+    entriesRef.current = next;
+    setEntriesState(next);
   };
   const mode = useRef<Promise<void> | null>(null);
   useEffect(() => {
@@ -43,7 +46,10 @@ function useSession() {
       shouldPlayInBackground: true,
       interruptionMode: "doNotMix",
     });
-    mode.current.catch((e) => setError(String(e)));
+    mode.current.catch((e) => {
+      appLog.record("mode", {error: e});
+      setError(String(e));
+    });
   }, []);
   const current = entries[status.currentIndex];
   useEffect(() => {
@@ -60,8 +66,10 @@ function useSession() {
       typeof window.addEventListener !== "function"
     )
       return;
-    const error = (event: Event) =>
+    const error = (event: Event) => {
+      appLog.record("audio");
       setError((event as CustomEvent<string>).detail);
+    };
     window.addEventListener("sleeve:audio-error", error);
     return () => window.removeEventListener("sleeve:audio-error", error);
   }, []);
@@ -77,6 +85,7 @@ function useSession() {
   async function load(album: Album, append = false, replaceSuccessor = false) {
     const session = queue.current;
     const request = append ? session.append(album.id) : session.select(album.id);
+    appLog.record(append ? "queue" : "load");
     setBusy(true);
     setError("");
     try {
@@ -97,26 +106,28 @@ function useSession() {
           retained = retained.slice(0, boundary);
         }
       }
-      const blendNow =
-        !append &&
-        crossfadeSupported &&
-        playlist.playing &&
-        preferences.data.options.crossfade > 0;
-      if (!append && !blendNow) {
-        playlist.pause();
-        playlist.clear();
-      }
+      const uris = tracks.map(track => endpoint("/api/stream/" + track.id));
+      const blendNow = !append && replacePlaying && playlist.playing &&
+        preferences.data.options.crossfade > 0 && session.snapshot().playIntent;
+      const bounded = append
+        ? boundEntries([...retained, ...next], playlist.currentIndex)
+        : next;
       if (!append) recovery.select();
-      const start = playlist.trackCount;
-      for (const track of tracks)
-        playlist.add({ uri: endpoint("/api/stream/" + track.id) });
-      const combined = append || blendNow ? [...retained, ...next] : next;
-      const bounded = boundEntries(
-        combined,
-        append ? playlist.currentIndex : 0,
-      );
-      while (playlist.trackCount > bounded.length)
-        playlist.remove(playlist.trackCount - 1);
+      if (blendNow && replacePlaying) {
+        replacePlaying(uris);
+      } else {
+        if (!append) {
+          playlist.pause();
+          playlist.clear();
+        } else {
+          // Keep playlist indices aligned when the previous album ages out.
+          const expired = retained.indexOf(bounded[0]);
+          for (let i = 0; i < expired; i++) playlist.remove(0);
+        }
+        for (const uri of uris) playlist.add({uri});
+        while (playlist.trackCount > bounded.length)
+          playlist.remove(playlist.trackCount - 1);
+      }
       if (!session.commit(request, bounded)) {
         playlist.pause();
         playlist.clear();
@@ -125,18 +136,19 @@ function useSession() {
       }
       setEntries(bounded);
       if (!append) {
-        if (blendNow) playlist.skipTo(start);
         playlist.setActiveForLockScreen(true, {
           title: tracks[0].title,
           artist: album.artist,
           albumTitle: album.title,
           artworkUrl: artwork(album),
         });
-        if (session.snapshot().playIntent) playlist.play();
+        if (!blendNow && session.snapshot().playIntent) playlist.play();
       }
     } catch (e) {
-      if (session.accept(request))
+      if (session.accept(request)) {
+        appLog.record("loadFailed", {error: e});
         setError(e instanceof Error ? e.message : String(e));
+      }
     } finally {
       if (request === session.generation) setBusy(false);
     }
@@ -162,10 +174,11 @@ function useSession() {
   const select = (index: number) => {
     if (index < 0 || index >= entriesRef.current.length) return;
     if (queue.current.snapshot().state === "stopped") return;
+    appLog.record("select");
     queue.current.play();
     recovery.skip();
     playlist.skipTo(index);
-    playlist.play();
+    if (!playlist.playing) playlist.play();
   };
   const cancelSuccessor = () => {
     const session = queue.current;
@@ -199,14 +212,17 @@ function useSession() {
     playlist.play();
   };
   const next = () => {
+    appLog.record("next");
     recovery.skip();
     playlist.next();
   };
   const previous = () => {
+    appLog.record("previous");
     recovery.skip();
     playlist.previous();
   };
   const stop = () => {
+    appLog.record("stop");
     queue.current.stop();
     recovery.stop();
     playlist.pause();

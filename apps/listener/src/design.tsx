@@ -112,5 +112,8 @@ const styles = StyleSheet.create({
   focused: {
     borderColor: tokens.color.focus,
     borderWidth: 2,
+    // Keep the hit area stationary when focus moves between wrapped controls.
+    paddingHorizontal: 17,
+    paddingVertical: 12,
   },
 });

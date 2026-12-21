@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {createEditionCorrection} from '../context/edition-correction.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -138,7 +139,7 @@ test('listener overlay matches the context module', {skip: skipSources}, () => {
 });
 
 test('browser overlay exposes the same local correction contract', {skip: skipBrowser}, async () => {
-  const browser = await import(browserPath);
+  const browser = await import(pathToFileURL(browserPath).href);
   const fixture = loadFixture();
   const store = browser.createEditionCorrection();
   store.bind({

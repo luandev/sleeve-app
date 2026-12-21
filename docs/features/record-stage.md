@@ -1,5 +1,7 @@
 # RecordStage and TrackRow
 
+> **Navigation update.** The [listening room redesign](listening-room-redesign.md) and [#75](https://github.com/luandev/sleeve-app/issues/75) supersede earlier card rotation and carousel placement below. Retain the data, accessibility and stale-response cases. Album art browses records, information uses a manual stack and liner notes page horizontally.
+
 Extraction record for [#82](https://github.com/luandev/sleeve-app/issues/82). The [#40](https://github.com/luandev/sleeve-app/issues/40) inventory and [#62](https://github.com/luandev/sleeve-app/issues/62) prototype define the states. The root player still owns playback. Carousel navigation stays with [#75](https://github.com/luandev/sleeve-app/issues/75). Reuse stays with [#14](https://github.com/luandev/sleeve-app/issues/14).
 
 RecordStage shows the current record. TrackRow inspects one queue identity. Inspecting a row does not play it. Explicit Play dispatches that queue identity once. A stale row callback after a queue change is rejected. Duplicate media owners are rejected.
