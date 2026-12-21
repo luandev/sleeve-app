@@ -51,7 +51,9 @@ export function RecordStage({
           style={s.cover}
         />
       ) : (
-        <Text style={ui.note}>Cover unavailable</Text>
+        <View style={[s.cover, s.coverPlaceholder]} accessibilityLabel="Cover unavailable">
+          <Text style={ui.note}>Cover unavailable</Text>
+        </View>
       )}
       <Text style={s.title}>{album.title}</Text>
       <Text style={s.artist}>{album.artist}</Text>
@@ -86,6 +88,7 @@ const s = StyleSheet.create({
   record: { alignItems: "center", gap: 16, paddingVertical: 20 },
   eyebrow: { fontSize: 11, letterSpacing: 2, color: tokens.color.muted },
   cover: { width: "100%", maxWidth: 420, aspectRatio: 1, borderRadius: 8 },
+  coverPlaceholder: { alignItems: "center", justifyContent: "center", backgroundColor: tokens.color.panel, borderWidth: 1, borderColor: tokens.color.border },
   title: {
     fontSize: 36,
     lineHeight: 43,

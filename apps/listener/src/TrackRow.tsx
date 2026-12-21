@@ -38,7 +38,7 @@ export function TrackRow({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={"Inspect " + title + discLabel}
+        accessibilityLabel={"Inspect " + title + discLabel + (selected && playing ? ", playing" : "")}
         accessibilityState={{ selected: inspected, disabled }}
         disabled={disabled}
         onPress={onInspect}
@@ -49,7 +49,7 @@ export function TrackRow({
         >
           {selected && playing ? "▶" : String(index).padStart(2, "0")}
         </Text>
-        <View style={{ flex: 1, minWidth: 0 }}>
+        <View style={s.titleColumn}>
           <Text
             numberOfLines={2}
             style={[s.trackName, selected && { color: tokens.color.accent }]}
@@ -57,8 +57,14 @@ export function TrackRow({
             {title}
           </Text>
           {(disc || 1) > 1 && <Text style={ui.note}>Disc {disc}</Text>}
+          {selected && playing && (
+            <View style={s.status}>
+              <View accessible={false} style={s.lamp} />
+              <Text style={s.statusText}>Playing</Text>
+            </View>
+          )}
         </View>
-        <Text style={ui.note}>{clock(duration / 1000)}</Text>
+        <Text style={s.duration}>{clock(duration / 1000)}</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -93,6 +99,7 @@ const s = StyleSheet.create({
   },
   inspect: {
     flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -101,5 +108,10 @@ const s = StyleSheet.create({
   activeTrack: { backgroundColor: "#2a4232", borderColor: "#869b68" },
   inspectedTrack: { borderColor: tokens.color.focus },
   trackNumber: { width: 25, color: tokens.color.muted, fontSize: 13 },
+  titleColumn: { flex: 1, minWidth: 0 },
   trackName: { color: tokens.color.ink, fontSize: 15, lineHeight: 22 },
+  duration: { color: tokens.color.muted, fontSize: 13, lineHeight: 20, fontVariant: ["tabular-nums"], flexShrink: 0 },
+  status: { flexDirection: "row", alignItems: "center", gap: 6 },
+  lamp: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#C45E35" },
+  statusText: { color: tokens.color.ink, fontSize: 13, lineHeight: 20 },
 });
