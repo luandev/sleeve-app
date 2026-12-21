@@ -1,0 +1,5 @@
+{
+  "type": "changed",
+  "summary": "Keep track rows readable and wrap narrow-screen navigation and transport controls.",
+  "diagram": "docs/features/record-stage.md"
+}

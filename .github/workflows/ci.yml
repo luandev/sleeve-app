@@ -49,6 +49,21 @@ jobs:
           node e2e/run.mjs browse playback settings context reference
           node e2e/listener-review.mjs
           node e2e/app-logs.mjs
+      - name: Verify track rows and capture synthetic layouts
+        if: matrix.node == 24
+        env:
+          SLEEVE_TEST_BROWSER: /usr/bin/google-chrome
+          TRACK_ROW_EVIDENCE: ${{ runner.temp }}/sleeve-track-row
+        run: node e2e/track-row.mjs
+      - name: Upload track row evidence
+        if: always() && !cancelled() && matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sleeve-track-row-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ runner.temp }}/sleeve-track-row/*.png
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
       - name: Reviewed visual regression
         if: matrix.node == 24
         timeout-minutes: 8
