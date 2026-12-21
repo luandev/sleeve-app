@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Measure frame pacing, media stalls, queue depth and memory across repeated synthetic browser sessions.",
+  "diagram": "docs/features/performance-soak.md"
+}

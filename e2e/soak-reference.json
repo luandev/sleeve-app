@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "sourceRevision": "154a3f3b001cc0259909aafe3950491473e315ce",
+  "artifactDigest": "sha256:80a88f50c77dfbd24a3090ee1200a1a3eecd6863902acb8e5c7fa3c2c67ca1d2",
+  "surface": "reference",
+  "environment": {
+    "browser": "159.0.8154.112",
+    "platform": "win32",
+    "arch": "x64",
+    "mode": "headless-chromium-software",
+    "physical": false,
+    "thermal": null,
+    "energy": null,
+    "audibleFailures": null
+  },
+  "columns": [
+    "elapsedMs",
+    "mediaMs",
+    "plays",
+    "handoffs",
+    "queueTracks",
+    "covers",
+    "cacheBytes",
+    "jsHeapBytes",
+    "workers"
+  ],
+  "profiles": [
+    {
+      "viewport": "desktop",
+      "network": "healthy",
+      "effects": "off",
+      "duration": "baseline",
+      "disruptions": [],
+      "warnings": [],
+      "elapsedMs": 60005,
+      "p95FrameMs": 16.7,
+      "missedPct": 0.139,
+      "peakCacheBytes": 2106368,
+      "peakQueueTracks": 3,
+      "peakHeapBytes": 7270568,
+      "heapDeltaBytes": 1133880,
+      "handoffs": 1,
+      "switches": 1,
+      "stalls": 0,
+      "stable": "pending-physical-and-audible",
+      "frames": 3594,
+      "missed": 5,
+      "startupMs": 136,
+      "switchP95Ms": 229,
+      "contextRequests": 0,
+      "peakWorkers": 0,
+      "stalledMs": 0,
+      "zeroMsWaits": 1,
+      "terminalWait": null,
+      "growth": {
+        "heap": null,
+        "cache": null
+      },
+      "samples": [
+        [3,30,0,0,3,5,2089984,4123840,0],
+        [15012,14956,0,0,3,5,2089984,5593300,0],
+        [30005,29945,0,0,3,5,2089984,5224116,0],
+        [45286,2,2,1,3,6,2106368,4471540,0],
+        [60003,14681,2,1,3,6,2106368,5257720,0]
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "network": "healthy",
+      "effects": "visuals",
+      "duration": "baseline",
+      "disruptions": [],
+      "warnings": [
+        "frame-budget"
+      ],
+      "elapsedMs": 60019,
+      "p95FrameMs": 83.3,
+      "missedPct": 60.733,
+      "peakCacheBytes": 2106368,
+      "peakQueueTracks": 3,
+      "peakHeapBytes": 6629340,
+      "heapDeltaBytes": 31992,
+      "handoffs": 1,
+      "switches": 1,
+      "stalls": 0,
+      "stable": "pending-physical-and-audible",
+      "frames": 1414,
+      "missed": 2187,
+      "startupMs": 764,
+      "switchP95Ms": 602,
+      "contextRequests": 0,
+      "peakWorkers": 0,
+      "stalledMs": 0,
+      "zeroMsWaits": 1,
+      "terminalWait": null,
+      "growth": {
+        "heap": null,
+        "cache": null
+      },
+      "samples": [
+        [53,90,0,0,3,5,2089984,5487044,0],
+        [15051,14891,0,0,3,5,2089984,5167008,0],
+        [30016,29852,0,0,3,5,2089984,5765956,0],
+        [45825,30,2,1,3,6,2106368,5544712,0],
+        [60016,14187,2,1,3,6,2106368,5519036,0]
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "network": "healthy",
+      "effects": "enrichment",
+      "duration": "baseline",
+      "disruptions": [],
+      "warnings": [
+        "frame-budget"
+      ],
+      "elapsedMs": 60011,
+      "p95FrameMs": 16.8,
+      "missedPct": 0.194,
+      "peakCacheBytes": 2106368,
+      "peakQueueTracks": 3,
+      "peakHeapBytes": 7031804,
+      "heapDeltaBytes": 1359012,
+      "handoffs": 1,
+      "switches": 1,
+      "stalls": 0,
+      "stable": "pending-physical-and-audible",
+      "frames": 3594,
+      "missed": 7,
+      "startupMs": 144,
+      "switchP95Ms": 256,
+      "contextRequests": 4,
+      "peakWorkers": 0,
+      "stalledMs": 0,
+      "zeroMsWaits": 1,
+      "terminalWait": null,
+      "growth": {
+        "heap": null,
+        "cache": null
+      },
+      "samples": [
+        [8,30,0,0,3,5,2089984,4115996,0],
+        [15003,14926,0,0,3,5,2089984,5560788,0],
+        [30010,29933,0,0,3,5,2089984,5428428,0],
+        [45308,1,2,1,3,6,2106368,5202600,0],
+        [60009,14689,2,1,3,6,2106368,5475008,0]
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "network": "healthy",
+      "effects": "both",
+      "duration": "baseline",
+      "disruptions": [],
+      "warnings": [
+        "frame-budget"
+      ],
+      "elapsedMs": 60125,
+      "p95FrameMs": 66.7,
+      "missedPct": 55.966,
+      "peakCacheBytes": 2106368,
+      "peakQueueTracks": 3,
+      "peakHeapBytes": 6632348,
+      "heapDeltaBytes": -1019176,
+      "handoffs": 1,
+      "switches": 1,
+      "stalls": 0,
+      "stable": "pending-physical-and-audible",
+      "frames": 1587,
+      "missed": 2017,
+      "startupMs": 664,
+      "switchP95Ms": 687,
+      "contextRequests": 4,
+      "peakWorkers": 0,
+      "stalledMs": 0,
+      "zeroMsWaits": 1,
+      "terminalWait": null,
+      "growth": {
+        "heap": null,
+        "cache": null
+      },
+      "samples": [
+        [54,202,0,0,3,5,2089984,5634544,0],
+        [15060,15209,0,0,3,5,2089984,6515452,0],
+        [30012,0,1,1,3,5,2089984,6058736,0],
+        [46048,31,2,1,3,6,2106368,5372188,0],
+        [60013,14000,2,1,3,6,2106368,4615368,0]
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "network": "healthy",
+      "effects": "off",
+      "duration": "warm",
+      "disruptions": [],
+      "warnings": [
+        "frame-budget"
+      ],
+      "elapsedMs": 600014,
+      "p95FrameMs": 16.8,
+      "missedPct": 1.047,
+      "peakCacheBytes": 2139136,
+      "peakQueueTracks": 3,
+      "peakHeapBytes": 10600736,
+      "heapDeltaBytes": 1869204,
+      "handoffs": 13,
+      "switches": 13,
+      "stalls": 0,
+      "stable": "pending-physical-and-audible",
+      "frames": 35625,
+      "missed": 377,
+      "startupMs": 120,
+      "switchP95Ms": 350,
+      "contextRequests": 0,
+      "peakWorkers": 0,
+      "stalledMs": 0,
+      "zeroMsWaits": 13,
+      "terminalWait": null,
+      "growth": {
+        "heap": true,
+        "cache": false
+      },
+      "samples": [
+        [5,30,0,0,3,5,2089984,4092752,0],
+        [60010,14556,2,1,3,6,2106368,7039676,0],
+        [120015,29603,4,2,3,7,2122752,4229716,0],
+        [180336,4,8,4,3,8,2139136,4423220,0],
+        [240005,14659,10,5,3,8,2139136,4638368,0],
+        [300015,29655,12,6,3,8,2139136,5691040,0],
+        [360322,3,16,8,3,8,2139136,7472632,0],
+        [420018,14672,18,9,3,8,2139136,4923004,0],
+        [480004,29666,20,10,3,8,2139136,5374600,0],
+        [540276,3,24,12,3,8,2139136,9333196,0],
+        [600013,14687,26,13,3,8,2139136,5961956,0]
+      ]
+    }
+  ]
+}
