@@ -75,3 +75,8 @@ test('create once, patch only bot comments and retire stale links',async()=>{
   assert.equal(update.path,'issues/comments/9');
   assert.doesNotMatch(update.body,/artifacts/);
 });
+
+test('immersive changes and explicit preview select both compact and wide checks',()=>{
+ assert.deepEqual(select(['apps/listener/src/ImmersiveMode.tsx']).chosen,['immersive','immersive-wide']);
+ assert.deepEqual(select([],'Sleeve preview: immersive, immersive-wide').chosen,['immersive','immersive-wide']);
+});

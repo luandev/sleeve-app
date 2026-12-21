@@ -57,7 +57,8 @@ test('production listening sources stay the inventory inputs', {skip: skipSource
   const transport = readFileSync(transportPath, 'utf8');
   assert.match(stage, /Explore your albums/);
   assert.match(room, /RecordStage/);
-  assert.match(room, /Show playlist/);
+  assert.match(room, /ImmersiveExit/);
+  assert.match(readFileSync(resolve(root, "apps/listener/src/ImmersiveMode.tsx"), "utf8"), /Exit immersive mode/);
   assert.match(room, /width<600\?"Library":"Browse records"/);
   assert.match(room, /width >= 650/);
   assert.match(room, /width >= 1000/);
