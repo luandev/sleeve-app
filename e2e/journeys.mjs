@@ -44,10 +44,21 @@ async function credits(p,pace){
 }
 
 async function suggestions(p){
+  // Release the automatic successor so the three other artists stay eligible.
+  await p.getByText(/^After this record:/).first().waitFor();
+  await button(p,'Settings').click();
+  await p.getByLabel('Keep listening into another album').press('Space');
+  await button(p,'Close').click();
+  await text(p,'Your next record will appear here.').waitFor();
   await p.waitForFunction(()=>window.activeMedia && window.activeMedia.currentTime<10);
+  assert.equal(await p.getByRole('button',{name:'Play now',exact:true}).count(),0);
+
   await text(p,'Three connections open ten seconds into each track. Your album keeps its order.').waitFor();
   await p.waitForFunction(()=>window.activeMedia.currentTime>=10);
   await text(p,'Wild Atlas').waitFor();
+  for(const artist of ['Tidal Lab','Coral Form','Cloud Loom'])await text(p,artist).waitFor();
+  assert.equal(await p.getByRole('button',{name:'Play now',exact:true}).count(),3);
+
 }
 
 async function recoverMissing(p,stream){
@@ -100,6 +111,14 @@ async function settings(p,pace){
   assert.notEqual(await intensity.inputValue(),approved);
   await button(p,'Reset active mapping').click();
   assert.equal(await intensity.inputValue(),approved);
+  await button(p,'Palette').click();
+  const balance=p.getByLabel('Lead pigment emphasis');
+  const initial=await balance.inputValue();
+  await balance.press(Number(initial)>0.5?'Home':'End');
+  await balance.dispatchEvent('pointerup');
+  assert.notEqual(await balance.inputValue(),initial);
+  await button(p,'Restore this track identity').click();
+  assert.equal(await balance.inputValue(),initial);
   await pause(pace,700);
   await button(p,'Close').click();
   await playing(p);
@@ -147,6 +166,20 @@ async function reference(p,pace){
   await playing(p);
 }
 
+async function response(p) {
+  // Observe the real capture path and renderer acknowledgement, never inject fake features.
+  await p.waitForFunction(()=>document.querySelector('iframe[title="Fluid atmosphere"]')
+    ?.contentWindow?.receivedSignal && window.fluidResponded);
+  await button(p,'Next ›').click();
+  await p.waitForFunction(()=>[...window.playedMedia].filter(m=>
+    !m.paused && m.volume>0 && m.currentTime>0).length===2);
+  // The outgoing element also receives play(), so inspect every observed player.
+  await p.waitForFunction(()=>{
+    const active=[...window.playedMedia].filter(m=>!m.paused);
+    return active.length===1 && active[0].currentSrc.endsWith('/201') && active[0].volume>0;
+  });
+}
+
 export async function journey(p,origin,name,{pace=true}={}){
   faults.missing.clear();
   faults.timeout.clear();
@@ -156,6 +189,13 @@ export async function journey(p,origin,name,{pace=true}={}){
     window.playedMedia=new Set();
     const play=HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play=function(){window.playedMedia.add(this);window.activeMedia=this;return play.call(this)};
+  });
+  if(name==='response')await p.addInitScript(()=>{
+    window.addEventListener('message',event=>{
+      if(event.source===parent && event.data?.type==='sleeve:features' && event.data.frame?.signals?.rms>0)
+        window.receivedSignal=true;
+    });
+    window.addEventListener('sleeve:rhythm',()=>{window.fluidResponded=true});
   });
   await p.goto(origin,{waitUntil:'domcontentloaded'});
   await pause(pace,700);
@@ -167,7 +207,8 @@ export async function journey(p,origin,name,{pace=true}={}){
     });
   }
   await browse(p,pace);
-  if(name.startsWith('immersive'))await immersive(p,{pace});
+  if(name==='response')await response(p);
+  else if(name.startsWith('immersive'))await immersive(p,{pace});
   else if(name==='playback')await playback(p,pace);
   else if(name==='settings')await settings(p,pace);
   else {
