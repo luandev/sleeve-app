@@ -1,1 +1,1 @@
-{"type":"added","summary":"Record a proposed native audio decision that retains the Expo Audio playlist until physical iOS and Android evidence exists.","diagram":"docs/features/native-audio-architecture.md"}
+{"type":"added","summary":"Compare synthetic stereo streams with cached overlap, EQ and bypass on the existing Expo playlist in an opt-in native development probe.","diagram":"docs/features/native-audio-architecture.md"}

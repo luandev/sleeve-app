@@ -1,5 +1,5 @@
 {
-  "adrVersion": "0.1.0",
+  "adrVersion": "0.2.0",
   "status": "proposed",
   "retainedOwner": "expo-audio-playlist",
   "selectedPackage": {
@@ -56,14 +56,14 @@
     },
     {
       "name": "cached-feature-timeline",
-      "status": "unprototyped",
-      "installed": false,
-      "backgroundControl": "unmeasured",
-      "overlap": "unmeasured",
-      "analysis": "unmeasured",
-      "headroom": "unmeasured",
-      "measuredCost": "unmeasured",
-      "fallback": "retain the Expo Audio playlist until a source-derived timeline exists"
+      "status": "development-probe",
+      "installed": true,
+      "backgroundControl": "expo-playlist-unmeasured",
+      "overlap": "offline-equal-power",
+      "analysis": "source-stereo-rms",
+      "headroom": "compensated-shelf",
+      "measuredCost": "physical-unmeasured",
+      "fallback": "stream the original stereo album without analysis"
     }
   ],
   "platforms": [
@@ -94,10 +94,10 @@
       "expected": {"decision": "hold", "owner": "expo-audio-playlist", "reason": "native-dsp-unprototyped"}
     },
     {
-      "name": "cached-timeline-unprototyped",
-      "reason": "A cached feature timeline is not in the tree and has no physical prototype.",
-      "input": {"engine": "cached-feature-timeline", "prototype": "missing", "physical": "missing"},
-      "expected": {"decision": "hold", "owner": "expo-audio-playlist", "reason": "cached-timeline-unprototyped"}
+      "name": "cached-timeline-unmeasured",
+      "reason": "The cached source analysis has no physical output measurement.",
+      "input": {"engine": "cached-feature-timeline", "prototype": "offline", "physical": "missing"},
+      "expected": {"decision": "hold", "owner": "expo-audio-playlist", "reason": "cached-timeline-unmeasured"}
     },
     {
       "name": "android-export-not-physical-proof",

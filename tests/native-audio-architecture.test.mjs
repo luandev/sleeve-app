@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { writeToneWav } from '../scripts/native-audio-probe.mjs';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -11,7 +12,7 @@ const requiredEngines = ['expo-audio-playlist', 'native-media-dsp', 'cached-feat
 const requiredCases = [
   'same-album-expo-playlist-unmeasured',
   'native-dsp-unprototyped',
-  'cached-timeline-unprototyped',
+  'cached-timeline-unmeasured',
   'android-export-not-physical-proof',
   'ios-experiment-distribution-deferred',
   'ambient-only-renderer-rejected',
@@ -100,7 +101,7 @@ function evaluate(entry) {
     return {decision: 'hold', owner: 'expo-audio-playlist', reason: 'native-dsp-unprototyped'};
   }
   if (input.engine === 'cached-feature-timeline' && input.prototype !== 'physical') {
-    return {decision: 'hold', owner: 'expo-audio-playlist', reason: 'cached-timeline-unprototyped'};
+    return {decision: 'hold', owner: 'expo-audio-playlist', reason: 'cached-timeline-unmeasured'};
   }
   if (input.physical !== 'pass') {
     return {decision: 'hold', owner: 'expo-audio-playlist', reason: 'physical-evidence-missing'};
@@ -130,34 +131,6 @@ function assertCase(entry) {
   assert.deepEqual(evaluate(entry), entry.expected, entry.name);
 }
 
-function writeToneWav({frequencyHz, durationMs, sampleRateHz, channels}) {
-  const frames = Math.round(sampleRateHz * durationMs / 1000);
-  const dataBytes = frames * channels * 2;
-  const buffer = Buffer.alloc(44 + dataBytes);
-  buffer.write('RIFF', 0);
-  buffer.writeUInt32LE(36 + dataBytes, 4);
-  buffer.write('WAVE', 8);
-  buffer.write('fmt ', 12);
-  buffer.writeUInt32LE(16, 16);
-  buffer.writeUInt16LE(1, 20);
-  buffer.writeUInt16LE(channels, 22);
-  buffer.writeUInt32LE(sampleRateHz, 24);
-  buffer.writeUInt32LE(sampleRateHz * channels * 2, 28);
-  buffer.writeUInt16LE(channels * 2, 32);
-  buffer.writeUInt16LE(16, 34);
-  buffer.write('data', 36);
-  buffer.writeUInt32LE(dataBytes, 40);
-  let peak = [0, 0];
-  for (let frame = 0; frame < frames; frame++) {
-    const sample = Math.round(Math.sin(2 * Math.PI * frequencyHz * frame / sampleRateHz) * 16000);
-    for (let channel = 0; channel < channels; channel++) {
-      buffer.writeInt16LE(sample, 44 + (frame * channels + channel) * 2);
-      peak[channel] = Math.max(peak[channel], Math.abs(sample));
-    }
-  }
-  return {buffer, frames, peak, channels: buffer.readUInt16LE(22), sampleRateHz: buffer.readUInt32LE(24)};
-}
-
 test('native audio fixture retains the playlist owner and names every candidate', {skip: reducedTree && !existsSync(fixturePath) && 'Native audio fixture omitted from the reduced verify tree'}, () => {
   const fixture = validateFixture(loadFixture());
   assert.deepEqual(fixture.engines.map(entry => entry.name), requiredEngines);
@@ -170,14 +143,13 @@ test('native audio fixture retains the playlist owner and names every candidate'
 
 test('generated album stays stereo and missing physical evidence holds selection', {skip: reducedTree && !existsSync(fixturePath) && 'Native audio fixture omitted from the reduced verify tree'}, () => {
   const fixture = validateFixture(loadFixture());
-  for (const track of fixture.album.tracks) {
+  for (const [index, track] of fixture.album.tracks.entries()) {
     assert.equal(track.channels, 2, track.id);
     assert.equal(track.sampleRateHz, 48000, track.id);
-    const wav = writeToneWav(track);
-    assert.equal(wav.channels, 2, track.id);
-    assert.equal(wav.sampleRateHz, 48000, track.id);
-    assert.equal(wav.frames, 96000, track.id);
-    assert.ok(wav.peak[0] > 0 && wav.peak[1] > 0, track.id);
+    const wav = writeToneWav(track, index);
+    assert.equal(wav.readUInt16LE(22), 2);
+    assert.equal(wav.readUInt32LE(24), 48000);
+    assert.equal(wav.length, 44 + 96000 * 4);
   }
   const byName = Object.fromEntries(fixture.cases.map(entry => [entry.name, entry]));
   assert.equal(byName['physical-missing-blocks-selection'].expected.decision, 'hold');
@@ -225,4 +197,22 @@ test('current native owner keeps playlist sequencing and refuses microphone capt
   assert.match(app, /"microphonePermission": false/);
   assert.match(app, /"enableBackgroundPlayback": true/);
   assert.doesNotMatch(atmosphere, /Audio|getUserMedia|microphone/i);
+});
+
+test('development probe stays off web, keeps preferences isolated and uses the root transport', {
+  skip: reducedTree && !existsSync(resolve(root, 'apps/listener/src/AudioProbe.tsx')) && 'Listener sources omitted from the reduced verify tree'
+}, () => {
+  const source = name => readFileSync(resolve(root, 'apps/listener/src', name), 'utf8');
+  const mode = source('audioProbeEnabled.ts');
+  const prefs = source('Preferences.tsx');
+  const probe = source('AudioProbe.tsx');
+  assert.match(mode, /__DEV__ && \(Platform.OS === "android" \|\| Platform.OS === "ios"\)/);
+  assert.match(mode, /!!probe && probe === process.env.EXPO_PUBLIC_API_URL/);
+  assert.match(prefs, /if \(audioProbeEnabled\) return;\s*AsyncStorage.getItem/);
+  assert.match(prefs, /if \(audioProbeEnabled \|\| !ready\) return;[^{}]*\{\s*void AsyncStorage.setItem/);
+  assert.doesNotMatch(source('app/index.tsx'), /AudioProbe/);
+  assert.match(source('app/index.native.tsx'), /__DEV__ && audioProbeEnabled/);
+  assert.match(probe, /usePlayer\(\)/);
+  assert.doesNotMatch(probe, /expo-audio|AudioContext|getUserMedia|WebView/);
+  assert.match(source('useTransport.ts'), /loop: audioProbeEnabled \? "all" : "none"/);
 });
