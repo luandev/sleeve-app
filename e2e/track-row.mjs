@@ -35,7 +35,11 @@ try {
       const action = await play.boundingBox();
       assert.ok(geometry.title && geometry.title.width >= 65 && geometry.title.height <= 50, JSON.stringify(geometry));
       assert.ok(action && action.width >= 44 && action.height >= 44 && action.x + action.width <= width, JSON.stringify(action));
-      assert.ok(geometry.row.left >= 0 && geometry.row.right <= width, JSON.stringify(geometry));
+      assert.ok(geometry.row.left >= 0 && geometry.row.right <= width && geometry.scroll <= width, JSON.stringify(geometry));
+      for (const name of [width < 600 ? 'Library' : 'Browse records', 'Immersive', 'Settings', '‹ Previous', 'Ⅱ Pause', 'Stop', 'Next ›']) {
+        const box = await page.getByRole('button', {name, exact: true}).boundingBox();
+        assert.ok(box && box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x + box.width <= width, `${name}: ${JSON.stringify(box)}`);
+      }
       assert.equal(await inspect.getByText('0:30', {exact: true}).count(), 1);
       assert.equal(await inspect.getByText('Playing', {exact: true}).count(), 1);
       assert.equal(await page.getByText('Cover unavailable', {exact: true}).count(), 1);

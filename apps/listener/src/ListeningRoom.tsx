@@ -95,7 +95,7 @@ export function ListeningRoom() {
         <Text style={s.brand}>
           sleeve <Text style={s.brandSmall}>/ listening room</Text>
         </Text>
-        <View style={ui.row}>
+        <View style={[ui.row, s.headerActions]}>
           <Action label={width<600?"Library":"Browse records"} onPress={() => setSheet("library")} />
           <Action
             label={immersive ? "Show playlist" : "Immersive"}
@@ -289,6 +289,7 @@ const s = StyleSheet.create({
     borderColor: "rgba(159,185,154,.2)",
   },
   brand: { color: tokens.color.ink, fontSize: 28, fontFamily: "serif" },
+  headerActions: { flexShrink: 1, minWidth: 0 },
   brandSmall: { fontSize: 16, color: tokens.color.muted },
   content: { padding: 24, paddingBottom: 40, gap: 24 },
   body: { width: "100%", maxWidth: 1800, alignSelf: "center", gap: 32 },

@@ -14,11 +14,12 @@ flowchart TD
   Columns --> Play[Explicit named Play selects queue identity]
   Row -->|Playing| Status[Show amber lamp and Playing text]
   Art[Missing cover] --> Placeholder[Keep a labelled cover-shaped placeholder]
+  Width[Narrow viewport] --> Wrap[Wrap header and transport actions within available width]
 ```
 
 TrackRow reserves the number, tabular duration and 48-pixel Play target while its title uses the remaining space and truncates after two lines. The accessible Inspect and Play names retain the full title and disc. Playing uses an amber dot alongside a text label; inspection and explicit Play remain separate. RecordStage preserves the cover footprint with a labelled placeholder when artwork is missing. These changes do not replace the compact transport or alter queue ownership.
 
-The synthetic browser check `node e2e/track-row.mjs` exercises the exported Expo web build at 320 and 1311 pixels. It checks row geometry, the duration, the Play target, missing artwork, a long title, silent inspection and explicit track selection. At 320 pixels the surrounding existing header and transport extend beyond the viewport; this row-focused change does not fix that separate layout. Physical Android, screen-reader output and enlarged system text remain unverified.
+The header and transport wrap their actions at narrow widths while retaining 48-pixel targets. The synthetic browser check `node e2e/track-row.mjs` verifies page and control bounds at 320 and 1311 pixels, along with long titles, missing artwork and separate inspection and Play. Physical Android, screen-reader output, enlarged system text and the Retry layout remain unverified.
 
 RecordStage shows the current record. TrackRow inspects one queue identity. Inspecting a row does not play it. Explicit Play dispatches that queue identity once. A stale row callback after a queue change is rejected. Duplicate media owners are rejected.
 
