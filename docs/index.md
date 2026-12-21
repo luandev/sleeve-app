@@ -97,3 +97,4 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Platform and device evidence matrix](features/platform-matrix.md): supported, experimental and held surfaces for web, Android and iOS.
 - [Audio route fixtures](features/audio-routes.md): invented interruption and route transitions where explicit pause wins.
 - [Overlap clock fixtures](features/overlap-clock.md): invented crossfade offsets at overlap start, midpoint and end.
+- [Native audio architecture](features/native-audio-architecture.md): proposed playlist-owner decision and blocked physical iOS/Android proof.
