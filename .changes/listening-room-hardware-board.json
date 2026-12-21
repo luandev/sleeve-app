@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Document Listening Room hardware finishes, accessible control states and contrast limits.",
+  "diagram": "docs/features/hardware-board.md"
+}
