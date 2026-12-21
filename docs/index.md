@@ -99,3 +99,4 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Audio route fixtures](features/audio-routes.md): invented interruption and route transitions where explicit pause wins.
 - [Overlap clock fixtures](features/overlap-clock.md): invented crossfade offsets at overlap start, midpoint and end.
 - [Native audio architecture](features/native-audio-architecture.md): proposed playlist-owner decision and blocked physical iOS/Android proof.
+- [Immersive room chrome](features/immersive-chrome.md): hidden controls, one-shot focus restoration and synthetic exit/playback evidence.

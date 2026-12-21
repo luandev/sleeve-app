@@ -53,7 +53,7 @@ export async function currentCandidate() {
 }
 
 export function profile(name) {
-  const wide = ['reference', 'settings'].includes(name);
+  const wide = ['reference', 'settings', 'immersive-wide'].includes(name);
   return {
     surface: name === 'reference' ? 'reference' : 'expo',
     viewport: wide ? { width: 1280, height: 800 } : { width: 430, height: 880 },

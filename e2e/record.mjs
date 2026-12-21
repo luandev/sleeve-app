@@ -8,7 +8,7 @@ import {sanitizeEvidence, sanitizeText} from './sanitize.mjs';
 import {designatedOutcome} from './outcome.mjs';
 
 const selected=process.argv.slice(2);
-if(!selected.length || selected.some(s=>!['browse','context','settings','playback','reference'].includes(s)))throw Error('Invalid scenario');
+if(!selected.length || selected.some(s=>!['browse','context','settings','playback','reference','immersive','immersive-wide'].includes(s)))throw Error('Invalid scenario');
 const dir=resolve(process.env.PREVIEW_DIR||'dist/preview');
 await mkdir(dir,{recursive:true});
 const scratch=await mkdtemp(join(tmpdir(),'sleeve-video-'));
@@ -36,7 +36,7 @@ try{
   const {urls,stop}=await start();
   try{
     for(const name of selected){
-      const wide=['reference','settings'].includes(name);
+      const wide=['reference','settings','immersive-wide'].includes(name);
       const viewport=wide?{width:1280,height:800}:{width:430,height:880};
       const origin=wide&&name==='reference'?urls.reference:urls.expo;
       const context=await browser.newContext({viewport,reducedMotion:"reduce",serviceWorkers:'block',recordVideo:{dir:scratch,size:viewport}});

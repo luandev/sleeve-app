@@ -2,9 +2,9 @@ import {execFileSync} from 'node:child_process';
 import {appendFileSync,readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
-const names=['browse','playback','settings','context','reference'];
+const names=['browse','playback','settings','context','reference','immersive','immersive-wide'];
 export function select(paths,body=''){
-  const request=body.match(/^Sleeve preview:[ \t]*([a-z, ]+)\s*$/im)?.[1]||'';
+  const request=body.match(/^Sleeve preview:[ \t]*([a-z, -]+)\s*$/im)?.[1]||'';
   const routes=new Set(request.toLowerCase().split(/[, ]+/).filter(x=>names.includes(x)));
   const manual=routes.size;
   for(const path of paths){
@@ -18,7 +18,8 @@ export function select(paths,body=''){
       routes.add('reference');
     }else if(/^(e2e\/|\.github\/workflows\/ci\.yml)/.test(path)){
       routes.add('browse');routes.add('reference');
-    }else if(/transport|player|queue|stream|audio/i.test(path))routes.add('playback');
+    }else if(/immersive/i.test(path)){routes.add('immersive');routes.add('immersive-wide');}
+    else if(/transport|player|queue|stream|audio/i.test(path))routes.add('playback');
     else if(/setting|preference|slider|controls/i.test(path))routes.add('settings');
     else if(/record-notes|recordnotes|context/i.test(path))routes.add('context');
     else routes.add('browse');

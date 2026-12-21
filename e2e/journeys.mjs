@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {setTimeout as hold} from 'node:timers/promises';
 import {faults} from './library.mjs';
+import {immersive} from './immersive.mjs';
 
 // Pauses provide reading time in the video. Only assertions establish readiness.
 const text=(p,name)=>p.getByText(name,{exact:true}).first();
@@ -207,6 +208,7 @@ export async function journey(p,origin,name,{pace=true}={}){
   }
   await browse(p,pace);
   if(name==='response')await response(p);
+  else if(name.startsWith('immersive'))await immersive(p,{pace});
   else if(name==='playback')await playback(p,pace);
   else if(name==='settings')await settings(p,pace);
   else {

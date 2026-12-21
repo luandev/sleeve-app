@@ -8,8 +8,9 @@ import {designatedOutcome} from './outcome.mjs';
 import {currentCandidate, journeyMatrix, profile, rejectionDrill, requiredJourneys} from '../scripts/journey-evidence.mjs';
 
 const matrixRun = process.argv.length === 3 && process.argv[2] === '--matrix';
+const names = [...requiredJourneys, 'immersive', 'immersive-wide'];
 const selected = matrixRun ? requiredJourneys : process.argv.slice(2);
-if (!selected.length || selected.some(name => !requiredJourneys.includes(name))) throw Error('Invalid scenario');
+if (!selected.length || selected.some(name => !names.includes(name))) throw Error('Invalid scenario');
 const dir = resolve(process.env.PREVIEW_DIR || 'dist/preview');
 await mkdir(dir, {recursive: true});
 
