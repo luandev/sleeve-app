@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Add deterministic fixture coverage for independent audio and visual meter scales.",
+  "diagram": "docs/features/meter-signal-fixtures.md"
+}
