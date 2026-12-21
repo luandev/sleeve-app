@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 
 const root = resolve(import.meta.dirname, '..');
 const publicPath = resolve(root, 'public/queue-session.js');
@@ -23,7 +24,7 @@ const album = (id, tracks) => tracks.map((title, index) => ({
 }));
 
 async function loadSession(path = publicPath) {
-  return import(path);
+  return import(pathToFileURL(path).href);
 }
 
 test('owning document records the state table and stale-drop path', {skip: skipDoc}, () => {

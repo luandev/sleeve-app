@@ -4,6 +4,7 @@ import {spawn} from 'node:child_process';
 import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {DatabaseSync} from 'node:sqlite';
 import {
   BYTE_QUOTA,
@@ -92,7 +93,7 @@ test('kill during commit reopens one valid revision, keeps the correction and re
   const dir = tempDir();
   const file = join(dir, 'evidence.sqlite');
   const child = spawn(process.execPath, ['--input-type=module', '-e', `
-    import {openEvidenceStore, subjectKey} from ${JSON.stringify(resolve(root, 'context/evidence-store.mjs'))};
+    import {openEvidenceStore, subjectKey} from ${JSON.stringify(pathToFileURL(resolve(root, 'context/evidence-store.mjs')).href)};
     import {DatabaseSync} from 'node:sqlite';
     const file = ${JSON.stringify(file)};
     const store = openEvidenceStore(file, {now: () => 40});
@@ -303,7 +304,7 @@ test('failed evidence database leaves health and stream routes available', async
     process.env.NODE_ENV = 'test';
     process.env.DATA_DIR = ${JSON.stringify(dir)};
     process.env.HOST = '127.0.0.1';
-    const {server} = await import(${JSON.stringify(resolve(root, 'server.mjs'))});
+    const {server} = await import(${JSON.stringify(pathToFileURL(resolve(root, 'server.mjs')).href)});
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const port = server.address().port;
     const health = await fetch('http://127.0.0.1:' + port + '/api/health');

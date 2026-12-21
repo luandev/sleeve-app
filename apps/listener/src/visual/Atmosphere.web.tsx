@@ -1,3 +1,4 @@
+import { appLog } from "../appLog";
 import React, { useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import type { AtmosphereProps } from "./Atmosphere";
@@ -26,7 +27,7 @@ export function Atmosphere({ active, album, trackId }: AtmosphereProps) {
           );
         if (data.type === "sleeve:visual-report" && data.palette)
           setReport(data);
-      } catch {}
+      } catch (error) { appLog.record("visual", {error}); }
     };
     const features = (event: Event) =>
       ref.current?.contentWindow?.postMessage(

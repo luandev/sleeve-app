@@ -37,6 +37,7 @@ export function ListeningRoom() {
   const [sheet, setSheet] = useState(""),
     [immersive, setImmersive] = useState(false);
   const [libraryFilters, setLibraryFilters] = useState<LibraryFilters>(defaultLibraryFilters);
+  const libraryScroll = useRef(0);
   const [inspected, setInspected] = useState({ stamp: "", identity: "" });
   const catalog = useCatalog(libraryFilters.query);
   const attempted = useRef("");
@@ -259,6 +260,8 @@ export function ListeningRoom() {
             <Library
               catalog={catalog}
               filters={libraryFilters}
+              readOffset={() => libraryScroll.current}
+              onOffset={(value) => {libraryScroll.current = value;}}
               onFilters={setLibraryFilters}
               onChoose={(album) => {
                 setSheet("");

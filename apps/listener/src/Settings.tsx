@@ -1,3 +1,5 @@
+import { appLog } from "./appLog";
+import { AppLogs } from "./AppLogs";
 import React, { useState, useSyncExternalStore } from "react";
 import {
   View,
@@ -81,6 +83,7 @@ export function Settings() {
       setJson(text);
       applyImport(text);
     } catch (e) {
+      appLog.record("importFile", {error: e});
       setNotice(String(e));
     }
   }
@@ -94,6 +97,7 @@ export function Settings() {
       } else prefs.updatePreset(validatePreset(parsed));
       setNotice("Imported mapping. Settings are saved on this device.");
     } catch (e) {
+      appLog.record("preset", {error: e});
       setNotice(String(e));
     }
   }
@@ -121,6 +125,7 @@ export function Settings() {
       }
       setNotice("Exported the active mapping.");
     } catch (e) {
+      appLog.record("exportFile", {error: e});
       setNotice(String(e));
     }
   }
@@ -137,6 +142,7 @@ export function Settings() {
         setNotice("Local audio loaded. Close settings to listen.");
       }
     } catch (e) {
+      appLog.record("local", {error: e});
       setNotice(String(e));
     }
   }
@@ -152,7 +158,7 @@ export function Settings() {
       }}
     >
       <View style={ui.row}>
-        {["Listening", "Atmosphere", "Studio", "Palette"].map((label) => (
+        {["Listening", "Atmosphere", "Studio", "Palette", "App logs"].map((label) => (
           <Action
             key={label}
             label={label}
@@ -162,6 +168,7 @@ export function Settings() {
           />
         ))}
       </View>
+      {tab === "App logs" && <AppLogs />}
       {tab === "Listening" && (
         <View style={ui.panel}>
           <Text style={ui.heading}>Your listening room</Text>
@@ -569,7 +576,7 @@ export function Settings() {
           />
         </View>
       )}
-      {!!notice && (
+      {tab !== "App logs" && !!notice && (
         <Text accessibilityRole="status" style={ui.label}>
           {notice}
         </Text>

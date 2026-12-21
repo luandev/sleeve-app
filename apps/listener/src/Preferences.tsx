@@ -1,3 +1,4 @@
+import { appLog } from "./appLog";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import reference from "./reference.json";
@@ -142,13 +143,14 @@ function usePreferencesState() {
           });
         }
       })
-      .catch(() => {})
+      .catch(error => appLog.record("read", {error}))
       .finally(() => setReady(true));
   }, []);
   useEffect(() => {
     if (!ready) return;
     const timer = setTimeout(() => {
-      void AsyncStorage.setItem("sleeve-room-v2", JSON.stringify(data));
+      void AsyncStorage.setItem("sleeve-room-v2", JSON.stringify(data))
+        .catch(error => appLog.record("save", {error}));
     }, 350);
     return () => clearTimeout(timer);
   }, [data, ready]);

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import {pathToFileURL} from 'node:url';
 
 const root = resolve(import.meta.dirname, '..');
 const publicModule = resolve(root, 'public/artwork-budget.js');
@@ -9,7 +10,7 @@ const listenerModule = resolve(root, 'apps/listener/src/artwork-budget.mjs');
 const reducedTree = !existsSync(resolve(root, '.git'));
 
 async function loadBudget(path) {
-  return import(path);
+  return import(pathToFileURL(path).href);
 }
 
 test('decoded artwork accounting uses RGBA bytes and shares one copy across consumers', async () => {
