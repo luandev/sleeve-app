@@ -95,8 +95,8 @@ async function measure(browser, origin) {
   for (let tick = 0; tick <= seconds; tick++) {
     await delay(Math.max(0, started + tick * 1000 - performance.now()));
     const offset = tick % cycle;
-    if (tick > 0 && tick < seconds && (tick + 2 < seconds || offset === 0)) {
-      if (offset === 1 || offset === 3) await page.locator('#notesButton').click();
+    if (tick > 0 && tick < seconds) {
+      if ((offset === 1 || offset === 3) && tick + 2 < seconds) await page.locator('#notesButton').click();
       if (offset === 4 || offset === 6) {
         await page.evaluate(type => window.dispatchEvent(
           new PageTransitionEvent(type, { persisted: true })), offset === 4 ? 'pagehide' : 'pageshow');
