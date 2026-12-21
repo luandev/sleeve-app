@@ -1,3 +1,4 @@
+import { audioProbeEnabled } from "./audioProbeEnabled";
 import { appLog } from "./appLog";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -123,6 +124,7 @@ function usePreferencesState() {
       }[];
     }>({ palette: [], colors: [], description: "" });
   useEffect(() => {
+    if (audioProbeEnabled) return;
     AsyncStorage.getItem("sleeve-room-v2")
       .then((value) => {
         if (value) {
@@ -147,7 +149,7 @@ function usePreferencesState() {
       .finally(() => setReady(true));
   }, []);
   useEffect(() => {
-    if (!ready) return;
+    if (audioProbeEnabled || !ready) return;
     const timer = setTimeout(() => {
       void AsyncStorage.setItem("sleeve-room-v2", JSON.stringify(data))
         .catch(error => appLog.record("save", {error}));
