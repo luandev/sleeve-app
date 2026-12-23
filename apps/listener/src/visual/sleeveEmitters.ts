@@ -37,8 +37,12 @@ export function mapSleeveEmitters({
         colors[edge].every(value => Number.isFinite(value) && value >= 0 && value <= 255))) return [];
 
   const count = Math.min(samplesPerEdge, MAX_EMITTERS_PER_EDGE);
-  const angle = (rotationDegrees % 360) * Math.PI / 180;
-  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const degrees = ((rotationDegrees % 360) + 360) % 360;
+  const angle = degrees * Math.PI / 180;
+  // Exact quarter turns keep boundary samples inside despite trig roundoff.
+  const quarter = degrees / 90;
+  const cos = Number.isInteger(quarter) ? [1, 0, -1, 0][quarter] : Math.cos(angle);
+  const sin = Number.isInteger(quarter) ? [0, 1, 0, -1][quarter] : Math.sin(angle);
   const cx = sleeve.x + sleeve.width / 2, cy = sleeve.y + sleeve.height / 2;
   const result: SleeveEmitter[] = [];
   for (const edge of edges) {

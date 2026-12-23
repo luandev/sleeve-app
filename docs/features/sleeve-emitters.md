@@ -20,6 +20,8 @@ flowchart LR
 coordinate space, after layout and aspect-fit letterboxing. The sleeve rectangle
 is the displayed unrotated artwork, not its source image dimensions or a rotated
 axis-aligned bounding box. A clockwise rotation in degrees applies about its center.
+Quarter turns use exact cardinal transforms so roundoff cannot discard samples
+that lie precisely on a renderer boundary.
 Recompute on geometry, rotation or palette changes; no per-frame sampling is needed.
 
 Positions use bottom-left renderer UV coordinates from zero to one. Velocity uses

@@ -48,6 +48,19 @@ test('every velocity points outward in screen space across rotations and aspect 
   }
 });
 
+test('quarter turns retain every sample when the sleeve exactly fills the renderer', () => {
+  const bounds = { x: 0, y: 0, width: 100, height: 100 };
+  for (const rotationDegrees of [0, 90, 180, 270, 360, -90, -180, -270, 630]) {
+    const result = map({ sleeve: bounds, renderer: bounds, rotationDegrees, samplesPerEdge: 4 });
+    assert.equal(result.length, 16, `rotation ${rotationDegrees}`);
+    for (const edge of Object.keys(colors)) assert.equal(result.filter(e => e.edge === edge).length, 4);
+    for (const e of result) {
+      assert.ok(e.x === 0 || e.x === 1 || e.y === 0 || e.y === 1);
+      assert.ok((e.x - 0.5) * e.vx + (e.y - 0.5) * e.vy > 0);
+    }
+  }
+});
+
 test('zero, negative and nonfinite dimensions or options return no emitters', () => {
   for (const key of ['sleeve', 'renderer']) {
     for (const size of [0, -1, NaN, Infinity]) {
