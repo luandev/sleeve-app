@@ -1,5 +1,7 @@
 # Sleeve documentation
 
+- [Sleeve emitter geometry](features/sleeve-emitters.md): bounded edge coordinates and outward normals for future renderer integration.
+
 - [Session app logs](features/app-logs.md) describes global error handling and the local Settings timeline.
 - [Listener regressions](features/listener-regressions.md) covers playback switching, track rows and library session state.
 
@@ -31,6 +33,7 @@ Update the owning document instead of repeating its rules elsewhere. Runtime cod
 - [Interface discovery](features/design-discovery.md): established decisions, purposeful component mapping and validation backlog.
 - [Component and state inventory](features/component-inventory.md): one owner, focus, label and recovery for each primary journey.
 - [Listening prototype](features/listening-prototype.md): resettable Play, sleeve inspection, level and Back walkthroughs.
+- [Listener walkthrough preparation](features/listener-walkthrough.md): synthetic session setup, neutral prompts, observation sheet and pending interaction gaps.
 - [RecordStage and TrackRow](features/record-stage.md): extracted record and track rows with inspect separate from Play.
 - [Gallery case fixtures](features/gallery-cases.md): invented Action and TrackRow states for the later fixture gallery.
 - [Fixture gallery](features/fixture-gallery.md): opt-in synthetic gallery for Action, RecordStage, TrackRow and status examples.
