@@ -1,0 +1,5 @@
+{
+  "type": "changed",
+  "summary": "Refresh Expo SDK patch dependencies for compatibility validation.",
+  "diagram": "docs/expo.md"
+}
