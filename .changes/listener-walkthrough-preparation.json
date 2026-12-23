@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Prepare a synthetic listener walkthrough protocol and local session launcher.",
+  "diagram": "docs/features/listener-walkthrough.md"
+}
