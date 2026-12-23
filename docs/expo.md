@@ -41,11 +41,24 @@ The native WebView contains only the bundled visual engine, never the player or 
 
 ## Verification record
 
+### SDK patch refresh
+
+```mermaid
+flowchart LR
+  Lock[Locked Expo SDK packages] --> Check[Expo compatibility check]
+  Check -->|Patch mismatch| Update[Refresh supported patch versions and lockfile]
+  Update --> Verify[Reinstall and verify builds and synthetic journeys]
+  Verify -->|Pass| Review[Review focused dependency change]
+  Verify -->|Fail| Hold[Keep change in draft and investigate]
+```
+
+The lockfile refresh updates Expo to 58.1.5, Linking to 58.0.18, Router to 58.1.2 and Sharing to 58.0.25, as reported by the SDK compatibility checker. It retains the prior animation, worklets, gesture-handler and SAX versions instead of accepting unrelated major or minor updates. A clean lockfile install with scripts disabled and the compatibility check passed locally; web and Android JavaScript builds do not prove native device behavior.
+
 The [platform matrix](features/platform-matrix.md) classifies browser, Expo web, Android and iOS evidence. TypeScript, lint and the expanded domain/API and web audio lifecycle suites are required checks. Expo Doctor passes 20/20 checks after installing the explicit `expo-asset` audio peer. Android and iOS JavaScript/Hermes exports compile; this does not compile a signed native binary. The exported web interface was exercised against the real Plex API: album list, play/pause, settings and independent atmosphere toggle, including a 390×844 viewport. This is not a physical phone test.
 
 Local Docker Desktop has no running Linux daemon; candidate container build/smoke is delegated to the checked-in CI job. Native hardware, app signing, background handoffs and registry publication have not been verified. Expo Router's web entry and shared runtime total approximately 1.2 MB uncompressed before the separate fluid asset and lazy routes, above the original exploratory web budget; profile and split optional surfaces before release.
 
-Dependency audit currently reports three moderate findings in the Expo → fingerprint → minimatch tooling chain. npm suggests an incompatible Expo downgrade; no forced downgrade or untested major override was applied. Resolve or explicitly assess the upstream patch before release. These packages are not installed in the final Node API/web container runtime.
+An earlier dependency audit reported three moderate findings in the Expo → fingerprint → minimatch tooling chain; those tooling packages are not installed in the final Node API/web container runtime. In December 2026, the updated and unchanged base lockfiles each reported 14 findings (2 moderate and 12 high); those findings require separate assessment. No forced downgrade or untested major override was applied.
 
 Reviewed upstream: [Expo SDK 58 audio](https://docs.expo.dev/versions/v58.0.0/sdk/audio/), [development builds](https://docs.expo.dev/develop/development-builds/introduction/), [web export](https://docs.expo.dev/workflow/web/). Installed SDK-compatible dependencies and lockfile are authoritative; latest documentation may describe a newer SDK.
 
