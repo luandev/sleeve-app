@@ -1,5 +1,7 @@
 # Sleeve documentation
 
+- [Sleeve emitter geometry](features/sleeve-emitters.md): bounded edge coordinates and outward normals for future renderer integration.
+
 - [Session app logs](features/app-logs.md) describes global error handling and the local Settings timeline.
 - [Listener regressions](features/listener-regressions.md) covers playback switching, track rows and library session state.
 
