@@ -1,5 +1,8 @@
 # Visual scene fixtures
 
+The registry also contains the [hardware screenshot scenes](hardware-scenes.md)
+for #216. Those scenes use no masks and add measured browser geometry checks.
+
 Deterministic screenshot scenes and masks for [#138](https://github.com/luandev/sleeve-app/issues/138). Gallery states stay in [gallery case fixtures](gallery-cases.md) from [#116](https://github.com/luandev/sleeve-app/issues/116). The opt-in renderer stays in the [fixture gallery](fixture-gallery.md). Reviewed visual comparison stays with [#139](https://github.com/luandev/sleeve-app/issues/139) and the [visual regression checks](visual-regression.md). These fixtures do not capture a browser, check in a binary screenshot, or read live library data.
 
 Compact and wide scenes use synthetic artwork and a fixed clock. Each capture names the viewport, theme, seed, font readiness, reduced motion setting and stable region. Only a changing timestamp may be masked. A moved action or a clipped label remains detectable in both widths.

@@ -133,5 +133,49 @@
         "reason": "mask-not-allowed"
       }
     }
-  ]
+  ],
+  "hardware": {
+    "discAngle": 32,
+    "audioDbfs": -18,
+    "visualDrive": 65,
+    "masks": [],
+    "scenes": [
+      {
+        "textScale": 1,
+        "title": "Shared Light",
+        "name": "resting",
+        "missing": false
+      },
+      {
+        "textScale": 1,
+        "title": "Shared Light",
+        "name": "focused",
+        "missing": false
+      },
+      {
+        "textScale": 1,
+        "title": "Shared Light",
+        "name": "pressed",
+        "missing": false
+      },
+      {
+        "textScale": 1,
+        "title": "Unknown track",
+        "name": "missing-data",
+        "missing": true
+      },
+      {
+        "textScale": 1,
+        "title": "Shared Light across the quiet rooms and the amber horizon — an extended synthetic title",
+        "name": "long-title",
+        "missing": false
+      },
+      {
+        "textScale": 1.5,
+        "title": "Shared Light",
+        "name": "enlarged-text",
+        "missing": false
+      }
+    ]
+  }
 }

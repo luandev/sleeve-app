@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Add six deterministic hardware gallery scenes with compact and wide captures and clipping rejection evidence.",
+  "diagram": "docs/features/hardware-scenes.md"
+}
