@@ -44,4 +44,4 @@ The fixture serves deterministic audio for ordinary parts. A bounded missing-par
 
 ## Limits
 
-These journeys are synthetic web evidence. They do not measure speakers, lock-screen behavior, Android install or iOS distribution. Parent #21 still owns the release journey matrix.
+These journeys are synthetic web evidence. They do not measure speakers, lock-screen behavior, Android install or iOS distribution. See the [release journey evidence handoff](release-journey-evidence.md) for the matrix and rejection drill.
