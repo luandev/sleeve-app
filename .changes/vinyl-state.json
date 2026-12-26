@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Add an interruption-safe vinyl animation state model for future renderer integration.",
+  "diagram": "docs/features/vinyl-state.md"
+}
