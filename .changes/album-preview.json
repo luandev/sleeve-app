@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Model browsing album artwork independently of the playing queue.",
+  "diagram": "docs/features/album-preview.md"
+}
