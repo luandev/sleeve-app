@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Add bounded sleeve-edge geometry with outward velocities for future immersive renderer integration.",
+  "diagram": "docs/features/sleeve-emitters.md"
+}
