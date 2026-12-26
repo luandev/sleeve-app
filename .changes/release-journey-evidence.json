@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Record expiry and evidence-type rejection drills alongside release journey results.",
+  "diagram": "docs/features/release-journey-evidence.md"
+}

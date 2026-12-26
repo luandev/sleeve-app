@@ -59,6 +59,6 @@ if (matrixRun) {
   await writeFile(join(dir, 'journey-matrix.json'), JSON.stringify(matrix, null, 2));
   const drill = rejectionDrill(matrix, await currentCandidate());
   await writeFile(join(dir, 'rejection-drill.json'), JSON.stringify(drill, null, 2));
-  console.log('All current web journeys passed. The simulated playback failure was rejected.');
+  console.log('Current web journeys passed. Failure, expiry, screenshot and media-clock substitutions were rejected.');
 }
 process.exitCode = designatedOutcome(results).exitCode;

@@ -120,13 +120,28 @@ export function rejectionDrill(matrix, candidate, now = Date.now()) {
   const playback = simulated.journeys.find(r => r.name === 'playback' && r.pass === 2);
   playback.result = 'fail';
   playback.missingObservation = 'Incomplete browser assertions';
-  try {
-    verifyJourneys(simulated, candidate, now);
-  } catch (error) {
-    if (error.message !== 'Incomplete journey: playback pass 2') throw error;
-    return { simulation: true, candidate, injected: playback, decision: 'hold', reason: error.message };
+  const cases = [
+    ['failed-playback', simulated, now, 'Incomplete journey: playback pass 2'],
+    ['expired-matrix', matrix, Date.parse(matrix.expiresAt), 'Stale or invalid journey evidence'],
+    ...['screenshot', 'media-clock'].map(kind => {
+      const substitute = structuredClone(matrix);
+      substitute.journeys.find(r => r.name === 'playback' && r.pass === 2).kind = kind;
+      return [kind, substitute, now, 'Incomplete journey: playback pass 2'];
+    }),
+  ];
+  const challenges = [];
+  for (const [name, report, at, expected] of cases) {
+    try {
+      verifyJourneys(report, candidate, at);
+    } catch (error) {
+      if (error.message !== expected) throw error;
+      challenges.push({ name, decision: 'hold', reason: error.message });
+      continue;
+    }
+    throw Error('Invalid journey evidence passed verification: ' + name);
   }
-  throw Error('A deliberate playback failure passed verification');
+  return { simulation: true, candidate, injected: playback, decision: 'hold',
+    reason: challenges[0].reason, challenges };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {

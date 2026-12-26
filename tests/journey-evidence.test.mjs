@@ -28,6 +28,12 @@ test('browser evidence binds two passes on each surface without exporting raw er
   const drill = rejectionDrill(matrix, build, now);
   assert.equal(drill.decision, 'hold');
   assert.equal(drill.injected.result, 'fail');
+  assert.deepEqual(drill.challenges, [
+    { name: 'failed-playback', decision: 'hold', reason: 'Incomplete journey: playback pass 2' },
+    { name: 'expired-matrix', decision: 'hold', reason: 'Stale or invalid journey evidence' },
+    { name: 'screenshot', decision: 'hold', reason: 'Incomplete journey: playback pass 2' },
+    { name: 'media-clock', decision: 'hold', reason: 'Incomplete journey: playback pass 2' },
+  ]);
   verifyJourneys(matrix, build, now);
 });
 
