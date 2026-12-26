@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "summary": "Model named card selection and pinned destinations across album changes.",
+  "diagram": "docs/features/card-selection.md"
+}
